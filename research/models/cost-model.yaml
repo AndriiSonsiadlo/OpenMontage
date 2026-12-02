@@ -1,0 +1,322 @@
+# OpenMontage studio cost model
+# Companion to research/09-production-economics.md
+# All prices are USD list prices, before tax, accessed 2026-12-01. date_seen = access date unless noted.
+# Labels: VERIFIED (official page read), REPORTED (secondary/snippet/teammate), ASSUMPTION, HYPOTHESIS.
+# Owner rule: no wall-clock or calendar estimates. Effort is counted in generations and approval gates.
+# Claude Code is a fixed line OUTSIDE the production budget.
+
+meta:
+  version: "1.0"
+  created: "2026-12-01"
+  currency: USD
+  budget_cycle: month          # money only; throughput is expressed per budget cycle
+  fixed_lines_outside_budget:
+    - name: claude_code_subscription
+      note: "Owner already pays for it. Not counted in production totals. Its usage limits constrain code-driven authoring capacity."
+
+sources:
+  P1:  {url: "https://elevenlabs.io/pricing", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P2:  {url: "https://elevenlabs.io/pricing/api", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P3:  {url: "https://aistudio.google.com/docs/pricing", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P4:  {url: "https://platform.minimax.io/docs/guides/pricing", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P5:  {url: "https://docs.dev.runwayml.com/guides/pricing/", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P6:  {url: "https://developers.openai.com/api/docs/pricing", accessed: "2026-12-01", date_seen: "2026-12-01"}
+  P7:  {url: "https://community.openai.com/t/new-tts-api-pricing-and-gotchas/1150616", accessed: "2026-12-01", note: "search snippet"}
+  P8:  {url: "https://prices.azure.com/api/retail/prices", accessed: "2026-12-01", note: "Azure Speech eastus retail records; F0 free tier from https://azure.microsoft.com/en-us/pricing/details/speech/"}
+  P9:  {url: "https://fal.ai/models/alibaba/wan-3.0/reference-to-video/llms.txt", accessed: "2026-12-01"}
+  P10: {url: "https://pixabay.com/service/license-summary/", accessed: "2026-12-01"}
+  P11: {url: "https://freesound.org/help/faq/", accessed: "2026-12-01"}
+  P12: {url: "https://support.google.com/youtube/answer/3376882", accessed: "2026-12-01"}
+  P13: {url: "https://support.google.com/youtube/answer/6013276", accessed: "2026-12-01", note: "search snippet"}
+  P14: {url: "https://www.foximusic.com/blog/need-background-music-that-wont-trigger-content-id/", accessed: "2026-12-01", note: "search snippet; competitor source"}
+  P15: {url: "https://air.io/en/air-data-findings/which-youtube-niche-makes-the-most-money-in-2026-ranked-by-real-rpm-and-cpm", accessed: "2026-12-01", date_seen: "2026-07-01 (page update)"}
+  P16: {url: "https://www.vidiq.com/blog/post/most-profitable-youtube-niches", accessed: "2026-12-01", date_seen: "2026-04-20"}
+  P17: {url: "https://outlierkit.com/resources/youtube-rpm-benchmarks/", accessed: "2026-12-01", date_seen: "2026-08-19"}
+  P18: {url: "https://invideo.io/faq/how-many-ai-video-generations-do-you-need-per-usable/", accessed: "2026-12-01", note: "search snippet; vendor; single production"}
+  P19: {url: "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/", accessed: "2026-12-01"}
+  P20: {url: "https://huggingface.co/hexgrad/Kokoro-82M", accessed: "2026-12-01"}
+  P21: {url: "https://github.com/OHF-Voice/piper1-gpl", accessed: "2026-12-01"}
+  P23: {url: "research/04-ai-animation-technology-review.md", accessed: "2026-12-01", note: "teammate; prices checked 2026-12-01"}
+  P24: {url: "research/03-youtube-requirements-and-compliance.md", accessed: "2026-12-01", note: "teammate; YPP 2027-02-01"}
+  P25: {url: "research/06-openmontage-capability-audit.md", accessed: "2026-12-01", note: "teammate; CostTracker not wired"}
+
+# ---------------------------------------------------------------- unit prices
+unit_prices:
+  tts:
+    elevenlabs_api_v3_v4_multilingual: {price: 0.08, unit: "per 1k chars", access: direct, label: VERIFIED, source: P2}
+    elevenlabs_api_flash_turbo_v4turbo: {price: 0.04, unit: "per 1k chars", access: direct, label: VERIFIED, source: P2}
+    elevenlabs_plans:
+      # credit reading: v3/v4/v2 = 1 credit/char, flash/turbo = 0.5 credit/char (P1)
+      free:    {fee: 0,   credits: 10000,   note: "No Voice Library voices via API; no commercial music", label: VERIFIED, source: [P1, P2]}
+      starter: {fee: 6,   credits: 30000,   extra_per_1k_credits: 0.20, label: VERIFIED, source: P1}
+      creator: {fee: 22,  credits: 121000,  extra_per_1k_credits: 0.18, first_month_fee: 11, label: VERIFIED, source: P1, note: "Owner's current plan (decision d14)"}
+      pro:     {fee: 99,  credits: 600000,  extra_per_1k_credits: 0.17, label: VERIFIED, source: P1}
+      scale:   {fee: 299, credits: 1800000, extra_per_1k_credits: 0.17, label: VERIFIED, source: P1}
+      discrepancy: "P2 lists Creator = 275k v3 chars (= $22 at $0.08/1k); P1 lists 121k credits at 1 credit/char. The effective rate differs by about 2.3x. OPEN QUESTION."
+      pay_as_you_go: "Self-serve plans buy PAYG credits at the plan's rate; they expire 12 months after purchase (P2). Extra per-1k rates are taken from P1 'extra minute' figures [ASSUMPTION]."
+    elevenlabs_via_runway_v3: {price: 0.20, unit: "per 1k chars", access: aggregator, label: VERIFIED, source: P5}
+    elevenlabs_via_runway_v4: {price: 0.05, unit: "per 1k chars", access: aggregator, label: VERIFIED, source: P5}
+    elevenlabs_via_runway_v4turbo: {price: 0.03, unit: "per 1k chars", access: aggregator, label: VERIFIED, source: P5}
+    openai_gpt_4o_mini_tts: {price_in: 0.60, price_out: 12.00, unit: "per 1M tokens", approx_per_min: 0.015, access: direct, label: "VERIFIED (tokens) / REPORTED (per min)", source: [P6, P7]}
+    openai_tts_1: {price: 15.0, unit: "per 1M chars", access: direct, label: VERIFIED, source: P6}
+    openai_tts_1_hd: {price: 30.0, unit: "per 1M chars", access: direct, label: VERIFIED, source: P6}
+    gemini_3_8_flash_tts: {price_out: 9.0, price_out_from_2027_01_01: 18.0, price_in: 0.50, unit: "per 1M tokens (25 audio tokens/s)", approx_per_min: 0.0135, free_tier: true, access: direct, label: VERIFIED, source: P3}
+    gemini_3_8_flash_lite_tts: {price_out: 6.0, price_out_from_2027_01_01: 12.0, unit: "per 1M tokens", approx_per_min: 0.009, free_tier: true, access: direct, label: VERIFIED, source: P3}
+    azure_neural_s1: {price: 15.0, unit: "per 1M chars", effective: "2024-02-01", access: direct, label: VERIFIED, source: P8}
+    azure_neural_hd: {price: 22.0, unit: "per 1M chars", effective: "2026-03-01", access: direct, label: VERIFIED, source: P8}
+    azure_free_f0: {free_chars_per_month: 500000, label: VERIFIED, source: P8}
+    minimax_speech_2_8_hd: {price: 100.0, unit: "per 1M chars", access: direct, label: VERIFIED, source: P4}
+    minimax_speech_2_8_turbo: {price: 60.0, unit: "per 1M chars", access: direct, label: VERIFIED, source: P4}
+    kokoro_82m_local: {price: 0.0, licence: "Apache-2.0", note: "electricity only", label: VERIFIED, source: P20}
+    piper_local: {price: 0.0, licence: "GPL-3.0 code; per-voice licences", label: VERIFIED, source: P21}
+  music:
+    elevenlabs_music_api: {price: 0.15, unit: "per minute", finetune: 1.50, credits_per_min: 900, commercial: "Starter+", access: direct, label: VERIFIED, source: [P1, P2]}
+    elevenlabs_music_via_runway: {price: 0.20, unit: "per minute", access: aggregator, label: VERIFIED, source: P5}
+    lyria_3_5: {price: 0.08, unit: "per song", free_tier: false, access: direct, label: VERIFIED, source: P3}
+    lyria_3_clip_preview: {price: 0.04, unit: "per 30 s song", access: direct, label: VERIFIED, source: P3}
+    lyria_3_pro_preview: {price: 0.08, unit: "per song", access: direct, label: VERIFIED, source: P3}
+    minimax_music: {price: 0.15, unit: "per track", status: "closed to new users since 2026-08-20", label: VERIFIED, source: P4}
+    suno: {price: null, status: "no public self-serve API; litigation", label: REPORTED, source: P23}
+    ace_step_1_5_local: {price: 0.0, licence: MIT, label: REPORTED, source: P23}
+    youtube_audio_library: {price: 0.0, monetizable: true, content_id_claims: "won't be claimed", label: VERIFIED, source: P12}
+    pixabay_music: {price: 0.0, attribution: optional, content_id_risk: "some tracks registered; dispute with licence certificate", label: "VERIFIED licence / REPORTED risk", source: [P10, P14]}
+  sfx:
+    elevenlabs_sfx_credits: {per_generation_credits: 200, per_second_credits: 40, label: VERIFIED, source: P1}
+    elevenlabs_sfx_api: {price: 0.12, unit: "per minute", label: VERIFIED, source: P2}
+    elevenlabs_sfx_via_runway: {price: 0.01, unit: "per second (duration set)", access: aggregator, label: VERIFIED, source: P5}
+    mirelo_sfx_via_runway: {price: 0.02, unit: "per second", access: aggregator, label: VERIFIED, source: P5}
+    freesound: {price: 0.0, licences_ok_for_monetized: [CC0, CC-BY], not_ok: [CC-BY-NC, Sampling+], label: VERIFIED, source: P11}
+    pixabay_sfx: {price: 0.0, label: VERIFIED, source: P10}
+  image:
+    nano_banana_2_1: {price_1k: 0.0336, price_2k: 0.0504, price_4k: 0.113, batch: "about half", access: direct, label: VERIFIED, source: P3}
+    nano_banana_2_1_runway: {price_1k: 0.04, price_2k: 0.06, price_4k: 0.12, access: aggregator, label: VERIFIED, source: P5}
+    seedream_5_5_runway: {price_1k: 0.02, price_2k: 0.04, per_reference: 0.008, access: aggregator, label: VERIFIED, source: P5}
+    gpt_image_2: {price_out: 30.0, unit: "per 1M image tokens", per_image_low_med_high_1024: [0.006, 0.053, 0.211], access: direct, label: "VERIFIED tokens / REPORTED per-image", source: [P6, P23]}
+    flux_2_klein_4b_local: {price: 0.0, licence: "Apache-2.0", vram_gb: 13, label: REPORTED, source: P23}
+  video_per_second:
+    minimax_h3_768p:        {price: 0.08,  access: direct,     label: VERIFIED, source: P4}
+    minimax_h3_2k:          {price: 0.13,  access: direct,     label: VERIFIED, source: P4}
+    minimax_h3_highspeed_768p: {price: 0.06, access: direct,   label: VERIFIED, source: P4}
+    minimax_h3_lite_768p:   {price: 0.04,  access: direct,     label: VERIFIED, source: P4}
+    minimax_h3_lite_480p:   {price: 0.025, access: direct,     label: VERIFIED, source: P4}
+    h3_max_runway_768p:     {price: 0.08,  access: aggregator, label: VERIFIED, source: P5}
+    gemini_omni_1_2_720p:   {price: 0.07,  access: direct,     label: VERIFIED, source: P3}
+    gemini_omni_1_2_1080p:  {price: 0.104, access: direct,     label: VERIFIED, source: P3}
+    wan_3_0_fal_480p:       {price: 0.05,  access: aggregator, label: VERIFIED, source: P9}
+    wan_3_0_fal_720p:       {price: 0.10,  access: aggregator, label: VERIFIED, source: P9}
+    wan_3_0_fal_1080p:      {price: 0.20,  access: aggregator, label: VERIFIED, source: P9}
+    kling_4_0_runway_720p:  {price: 0.157, access: aggregator, label: VERIFIED, source: P5, note: "list from 2026-12-01; promo ended 2026-11-30"}
+    kling_4_0_runway_1080p: {price: 0.235, access: aggregator, label: VERIFIED, source: P5}
+    seedance_2_5_runway_720p:  {price: 0.30, access: aggregator, label: VERIFIED, source: P5, note: "80-credit minimum"}
+    seedance_2_5_runway_1080p: {price: 0.68, access: aggregator, label: VERIFIED, source: P5}
+    seedance_2_5_flash_runway_720p: {price: 0.20, access: aggregator, label: VERIFIED, source: P5}
+    hailuo_2_3_768p_6s_clip: {price_per_clip: 0.28, access: direct, label: VERIFIED, source: P4}
+    veo_3_1_vertex: {price: 0.40, fast: [0.10, 0.12], lite: [0.05, 0.08], access: direct, label: REPORTED, source: P23, note: "Gemini API preview shut down 2026-10-22"}
+    sora: {price: null, status: "API shut down 2026-09-24", label: REPORTED, source: P23}
+  local_gpu:
+    gpu_tgp_w: {value: 285, label: VERIFIED, source: P19}
+    system_power_kw_under_load: {value: 0.40, range: [0.33, 0.50], label: ASSUMPTION}
+    electricity_usd_per_kwh: {value: 0.30, range: [0.15, 0.45], label: ASSUMPTION, note: "owner tariff unknown"}
+    compute_ratio_gpu_s_per_output_s: {value: 40, range: [15, 150], label: ASSUMPTION, note: "unmeasured on this GPU; pilot benchmark needed"}
+
+# ---------------------------------------------------------------- assumptions
+assumptions:
+  narration_chars_per_finished_min: {value: 1000, range: [900, 1150], label: ASSUMPTION, evidence: "GoodSeed: 767 chars incl tags -> 41.2 s"}
+  music_bed_min_per_finished_min: {value: 0.8, label: ASSUMPTION}
+  lyria_songs_per_finished_min: {value: 0.5, label: ASSUMPTION}
+  sfx_per_finished_min: {value: 8, avg_seconds: 3, generated_hero_share_recommended: 0.375, label: ASSUMPTION}
+  shots: {short: 15, five_min: 60, ten_min: 110, label: ASSUMPTION}
+  thumbnail: {candidates: 6, model: nano_banana_2_1_2k, cost: 0.30, shorts_cost: 0.0, label: ASSUMPTION}
+
+waste_multipliers:   # generated units paid / units used in final cut
+  video_clip_seconds: {base: 3.0, range: [2.0, 5.0], label: "REPORTED (25% keep rate, P18) + ASSUMPTION"}
+  still_candidates:   {base: 3,   range: [2, 6],     label: ASSUMPTION}
+  narration:          {base: 2.0, range: [1.3, 3.0], label: ASSUMPTION, measured_goodseed_episode1: 6.5, note: "episode 1 includes voice casting"}
+  music:              {base: 2.0, range: [1.5, 4.0], label: ASSUMPTION, measured_goodseed_episode1: 1.5}
+  sfx:                {base: 2.0, range: [1.2, 3.0], label: ASSUMPTION, measured_goodseed_episode1: 1.2}
+  thumbnail_candidates: {base: 6, range: [3, 10],    label: ASSUMPTION}
+
+# ---------------------------------------------------------------- audio line per finished minute
+audio_line_per_finished_min:
+  conservative_elevenlabs_only:   # Creator credit reading at about $0.182 / 1k credits
+    narration: 0.36    # 1000 chars x 2.0 = 2000 credits
+    music: 0.26        # 0.8 min x 2.0 x 900 credits
+    sfx: 0.35          # 8 x 3 s x 2.0 x 40 credits = 1920 credits
+    total: 1.00
+  recommended_stack:
+    narration: 0.36    # ElevenLabs v3 (channel voice)
+    music: 0.08        # Lyria 3.5: 0.5 song/min x 2.0 x $0.08
+    sfx: 0.13          # 3 generated hero SFX/min; rest Freesound CC0 / YouTube Audio Library
+    total: 0.60        # rounded up from 0.57
+  api_rate_card_reading:
+    total: 0.50
+
+# ---------------------------------------------------------------- bills of materials (conservative audio $1.00/min)
+approaches:
+  A1_fully_generated:
+    description: "Every second is an AI clip from an approved keyframe still (image-to-video)."
+    stills_per_shot: 3
+    ai_share_of_runtime: 1.0
+    default_clip_model: minimax_h3_768p
+  A2_hybrid:
+    description: "AI stills + 2.5D parallax/camera moves in Remotion + hero AI clips."
+    stills_per_shot: 3
+    ai_share_of_runtime: 0.10
+    lite_variant_ai_share: 0.05
+  A3_code_driven:
+    description: "Remotion + Three.js procedural world + flat ink/SVG rigs (GoodSeed)."
+    visual_cost_per_min: 0.10
+    accents: {five_min_hero_s: 12, ten_min_hero_s: 20, clip_model: minimax_h3_768p}
+  A4_local_open_weight:
+    description: "Local FLUX.2 klein stills + local video (LTX-2.x / HunyuanVideo 1.5 / Wan 2.2) on RTX 4070 Ti SUPER."
+    licence_gate: "H3-family weights exclude US/EU/UK/KR; Hunyuan territory exclusions reported (P23)"
+
+bom_results_usd:   # conservative audio line ($1.00/min); thumbnails $0.30 for A1/A2, $0 for A3/A4
+  A1_h3_768p:        {short: 17.97, five_min: 86.37,  ten_min: 170.93, per_finished_min: [17.1, 18.0]}
+  A1_h3_lite_768p:   {short: 10.77, five_min: 50.37,  ten_min: 98.93}
+  A1_omni_1_2_720p:  {short: 16.17, five_min: 77.37,  ten_min: 152.93}
+  A1_wan_3_0_720p:   {short: 21.57, five_min: 104.37, ten_min: 206.93}
+  A1_kling_4_0_1080p: {short: 45.87, five_min: 225.87, ten_min: 449.93}
+  A1_seedance_2_5_720p: {short: 57.57, five_min: 284.37, ten_min: 566.93}
+  A2_hybrid_10pct:   {short: 5.01,  five_min: 21.57,  ten_min: 41.33,  per_finished_min: [4.1, 5.0]}
+  A2_lite_5pct:      {short: 4.29,  five_min: 17.97,  ten_min: 34.13}
+  A3_code_driven:    {short: 1.10,  five_min: 5.50,   ten_min: 11.00,  per_finished_min: 1.10}
+  A3_plus_accents:   {short: 1.10,  five_min: 8.38,   ten_min: 15.80}
+  A4_local:          {short: 1.24,  five_min: 6.20,   ten_min: 12.40,  per_finished_min: 1.24, range_per_min: [1.09, 1.90]}
+  thumbnail_only:    {render_frame: 0.0, nano_banana_6x_2k: 0.30, gpt_image_2_high_3x: 0.63, local_flux: 0.0}
+  narration_per_min_incl_waste:
+    elevenlabs_v3_api_rate: 0.16
+    elevenlabs_v3_starter: 0.40
+    elevenlabs_v3_creator: 0.36
+    elevenlabs_v3_pro: 0.33
+    elevenlabs_flash_creator: 0.18
+    openai_gpt_4o_mini_tts: 0.03
+    gemini_3_8_flash_tts: {now: 0.027, from_2027: 0.054}
+    azure_neural: 0.03
+    local_kokoro_piper: 0.0
+
+effort_per_unit:   # counts, not time
+  stage_gates_per_episode: 7   # research, proposal, script, scene_plan, assets, edit, compose
+  A1: {short_reviews: "45 stills + 45 clips", ten_min_reviews: "330 stills + 330 clips"}
+  A2: {short_reviews: "45 stills + 6 clips", ten_min_reviews: "330 stills + 36 clips"}
+  A3: {short_reviews: "about 24 audio takes + render loops", ten_min_reviews: "about 200 audio takes + render loops", goodseed_episode1: "9 asset, 5 edit, 3 compose checkpoint revisions; at least 4 fix renders"}
+  A4: {same_as: A1, plus: "local benchmark gate"}
+
+# ---------------------------------------------------------------- GoodSeed pilot (estimate)
+goodseed_pilot_estimate:
+  logged_in_events_usd: 0.43
+  narration: {generated_s: 268, used_s: 41.2, chars_est: 2800, usd_api: 0.22, usd_creator_credits: 0.51}
+  music: {cues: 5, generated_s: 84.2, used_s_est: 55, usd_api: 0.21, usd_creator_credits: 0.23}
+  sfx: {files: 15, generated_s: 53.6, usd_api: 0.11, usd_creator_credits: 0.39}
+  images: {count: 2, usd: 0.106}
+  visuals_usd: 0.0
+  marginal_total_usd: [0.65, 1.25]
+  plus_plan_fee: "ElevenLabs Creator $22/month"
+  label: "ASSUMPTION/estimate reconstructed from disk; CostTracker not wired (P25)"
+
+# ---------------------------------------------------------------- subscription crossovers
+subscription_crossovers_elevenlabs_credits:
+  starter_plus_payg_vs_creator: 110000
+  creator_plus_payg_vs_pro: 544000
+  recommendation: "Starter+PAYG below 110k credits/cycle; Creator 110k-544k; never Pro at these volumes"
+  label: "ASSUMPTION (PAYG converts at P1 extra-minute rates)"
+
+# ---------------------------------------------------------------- scenarios (recommended audio $0.60/min)
+scenario_unit_costs:
+  goodseed_short_A3: 0.70
+  goodseed_5min_A3_accents: 6.68
+  goodseed_10min_A3_accents: 12.10
+  hybrid_short_A2_lite: 3.59
+  hybrid_5min_A2_lite: 15.97
+  hybrid_10min_A2_lite: 30.13
+  repurposed_short: 0.80
+  vo_part_per_min: 0.36   # absorbed by ElevenLabs plan allowance up to its credits
+
+scenarios:
+  one_channel:
+    usd_100: {slate: {goodseed: {shorts: 12, five_min: 2, ten_min: 1}}, finished_min: 32, elevenlabs: "Starter + PAYG ($12.80)", production: 35.14, experiments: 25, contingency_unallocated: 39.86}
+    usd_200: {slate: {goodseed: {shorts: 16, repurposed_shorts: 4, five_min: 4, ten_min: 2}}, finished_min: 60, elevenlabs: "Creator $22", production: 65.72, experiments: 60, contingency_unallocated: 74.28}
+    usd_300: {slate: {goodseed: {shorts: 20, repurposed_shorts: 8, five_min: 4, ten_min: 4}}, finished_min: 88, elevenlabs: "Creator + $10.01 PAYG", production: 95.85, experiments: 90, contingency_unallocated: 114.15}
+    note: "Money is not binding for one code-driven channel; approval gates and Claude Code capacity are."
+  three_channels:
+    usd_100:
+      slate:
+        goodseed: {shorts: 8, five_min: 1}
+        horror:   {shorts: 2, repurposed_shorts: 2, five_min: 1}
+        science:  {shorts: 2, repurposed_shorts: 2, five_min: 1}
+      finished_min: 31
+      elevenlabs: "Creator $22"
+      production: 72.62
+      experiments: 15
+      contingency: 12.38
+    usd_200:
+      slate:
+        goodseed: {shorts: 12, five_min: 2, ten_min: 1}
+        horror:   {shorts: 4, repurposed_shorts: 4, five_min: 1, ten_min: 1}
+        science:  {shorts: 4, repurposed_shorts: 4, five_min: 1, ten_min: 1}
+      finished_min: 78
+      elevenlabs: "Creator + $6.37 PAYG"
+      production: 161.47
+      experiments: 20
+      contingency: 18.53
+    usd_300:
+      slate:
+        goodseed: {shorts: 12, five_min: 2, ten_min: 2}
+        horror:   {shorts: 5, repurposed_shorts: 6, five_min: 1, ten_min: 2}
+        science:  {shorts: 5, repurposed_shorts: 6, five_min: 1, ten_min: 2}
+      finished_min: 114
+      elevenlabs: "Creator + $19.47 PAYG"
+      production: 244.35
+      experiments: 30
+      contingency: 25.65
+      pro_plan_alternative_production: 301.88
+
+# ---------------------------------------------------------------- breakeven
+breakeven:
+  precondition: "No ad revenue before YPP. From 2027-02-01: 1,000 subs + 8,000 qualified watch hours/365 d, or 20M qualified Shorts views/90 d (P24)."
+  watch_hours_to_views: {avg_view_duration_min: 3.5, views_for_8000h: 137000, label: ASSUMPTION}
+  rpm_reported:   # P15 AIR Media-Tech medians, P25-P75
+    education_science: {median: 10.22, p25: 2.31, p75: 19.50}
+    entertainment:     {median: 2.43,  p25: 0.88, p75: 5.02}
+    kids_teens:        {median: 0.33,  p25: 0.16, p75: 0.88}
+    all_niches_median: 2.30
+    shorts_range: [0.02, 1.48]
+    label: REPORTED
+  monthly_views_to_cover_budget:   # views = spend / RPM * 1000
+    rpm_0_33:  {usd_100: 303000, usd_200: 606000, usd_300: 909000}
+    rpm_0_88:  {usd_100: 114000, usd_200: 227000, usd_300: 341000}
+    rpm_2_43:  {usd_100: 41000,  usd_200: 82000,  usd_300: 123000}
+    rpm_5_02:  {usd_100: 20000,  usd_200: 40000,  usd_300: 60000}
+    rpm_10_22: {usd_100: 9800,   usd_200: 19600,  usd_300: 29400}
+
+# ---------------------------------------------------------------- sensitivity (10-min hybrid episode, USD)
+sensitivity_10min:
+  base: "110 stills x 3 at $0.0504 scaled by (1 - share); audio $1.00/min; thumbnail $0.30; clip seconds = 600 x share x price x waste"
+  columns: ["0.04x1.5","0.04x3","0.04x5","0.08x1.5","0.08x3","0.08x5","0.235x1.5","0.235x3","0.235x5","0.30x1.5","0.30x3","0.30x5"]
+  rows:
+    share_0:    [27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27]
+    share_0_05: [28, 30, 32, 30, 33, 38, 37, 47, 61, 40, 53, 71]
+    share_0_10: [29, 32, 37, 32, 40, 49, 46, 68, 96, 52, 79, 115]
+    share_0_25: [32, 41, 53, 41, 59, 83, 76, 129, 199, 90, 158, 248]
+    share_0_50: [37, 55, 79, 55, 91, 139, 124, 230, 371, 154, 289, 469]
+    share_1_00: [63, 99, 147, 99, 171, 267, 238, 450, 732, 297, 567, 927]
+  scenario_three_channels_usd_200:
+    base: 161
+    ai_share_25pct_h3: 235
+    ai_share_25pct_kling_4_0_1080p: 444
+    hero_waste_5x: 187
+    elevenlabs_api_rate_reading: 155
+    all_audio_elevenlabs: 192
+
+# ---------------------------------------------------------------- repo discrepancies (audio; video in research/04 section 5)
+repo_discrepancies:
+  - {file: tools/audio/elevenlabs_tts.py, repo: "0.30 per 1k chars", official: "0.08 (v3/v4/v2), 0.04 (flash/turbo) per 1k; credit reading about 0.18", verdict: "overestimate 1.7-7.5x; model-blind"}
+  - {file: tools/audio/azure_tts.py, repo: "16 per 1M", official: "15 per 1M neural; 22 HD; 0.5M free", verdict: "about 7% high; no HD/free tier"}
+  - {file: tools/audio/openai_tts.py, repo: "15 per 1M chars all models", official: "tts-1 15/1M; gpt-4o-mini-tts token-billed about 0.015/min", verdict: "approximately right"}
+  - {file: tools/audio/gemini_tts.py, repo: "PriceQuoteRequired", official: "9 per 1M audio tokens to 2026-12-31, then 18", verdict: "priceable"}
+  - {file: tools/audio/google_music.py, repo: "Lyria 3.5 PriceQuoteRequired; 0.08 others", official: "Lyria 3.5 0.08/song; Clip 0.04", verdict: "priceable; clip overestimated"}
+  - {file: tools/audio/music_gen.py, repo: "about 0.10/min", official: "0.15/min", verdict: "underestimate 33%"}
+  - {file: tools/audio/fal_elevenlabs_music.py, repo: "0.80/min", official: "direct 0.15/min; fal not re-read", verdict: "unverified; prefer direct"}
+  - {file: tools/audio/elevenlabs_soundtrack.py, repo: "cost None", official: "200 credits/gen or 40 credits/s; 0.12/min", verdict: "priceable; unlogged"}
+  - {file: tools/audio/suno_music.py, repo: "0.05/gen", official: "no public API", verdict: "remove from production routing"}
+  - {file: tools/cost_tracker.py, repo: "enforces spending controls (docs)", official: "not instantiated at runtime", verdict: "wire before scaling"}

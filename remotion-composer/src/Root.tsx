@@ -15,6 +15,10 @@ import { HeroTitle } from "./components/HeroTitle";
 import { ProductReveal, ProductRevealProps } from "./components/ProductReveal";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
 import { CollageBurst, CollageBurstProps } from "./CollageBurst";
+import { RoadHome, RH_DURATION, RH_FPS } from "./roadhome/RoadHome";
+import { CastTest } from "./roadhome2/CastTest";
+import { RoadHome2, RH2_DURATION, RH2_FPS } from "./roadhome2/RoadHome2";
+import { GoodSeedAvatar } from "./roadhome2/Avatar";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
 // ---------------------------------------------------------------------------
@@ -136,6 +140,10 @@ const calculateMetadata: CalculateMetadataFunction<ExplainerProps> = async ({
 export const Root: React.FC = () => {
   return (
     <>
+      <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
+      <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />
+      <Composition id="CastTest" component={CastTest} durationInFrames={1} fps={30} width={1080} height={1100} />
+      <Composition id="RoadHome" component={RoadHome} durationInFrames={RH_DURATION} fps={RH_FPS} width={1080} height={1920} defaultProps={{ musicSrc: null as string | null, musicDb: -8, duckDb: -20 }} />
       <Composition
         id="Explainer"
         component={Explainer}

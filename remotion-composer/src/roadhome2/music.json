@@ -1,0 +1,56 @@
+[
+ {
+  "file": "roadhome/music/cueA_journey.mp3",
+  "at": 0.0,
+  "dur": 9.52,
+  "vol": 0.34,
+  "offset": 0,
+  "fadeIn": 1.2,
+  "fadeOut": 0.5
+ },
+ {
+  "file": "roadhome/music/cueD_club.mp3",
+  "at": 9.42,
+  "dur": 2.9,
+  "vol": 0.5,
+  "offset": 0,
+  "fadeIn": 0.1,
+  "fadeOut": 0.6
+ },
+ {
+  "file": "roadhome/music/cueA_journey.mp3",
+  "at": 12.12,
+  "dur": 22.68,
+  "vol": 0.34,
+  "offset": 12.12,
+  "fadeIn": 0.9,
+  "fadeOut": 1.4
+ },
+ {
+  "file": "roadhome/music/cueB_reunion.mp3",
+  "at": 35.35,
+  "dur": 11.17,
+  "vol": 0.4,
+  "offset": 0,
+  "fadeIn": 0.2,
+  "fadeOut": 1.2
+ },
+ {
+  "file": "roadhome/music/cueE_homecoming.mp3",
+  "at": 45.57,
+  "dur": 5.4,
+  "vol": 0.42,
+  "offset": 0,
+  "fadeIn": 0.8,
+  "fadeOut": 1.0
+ },
+ {
+  "file": "roadhome/music/cueC_feast.mp3",
+  "at": 49.87,
+  "dur": 9.94,
+  "vol": 0.36,
+  "offset": 0,
+  "fadeIn": 0.6,
+  "fadeOut": 1.2
+ }
+]
