@@ -1,0 +1,74 @@
+# Claude / ChatGPT agreement ledger
+
+Reviewer: ChatGPT via OpenAI Responses API, model `gpt-6.2-astra` (default of research/_consult/consult.py; OPENAI_MODEL unset). Usage and estimated cost per call: research/_consult/usage.jsonl.
+Process: round 1 independent (neither side saw the other's proposal: Claude's position in claude-position-r1.md was written before reading out/r1-gpt-independent.md); round 2 (round2.md -> out/r2-gpt-discussion.md); round 3 (round3.md -> out/r3-gpt-final-discussion.md). Max 3 rounds per topic respected.
+
+A decision is AGREED only where both sides independently support it after discussion. Statuses: AGREED, AGREED (Claude moved), AGREED (ChatGPT moved), NEEDS_HUMAN_REVIEW (owner decision or owner risk acceptance; not a technical disagreement).
+
+| ID | Decision | Status | Where settled |
+|---|---|---|---|
+| D1 | Hybrid "channel packs + shared workflow families" studio layer inside the owner's fork; no separate studio repo | AGREED (both independently in round 1) | r1 both; score C 4.55 (GPT), C preferred (Claude) |
+| D2 | No separate channel release file; `channel.yaml` holds default pins; episode lock records resolved repo commit + digests | AGREED (ChatGPT moved) | T1 |
+| D3 | Per-channel library + `studio/shared/` for items cleared studio-wide; namespaced ids `channel:kind:id@version`; no grant service, no global mutable registry | AGREED (Claude moved) | T2 |
+| D4 | Package states candidate -> approved -> deprecated; rejected = review outcome; revoked = blocking event; approved contents immutable | AGREED (Claude moved from 5-state) | T2, R5 |
+| D5 | Episode lock written at proposal approval; re-pin = new lock revision with previous digest; no forced decision_log category | AGREED | R5 |
+| D6 | Committed per-episode catalog entries are GENERATED projections; project records are the authority | AGREED (Claude moved) | T7 |
+| D7 | GoodSeed runs on the `animation` family + atelier composition + channel kit in `remotion-composer/src/channels/goodseed/`; not `character-animation` | AGREED (ChatGPT moved) | T6 |
+| D8 | Rough-cut gate via `pipeline_defs/studio-animation.yaml` (copy of `animation` with `edit` gated, playable preview required); drift test against stock manifest | AGREED | T5 |
+| D9 | Data outside the checkout: `~/studio-data/{projects,media,ops,analytics}`; `OPENMONTAGE_PROJECTS_DIR` = absolute `.../studio-data/projects` (keeps `projects` segment for atelier slug) | AGREED | T9, R3 |
+| D10 | Atelier staging must be clean per attempt (fresh dir, no mtime reuse); lock staging across copy/bundle/render | AGREED (Claude moved from "PR later") | R3 |
+| D11 | Spend: optional guard at BaseTool execute boundary (cache-miss path, before dispatch, not swallowed); SQLite journal outside repo; reserve per directly-billable invocation; outcome_unknown holds; quote_required blocks auto-dispatch unless bounded ceiling | AGREED (both moved) | T4, R1 |
+| D12 | While provider keys are agent-readable, journal = ADVISORY; hard bound = prepaid balances / enforced provider limits, auto-recharge off | AGREED | T3, T4, R1 |
+| D13 | Publishing phase 1 = export bundle + owner uploads in YouTube Studio; no publisher code; record video id afterwards | AGREED | T3, R4 |
+| D14 | Any later publisher/analytics collector lives outside `tools/` (never registry-discoverable), runs from an owner-controlled install with credentials unavailable to the agent; explicit `privacyStatus: private`; reconcile ambiguous uploads, never blind retry | AGREED | T3, R4 |
+| D15 | One hardened operating Google account + one Brand Account channel per show + separately hardened recovery owner; one GCP project; per-channel credential handle verified against expected channel id before any mutation | AGREED; channel-binding of OAuth tokens NEEDS VERIFICATION at enrollment | T8 |
+| D16 | Hardware-key-signed approval commits OPTIONAL for package promotion / default pins; must contain explicit approval statement with subject + digest; verified against allowed_signers outside agent control | AGREED as option; adoption = NEEDS_HUMAN_REVIEW (owner hardware) | R2 |
+| D17 | `python -m studio` = bounded persistence/validation commands only (lock, media, catalog, report); no `run`, no stage selection, no approval granting, no charge settling CLI | AGREED | R6 |
+| D18 | Fix pilot records without rewriting history: archive original decision_log; validated working copy; non-enum editorial decisions into a studio sidecar | AGREED | T10 |
+| D19 | Per-project write lock + atomic replace for decision_log; checkpoint writes check expected predecessor digest | AGREED (needs small upstream-style patch) | T10 |
+| D20 | Resolve `.claude/skills` vs `.agents/skills` drift and the ad-hoc script policy before adding studio skills | AGREED | T10 |
+| D21 | Sequence: rescue+restore-test pilot -> reproduce via atelier -> pin GoodSeed defaults + rough-cut gate -> second distinct episode with recorded spend and manual release -> automate only actions whose authority/recovery tests pass. No provisional channel built first | AGREED | r1 both, T10 |
+| H1 | Owner accepts residual risk that the agent can read provider API keys (spend bounded only by prepaid balances) until an isolated dispatcher exists | NEEDS_HUMAN_REVIEW | T3/T4 |
+| H2 | GoodSeed general-audience designation (owner decided "general audience"); per-release audience assessment still required | Owner decided; per-release check AGREED | B, T10 |
+| H3 | Adopt hardware security key for signed approvals | NEEDS_HUMAN_REVIEW | R2 |
+
+Total ChatGPT discussion cost so far: see usage.jsonl (approx. USD 1.05 for rounds 1-3 plus one timed-out attempt of unknown cost).
+
+## Final critical review (out/final-critical-review.md)
+
+ChatGPT verdict: SUPPORT WITH CHANGES; conditions F01-F11 (1 CRITICAL, 10 MAJOR), plus F12-F13 MINOR. Claude verified each finding against the repository and accepted all; Claude's own consistency check added C1 (pipeline-name-keyed default in lib/delivery_promise.py:212-224). Resolutions: doc 11 s.17, specs, doc 13 (reordered), doc 12 (R21-R23), doc 00 (claims table, phase scope, H4).
+
+Changes to earlier AGREED decisions caused by the review:
+- D4/D16: package state removed from package.yaml; owner event record keyed by content digest; approvals advisory on one OS identity (F01, F04).
+- D11/D12: intent keys, studio/channel/episode/batch envelopes, owner-owned route table; owner-dispatched paid calls by default until H1 + enforced limits (F02, F03).
+- D19: project-wide writer lock replaces per-log locks only (F08).
+- D21: sequence reordered: rescue first, thin slice to episode 2, patches on demand (F11).
+- New: render from a worktree at the pinned kit commit + render_env digests (F05); takes.jsonl and continuity.json (F07); delivery-promise manifest default (C1).
+- New owner decision H4 (where owner-only actions happen) and phase-scope confirmation (F09).
+
+## Confirmation rounds 2 and 3 (out/final-confirmation.md, out/final-confirmation-2.md)
+
+Three rounds on the final-review findings were used (the maximum).
+- RESOLVED and confirmed by ChatGPT: F05, F06, F07, F08, F12, F13, C1, routes.yaml handoff, catalog handoff.
+- Fixed by Claude after round 3, NOT re-confirmed by ChatGPT (round limit reached; the owner should spot-check):
+  - F01: mode (a)/(b) terminology replaces "owner-dispatched"; mode (b) verifier must reject changed digest, action, target or ceiling.
+  - F02: `result_ref` stored at settlement; `sdk_retries` must be 0 or guarded per request.
+  - F03: batch rollover test.
+  - F04: `authorization_revision` in release receipts plus a revocation-after-pin test.
+  - F09: phase scope required before plan approval in doc 13.
+  - F11: doc 00 order now matches doc 13.
+- NEEDS_HUMAN_REVIEW, F10 (evidence packaging): ChatGPT asks for dated official excerpts with claim-specific applicability. Those excerpts exist in docs 03, 04 and 09 with access dates, but they were not included in the bundles sent for review, so the reviewer could not verify them. Owner action: before relying on a policy, quota or price claim, check the excerpt in the cited section. Re-verify on the triggers in doc 04.
+- Not a disagreement: ChatGPT's final verdict is SUPPORT WITH CHANGES on the items above. Claude believes the post-round-3 fixes satisfy F01-F04, F09 and F11. That belief is Claude's alone, and these items are not counted as jointly approved.
+
+## Owner-delegated decisions (2026-12-02, out/decisions-delegated.md)
+
+The owner approved the architecture and phase scope (manual publishing + owner-exported analytics first) and delegated the open items to Claude + ChatGPT.
+
+| ID | Decision | Status |
+|---|---|---|
+| H1 | Mode (a): agent calls providers after per-call owner OK; approval binds request, target and max charge. Before enabling dispatch per provider: small prepaid balance, no auto-recharge, no unguarded SDK retry; a provider that cannot meet this uses mode (b) | AGREED |
+| H3 | Hardware signing key: later (when signatures authorize spend or publication) | AGREED |
+| H4 | Owner-only actions in a separate Windows account on the same PC; agent runs without Windows admin; verify from Windows and WSL that it cannot read owner secrets. Another device if elevation is possible | AGREED |
+| Backup | M0: checksum-verified tar copy on D: (Claude deviation: restic is not installed, and installing tools was out of M0 scope; ChatGPT preferred an encrypted restic snapshot). Later (M9): restic on D: + independently credentialed off-host encrypted copy | AGREED for later; M0 deviation documented |
+| Licensing | Country treated as Poland/EU, provisional (timezone is not proof; owner to confirm). Do not download or run MiniMax H3, Pika H3 Flex or HunyuanVideo weights locally until the exact license clause is checked. Hosted API use is a separate check | AGREED, NEEDS owner confirmation of country |
+| M0 test | One shot (sh01a, frames 72-160, first non-intro shot with narration, music and local assets) rendered from the original tree and from the offline restored copy with the same pinned headless browser; pass = same frame count/size, every frame SSIM >= 0.995, identical decoded audio | AGREED |
