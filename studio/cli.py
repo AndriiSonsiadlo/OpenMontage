@@ -79,6 +79,14 @@ def _event(args: argparse.Namespace) -> int:
     return 0
 
 
+def _repair(args: argparse.Namespace) -> int:
+    from studio.repair import repair_decision_log
+
+    r = repair_decision_log(Path(args.project))
+    print(f"kept {r['kept']} decision(s); moved {len(r['moved'])} to studio/editorial_decisions.json: {r['moved']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -110,5 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("ref")
     ev.add_argument("--statement", required=True, help="why, in one sentence")
     ev.set_defaults(func=_event)
+    rp = sub.add_parser("repair-decision-log", help="move invalid decision categories to studio/editorial_decisions.json")
+    rp.add_argument("project", help="project folder (the original is archived first)")
+    rp.set_defaults(func=_repair)
     args = ap.parse_args(argv)
     return args.func(args)
