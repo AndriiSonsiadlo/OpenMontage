@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is done on the automated side; it now waits for the owner's side-by-side check. M3b and M3c are done too. Next: M4.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is DONE: the owner approved the side-by-side review (2026-12-03). M3b and M3c are done too. Next: M4.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -66,7 +66,7 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
   - Partly answered (where a worktree gets its files): for a direct `node` render, code comes from the worktree. `node_modules` and the gitignored `public/roadhome` do not exist in a new worktree. Here `node_modules` was a link to the main copy, and `public/roadhome` was copied in. M4 should make this one command.
   - Still open: the Python `video_compose` atelier path takes the composer folder from where its own file sits. So it must be run from the worktree's own copy of the tool, or it will use the main checkout's live kit. M4 tests this with `media materialize`.
   - Worktrees: `~/studio-data/worktrees/m2-a` and `m2-b`. Remove them with `git worktree remove` after the review.
-- Waiting for the owner: the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right). It was opened in Windows Chrome.
+- APPROVED by the owner (2026-12-03): the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right). It was opened in Windows Chrome.
 
 ## M3b result: DONE (commits 80a8be9 and the next one)
 - Only one session at a time can change a project. Two layers, both in `lib/project_lock.py`:
@@ -84,7 +84,6 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
 - Offer the M3a patch upstream (or not).
-- After M2: watch the side-by-side review of the golden set. That check is part of the M2 acceptance test.
 - Any paid call (ElevenLabs and others) needs the owner's OK for that call.
 - Delete the scratch folders listed below, if wanted.
 
