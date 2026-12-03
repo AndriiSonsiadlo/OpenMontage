@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is DONE: the owner approved the side-by-side review (2026-12-03). M3b and M3c are done too. Next: M4.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is DONE: the owner approved the side-by-side review (2026-12-03). M3b and M3c are done too. M4 is built (slices 1-6) and waits for the owner to approve the GoodSeed library candidates. Next: M5.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -81,10 +81,39 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
 - A pipeline that is not in the built-in list now takes its default video type from `metadata.delivery_promise_default` in its own YAML. `studio-animation` (M5) will set `motion_led`.
 - 4 new tests. Stock pipelines unchanged.
 
+## M4 result: BUILT (commits 38cda72 to d2bcf1a)
+New `studio/` package, run from the repo root with `python -m studio <command>`:
+- `validate`: checks every channel, the paid-route table, every library package and the owner's event files.
+- `media put | verify | materialize`: the media store at `~/studio-data/media`. Files are stored under their content hash and are read-only. `materialize` always copies.
+- `lock resolve | verify`: the episode lock (exact package versions an episode uses).
+- `event approved|deprecated|revoked|rejected_review <ref> --statement "..."`: OWNER ONLY. Records an approval for the package's exact current content.
+- `repair-decision-log <project>`: moves invalid decision categories out of a decision log, keeping the original in an archive.
+
+Data:
+- `studio/routes.yaml`: the owner's list of paid routes (ElevenLabs voice and music). Channels can only lower a ceiling.
+- `studio/channels/zz-fixture/`: a test channel, added with no core code changes.
+- `studio/channels/goodseed/`: channel.yaml, bible.md, director-notes.md (the full style-pack rules), learnings.md. The playbook is `styles/custom/goodseed.yaml`.
+- GoodSeed library candidates: `character:daniel@1`, `character:father@1`, `environment:estate@1`, `element:verse-overlay@1`, `voice:narrator-jon@1`. Each image candidate has golden frames in the media store.
+
+Pilot project moved: a copy is at `~/studio-data/projects/the-road-home` (the original in the old checkout is untouched).
+- Its decision log was repaired: 13 kept, 2 moved (`d11` transitions, `d12` ending). It now passes the standard check.
+- `project.json` now has `series: goodseed`.
+- Backlot started with `OPENMONTAGE_PROJECTS_DIR=$HOME/studio-data/projects` shows it.
+
+Tests: 38 in `studio/tests`, all pass with no API keys.
+
+Not done in M4 (moved on):
+- Channel workflows say `animation` until `studio-animation` exists (M5).
+- Rendering through the Python `video_compose` tool from a worktree is still unproven (see M2 notes). Do this in M5, where the preview render is built.
+
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
 - Offer the M3a patch upstream (or not).
 - Any paid call (ElevenLabs and others) needs the owner's OK for that call.
+- Approve (or reject) the GoodSeed library candidates. Before approving the voice, check that the ElevenLabs plan allows commercial use. Command per package:
+  `python -m studio event approved goodseed:character:father@1 --statement "matches the pilot"`
+  Then add the approved refs to `defaults` in `studio/channels/goodseed/channel.yaml`.
+- Confirm the GoodSeed budget numbers in channel.yaml (placeholders: short USD 6, long USD 25).
 - Delete the scratch folders listed below, if wanted.
 
 ## Findings (open)
