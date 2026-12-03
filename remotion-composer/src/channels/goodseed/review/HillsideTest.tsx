@@ -17,29 +17,29 @@ const flock = (cx: number, cz: number, n: number, seed = 1) => Array.from({ leng
 
 const shots: any[] = [
   // 1 drift: the lamb (big) grazes down the green tongue; the flock walks uphill behind, the spur between
-  { set: "hillside", light: "golden", cam: { pos: [-12.6, 0.85, 10.4], look: [-17.4, 0.75, 7.6], fov: 40 },
-    actors: [lamb("hero", { mood: "calm", look: -0.6 }, -16.8, 0, 8.6), ...flock(-24, -4, 10, 3)], shadowAt: [-18, 0, 4], shadowExt: 14, dof: { focus: 2.8, cinf: 4 } },
+  { set: "hillside", light: "golden", cam: { pos: [-13.6, 1.1, 11.6], look: [-19.2, 0.8, 5.0], fov: 44 },
+    actors: [lamb("hero", { mood: "calm", look: -0.6 }, -16.8, 0, 8.6), ...flock(-27, -5, 10, 3)], shadowAt: [-18, 0, 4], shadowExt: 14, dof: { focus: 2.8, cinf: 4 } },
   // 2 the count: profile at the rock gap, sheep pass one by one, shepherd taps
-  { set: "hillside", light: "golden", cam: { pos: [8.2, 2.6, 6.6], look: [8.2, 0.7, -0.4], fov: 40 },
-    actors: [sh("sh", { expr: "squint", facing: -1, armR: { e: [0.4, 0.1], h: [0.5, -0.3], front: true } }, 9.0, 0, -2.4), lamb("c1", { mood: "calm", step: 0.3 }, 8, 0, 0, 1.7), lamb("c2", { mood: "calm", step: 0.7 }, 5.6, 0, 0.2, 1.7), ...flock(14, -1, 8, 5)],
+  { set: "hillside", light: "golden", cam: { pos: [13.4, 1.7, 4.2], look: [7.6, 1.1, -1.4], fov: 46 },
+    actors: [sh("sh", { expr: "squint", facing: -1, armR: { e: [0.4, 0.1], h: [0.5, -0.3], front: true } }, 8.6, 0, -2.9), lamb("c1", { mood: "calm", step: 0.3 }, 8, 0, 0, 1.7), lamb("c2", { mood: "calm", step: 0.7 }, 5.0, 0, 0.2, 1.7), lamb("c3", { mood: "calm", step: 0.1 }, 3.2, 0, 0.1, 1.7), lamb("c0", { mood: "joy", step: 0.5 }, 11.0, 0, 0.6, 1.7)],
     shadowAt: [8, 0, 0], shadowExt: 10, dof: { focus: 7.5, cinf: 2 } },
   // 3 olive terrace at sunset
-  { set: "hillside", light: "sunset", cam: { pos: [33, 1.4, 6], look: [37.5, 1.3, 1], fov: 42 },
+  { set: "hillside", light: "sunset", cam: { pos: [33, 1.6, 6.2], look: [37.5, 1.5, 0.4], fov: 46 },
     actors: [sh("sh", { expr: "lost", facing: 1, mode: "walk", phase: 0.25 }, 37, 0, 1.4)], shadowAt: [37, 0, 1], shadowExt: 12, dof: { focus: 6, cinf: 3 } },
   // 4 limestone ridge at dusk, small figure on the skyline
-  { set: "hillside", light: "twilight", cam: { pos: [66, 4.6, 9], look: [76, 4.8, 0], fov: 38 },
-    actors: [sh("sh", { expr: "sad", facing: 1, armR: staff }, 76, 3.95, 0)], shadowAt: [76, 4, 0], shadowExt: 12, dof: { focus: 15, cinf: 1.5 } },
+  { set: "hillside", light: "twilight", cam: { pos: [70, 5.6, 8], look: [74.6, 5.2, -0.6], fov: 40 },
+    actors: [sh("sh", { expr: "sad", facing: 1, armR: staff }, 74.6, 3.95, -0.6)], shadowAt: [76, 4, 0], shadowExt: 12, dof: { focus: 15, cinf: 1.5 } },
   // 5 dry riverbed under the storm shadow
-  { set: "hillside", light: "storm", cam: { pos: [108, 1.0, 1.2], look: [120, 1.6, 0], fov: 46 },
+  { set: "hillside", light: "dusk", cam: { pos: [106, 4.2, 2.4], look: [116, 0.6, 0], fov: 46 },
     actors: [sh("sh", { back: true, mode: "walk", phase: 0.1 }, 114, 0, 0.3)], shadowAt: [116, 0, 0], shadowExt: 12, dof: { focus: 6.5, cinf: 2 } },
   // 6 spring hollow by moonlight: the lost lamb, big, on the bank among reeds
   { set: "hillside", light: "moonlit", cam: { pos: [155.6, 0.8, 7.0], look: [154.6, 0.7, 3.2], fov: 38 },
     actors: [lamb("lost", { mood: "lost", look: -0.2, dirty: 0.7 }, 154.6, 0, 3.4)], shadowAt: [154.6, 0, 3.4], shadowExt: 6, dof: { focus: 3.3, cinf: 4 } },
   // 7 the carry by the pool, moonlit
-  { set: "hillside", light: "moonlit", cam: { pos: [156.2, 1.4, 8.0], look: [154.6, 1.6, 3.4], fov: 40 },
+  { set: "hillside", light: "moonlit", cam: { pos: [157.6, 1.5, 7.2], look: [154.6, 1.7, 3.4], fov: 38 },
     actors: [{ key: "carry", draw: (p: any) => drawCarry(p, SHEPHERD, { expr: "joy", lambMood: "joy" }), x: 154.6, y: 0, z: 3.4 }], shadowAt: [154.6, 0, 3.4], shadowExt: 6, dof: { focus: 4.6, cinf: 3 } },
   // 8 wide: the whole journey from above at dusk (drone)
-  { set: "hillside", light: "sunset", cam: { pos: [40, 14, 26], look: [-18, 0, 0], fov: 48 },
+  { set: "hillside", light: "sunset", cam: { pos: [-4, 6.5, 18], look: [-22, 0, -2], fov: 46 },
     actors: [...flock(-22, -3, 14, 7), lamb("far", { mood: "calm", look: -0.6 }, -15, 0, 12, 1.7)], shadowAt: [-18, 0, 4], shadowExt: 40, dof: { focus: 60, cinf: 0.5 } },
 ];
 
