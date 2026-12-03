@@ -1,0 +1,82 @@
+# GoodSeed channel playbook. Built from the locked pilot style pack
+# ("The Road Home", Nov 2026). Channel rules that do not fit this format
+# live in studio/channels/goodseed/director-notes.md.
+identity:
+  name: goodseed
+  category: custom
+  mood: warm, hopeful, reverent, gently funny
+  pace: moderate
+  best_for: Short Bible parables retold as warm cartoon stories for all ages
+visual_language:
+  color_palette:
+    primary:
+    - '#FFB84D'
+    - '#E6A823'
+    accent:
+    - '#2F4A82'
+    - '#7D2436'
+    background: '#1A1410'
+    text: '#FFF8EC'
+    muted: '#8A7F72'
+  composition: vertical 9:16, character cards centre-weighted, depth-of-field blur on the background
+  texture: flat ink bean-head character cards (thick dark outline, flat fills) in a toon-shaded, hand-painted 3D world with ink edge lines, bloom on lights and a warm grade; home scenes always warmer than far-country scenes
+typography:
+  headings:
+    font: Nunito
+    weight: 900
+  body:
+    font: Lora
+    weight: 500
+  weight_matrix:
+    title: 900
+    heading: 900
+    body: 500
+    caption: 900
+motion:
+  animation_style: continuous camera moves within a place; story-motivated compositor effects between places
+  pacing_rules:
+    max_scene_hold_seconds: 3
+    min_scene_hold_seconds: 1
+    transition_duration_seconds: 0.6
+  transitions:
+  - arc
+  - crane
+  - push
+  - orbit
+  - drone-flight
+  - whip-pan
+  - glitch
+  - ember-disintegrate
+  - screen-glow-wash
+  - clock-wipe
+  - rain-drip
+  - lightning
+  - mirror-shatter
+  - sunrise-bloom
+  - eye-focus-iris
+  - zoom-punch
+  - impact-burst
+  - tilt-push
+  - bokeh-reveal
+  - zoom-through
+audio:
+  voice_style: warm, grounded storyteller (ElevenLabs Jon, eleven_v3); light tags only ([quietly], [warmly], [softly], [gently])
+  music_mood: short instrumental cues per story beat (journey piano and cello, reunion swell, homecoming build, folk feast); silence right before the emotional turn
+  music_volume: 0.42
+  sfx_style: one motivated ElevenLabs sound effect per beat
+asset_generation:
+  image_prompt_prefix: 'flat ink cartoon card, thick dark outline, flat fills, toon-shaded painted 3D background, '
+  consistency_anchors:
+  - Characters are drawn in code by the GoodSeed kit (remotion-composer/src/channels/goodseed/kit), never by image generation
+  - Warm amber #FFB84D marks home and key story words
+  - Thick dark ink outline on every character and prop
+  - Cards always face the camera
+quality_rules:
+- Every cut has its own transition; never repeat one in a video
+- No card or slide-like transitions, no full-white flash frames, no split screens
+- No single framing longer than about 3 s on one character
+- Strict texture separation; nothing overlaps, bleeds or clips
+- Clean limb anatomy in every pose; feet on the floor or surface
+- Seated hands stay in the lap or above the table top
+- No outro, logo or channel name; end on the last moving shot with a slow fade
+- Master at -14 LUFS integrated, true peak -1.5 dBTP

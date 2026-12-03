@@ -1,0 +1,22 @@
+schema_version: "1"
+ref: goodseed:character:father@1
+identity_change: false
+summary: The father in "The Road Home". Stout, grey-haired and bearded, in a navy cardigan over a cream shirt.
+design:
+  id: father
+  display_name: Father
+  role: lead
+  body_type: stout
+  palette: {skin: "#f7d0ad", top: "#2f4a82", shirt: "#f3e7cf", pants: "#6e4a2c", shoes: "#4a2e1c", hair: "#bdb9b1", beard: "#e3dfd7"}
+  forbidden_changes: [grey hair and beard, navy cardigan, stout build]
+media:
+  - {role: golden_frame, ref: "media://sha256:5f1534bc523d38f32d282413043dc5eeba065c5ab961d5ae14f2dc6d4ea756d8", mime: image/png, note: "pilot shot sh02a, middle frame"}
+kit_binding: {path: remotion-composer/src/channels/goodseed/kit/cast.ts, symbol: FATHER, commit: ef13597}
+rights:
+  source: owned
+  license: Original work by the channel owner, drawn in code by the GoodSeed kit
+  commercial_use: true
+provenance:
+  project_id: the-road-home
+  source: GoodSeed pilot, approved by the owner in Nov 2026
+  golden_set: research/m1 (frames rendered offline through the kit, M2)
