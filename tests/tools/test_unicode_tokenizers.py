@@ -15,7 +15,8 @@ _OLD_SCORING_RE = re.compile(r"[a-z0-9](?:[a-z0-9+._-]*[a-z0-9])?")
 
 def _old_compose_tokenize(text: str) -> list[str]:
     cleaned = _OLD_COMPOSE_RE.sub(" ", text.lower())
-    return [t for t in cleaned.split() if t and t != "-"]
+    # Dash-only tokens ("-", "--") are dropped, matching the current rule.
+    return [t for t in cleaned.split() if t.strip("-")]
 
 
 def _random_ascii(rng: random.Random) -> str:
