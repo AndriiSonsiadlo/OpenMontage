@@ -95,6 +95,87 @@ def _repair(args: argparse.Namespace) -> int:
     return 0
 
 
+def _projects_dir() -> Path:
+    from lib.paths import PROJECTS_DIR
+    import os
+
+    return Path(os.environ.get("OPENMONTAGE_PROJECTS_DIR") or PROJECTS_DIR)
+
+
+def _new_episode(args: argparse.Namespace) -> int:
+    """Start an episode for ONE channel: create the project with the
+    channel's pipeline and playbook, and write an intake record."""
+    import json
+    from datetime import datetime, timezone
+
+    import yaml
+
+    from lib.checkpoint import init_project
+
+    channel_file = STUDIO_ROOT / "channels" / args.channel / "channel.yaml"
+    if not channel_file.exists():
+        print(f"ERROR  no channel '{args.channel}'")
+        return 1
+    if not args.id.startswith(args.channel + "-"):
+        print(f"ERROR  episode id must start with '{args.channel}-' (got '{args.id}')")
+        return 1
+    ch = yaml.safe_load(channel_file.read_text(encoding="utf-8"))
+    fmt = (ch.get("formats") or {}).get(args.format)
+    if not fmt:
+        print(f"ERROR  channel '{args.channel}' has no format '{args.format}'")
+        return 1
+    if ch.get("status") == "retired":
+        print(f"ERROR  channel '{args.channel}' is retired")
+        return 1
+    pipeline = fmt["workflows"][0]
+    root = _projects_dir()
+    if (root / args.id).exists():
+        print(f"ERROR  project '{args.id}' already exists in {root}")
+        return 1
+    proj = init_project(args.id, title=args.title, pipeline_type=pipeline, pipeline_dir=root,
+                        style_playbook=ch.get("playbook"), series=args.channel)
+    proj = Path(proj).parent if Path(proj).is_file() else Path(proj)
+    intake = {
+        "channel_id": args.channel,
+        "format": args.format,
+        "pipeline": pipeline,
+        "playbook": ch.get("playbook"),
+        "defaults": ch.get("defaults") or {},
+        "docs": {k: f"studio/channels/{args.channel}/{v}" for k, v in (ch.get("docs") or {}).items()},
+        "kit": ch.get("kit"),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "note": "Nothing is pinned yet. The episode lock is written when the owner approves the proposal.",
+    }
+    (proj / "studio").mkdir(parents=True, exist_ok=True)
+    (proj / "studio" / "intake.json").write_text(json.dumps(intake, indent=2), encoding="utf-8")
+    print(f"created {proj}")
+    print(f"pipeline {pipeline}, playbook {ch.get('playbook')}, series {args.channel}")
+    return 0
+
+
+def _lease(args: argparse.Namespace) -> int:
+    from lib import project_lock as pl
+
+    root = _projects_dir()
+    try:
+        if args.lease_cmd == "take":
+            lease = pl.acquire_stage_lease(root, args.project, args.stage, args.session,
+                                           force=args.force, reason=args.reason)
+            print(f"lease_id={lease['lease_id']} stage={args.stage} session={args.session} (30 min, renewed by each write)")
+        elif args.lease_cmd == "renew":
+            pl.renew_stage_lease(root, args.project, args.session, args.lease)
+            print("renewed")
+        elif args.lease_cmd == "release":
+            pl.release_stage_lease(root, args.project, args.session, args.lease)
+            print("released")
+        else:
+            print(pl.read_lease(root, args.project) or "no lease")
+    except (pl.ProjectBusy, pl.LeaseLost, ValueError) as e:
+        print(f"ERROR  {e}")
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -132,5 +213,27 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("repair-decision-log", help="move invalid decision categories to studio/editorial_decisions.json")
     rp.add_argument("project", help="project folder (the original is archived first)")
     rp.set_defaults(func=_repair)
+    ne = sub.add_parser("new-episode", help="start an episode for one channel")
+    ne.add_argument("--channel", required=True)
+    ne.add_argument("--format", required=True, choices=["short", "long"])
+    ne.add_argument("--id", required=True, help="project id, must start with '<channel>-'")
+    ne.add_argument("--title", required=True)
+    ne.set_defaults(func=_new_episode)
+    le = sub.add_parser("lease", help="take, renew, release or show a project's stage lease")
+    lsub2 = le.add_subparsers(dest="lease_cmd", required=True)
+    lt = lsub2.add_parser("take")
+    lt.add_argument("project")
+    lt.add_argument("--stage", required=True)
+    lt.add_argument("--session", required=True)
+    lt.add_argument("--force", action="store_true")
+    lt.add_argument("--reason")
+    for name in ("renew", "release"):
+        x = lsub2.add_parser(name)
+        x.add_argument("project")
+        x.add_argument("--session", required=True)
+        x.add_argument("--lease", required=True)
+    sh = lsub2.add_parser("show")
+    sh.add_argument("project")
+    le.set_defaults(func=_lease)
     args = ap.parse_args(argv)
     return args.func(args)
