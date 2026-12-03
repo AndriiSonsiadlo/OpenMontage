@@ -117,8 +117,13 @@ pytest-of-*/
 # GFPGAN/facexlib download face-detection weights to ./gfpgan/weights at runtime
 gfpgan/
 
-# Ruflo local secrets and runtime data
+# Local secrets
 .env.*.local
+
+# Ruflo local secrets and runtime data
 .claude-flow/data/
 .claude-flow/logs/
 .claude-flow/sessions/
+
+# graphify code graph (rebuild: graphify update .)
+graphify-out/

@@ -7,3 +7,5 @@ It contains routing rules that determine your first action based on what the use
 Skipping it WILL cause you to take the wrong action.
 
 There are no instructions in this file. All instructions are in AGENT_GUIDE.md.
+
+For which helper tool to use when (graphify, Serena, ruflo), read [`AGENT_TOOLS.md`](AGENT_TOOLS.md) after AGENT_GUIDE.md.
