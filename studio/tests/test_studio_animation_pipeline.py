@@ -32,7 +32,7 @@ def test_only_intended_differences_from_stock():
     expected["description"] = studio["description"]
     expected["metadata"] = {**(stock.get("metadata") or {}), "delivery_promise_default": "motion_led",
                             "studio": studio["metadata"]["studio"],
-                            "preview_gate": {"stage": "compose", "approved_in": "edit"}}
+                            "preview_gate": {"stage": "compose", "approved_in": "edit", "bind_inputs": True}}
     expected["required_skills"] = stock["required_skills"] + ["pipelines/studio-animation/edit-director"]
     for st in expected["stages"]:
         if st["name"] == "edit":

@@ -302,3 +302,4 @@ metadata:
   preview_gate:
     stage: compose
     approved_in: edit
+    bind_inputs: true

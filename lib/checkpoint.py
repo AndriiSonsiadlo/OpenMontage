@@ -374,6 +374,42 @@ def _enforce_stage_prerequisites(
         )
 
 
+def preview_inputs_digest(pipeline_dir: Path, project_id: str) -> str:
+    """Fingerprint of everything the edit preview was made from (M5).
+
+    Covers the edit decisions stored in the edit checkpoint, the asset list
+    from the assets checkpoint, and the bytes of every asset file in that
+    list. If any keyframe, clip or decision changes after the owner
+    approved the preview, this fingerprint changes too.
+    """
+    import hashlib
+
+    project_dir = Path(pipeline_dir) / project_id
+
+    def stage_artifact(stage: str, name: str):
+        try:
+            cp = json.loads(_checkpoint_path(pipeline_dir, project_id, stage).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return (cp.get("artifacts") or {}).get(name)
+
+    manifest = stage_artifact("assets", "asset_manifest") or {}
+    files = {}
+    for asset in manifest.get("assets") or []:
+        rel = asset.get("path")
+        if not rel:
+            continue
+        f = Path(rel) if Path(rel).is_absolute() else project_dir / rel
+        try:
+            files[rel] = hashlib.sha256(f.read_bytes()).hexdigest()
+        except OSError:
+            files[rel] = "missing"
+    body = json.dumps({"edit_decisions": stage_artifact("edit", "edit_decisions"),
+                       "asset_manifest": manifest, "files": files},
+                      sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
 def _enforce_preview_gate(
     pipeline_dir: Path,
     project_id: str,
@@ -424,6 +460,16 @@ def _enforce_preview_gate(
     if actual != digest:
         raise CheckpointValidationError(
             f"PREVIEW GATE: the preview changed after approval ({file}); render it again and ask the owner.")
+    if gate.get("bind_inputs"):
+        approved_inputs = meta.get("preview_inputs_digest")
+        if not approved_inputs:
+            raise CheckpointValidationError(
+                f"PREVIEW GATE: the {approved_in!r} checkpoint has no preview_inputs_digest, so the "
+                "approval does not say which keyframes and decisions it covers.")
+        if approved_inputs != preview_inputs_digest(pipeline_dir, project_id):
+            raise CheckpointValidationError(
+                "PREVIEW GATE: the preview's inputs changed after approval (assets or edit decisions); "
+                "render a new preview and ask the owner again.")
 
 
 def _archive_superseded_checkpoint(path: Path, stage: str) -> None:

@@ -83,10 +83,7 @@ def test_compose_refused_without_preview_digest(episode):
 
 def test_compose_succeeds_with_approved_preview(episode):
     tmp_path, proj, ids = episode
-    prev = proj / "renders" / "preview_edit.mp4"
-    prev.write_bytes(b"preview v1")
-    _edit(tmp_path, ids, approved=True,
-          meta={"preview_path": "renders/preview_edit.mp4", "preview_digest": _sha(prev)})
+    _approve_edit_with_inputs(tmp_path, proj, ids)
     _compose(tmp_path, ids, proj)
 
 
@@ -120,3 +117,98 @@ def test_other_session_cannot_write_during_the_run(episode):
     tmp_path, proj, ids = episode
     with pytest.raises(ProjectBusy):
         write_checkpoint(tmp_path, "zz-fixture-dry", "edit", "in_progress", {}, pipeline_type=P)
+
+
+# --- Gap 1 from the ChatGPT M5 review: the approval must cover the inputs
+# the preview was made from (edit decisions and asset files), not just the
+# preview file itself.
+from lib.checkpoint import preview_inputs_digest
+
+
+def _approve_edit_with_inputs(tmp_path, proj, ids):
+    (proj / "assets").mkdir(exist_ok=True)
+    (proj / "assets" / "clip.mp4").write_bytes(b"keyframe v1")
+    prev = proj / "renders" / "preview_edit.mp4"
+    prev.write_bytes(b"preview v1")
+    # The edit checkpoint is written first, so the inputs fingerprint can
+    # read the edit decisions it stores; then it is approved with the
+    # fingerprint, as the wrapper skill does.
+    _edit(tmp_path, ids, approved=False, meta={})
+    meta = {"preview_path": "renders/preview_edit.mp4", "preview_digest": _sha(prev),
+            "preview_inputs_digest": preview_inputs_digest(tmp_path, "zz-fixture-dry")}
+    _edit(tmp_path, ids, approved=True, meta=meta)
+
+
+def test_changed_keyframe_after_approval_is_refused(episode):
+    """Script and edit approved, preview untouched; a keyframe used by
+    compose changes. Compose must refuse until a new preview is approved."""
+    tmp_path, proj, ids = episode
+    _approve_edit_with_inputs(tmp_path, proj, ids)
+    (proj / "assets" / "clip.mp4").write_bytes(b"keyframe v2 (changed after approval)")
+    with pytest.raises(CheckpointValidationError, match="inputs changed"):
+        _compose(tmp_path, ids, proj)
+
+
+def test_unchanged_inputs_pass(episode):
+    tmp_path, proj, ids = episode
+    _approve_edit_with_inputs(tmp_path, proj, ids)
+    _compose(tmp_path, ids, proj)
+
+
+def test_missing_inputs_digest_is_refused_for_studio_pipeline(episode):
+    tmp_path, proj, ids = episode
+    prev = proj / "renders" / "preview_edit.mp4"
+    prev.write_bytes(b"preview v1")
+    _edit(tmp_path, ids, approved=True,
+          meta={"preview_path": "renders/preview_edit.mp4", "preview_digest": _sha(prev)})
+    with pytest.raises(CheckpointValidationError, match="preview_inputs_digest"):
+        _compose(tmp_path, ids, proj)
+
+
+# --- Gap 2 from the ChatGPT M5 review: the real render tool must refuse
+# BEFORE any render starts, not only the checkpoint writer.
+from tools.video.video_compose import VideoCompose
+
+
+def _render_via_tool(proj, monkeypatch, out_name="final.mp4"):
+    tool = VideoCompose()
+    started = []
+    monkeypatch.setattr(tool, "_render_via_atelier", lambda i, e: started.append(i) or
+                        __import__("tools.base_tool", fromlist=["ToolResult"]).ToolResult(success=True))
+    result = tool.execute({
+        "operation": "render",
+        "output_path": str(proj / "renders" / out_name),
+        "edit_decisions": {**_edit_decisions(), "composition_mode": "atelier",
+                           "bespoke": {"entry": "x.tsx", "composition_id": "X"}},
+    })
+    return result, started
+
+
+def test_tool_refuses_final_render_without_approved_preview(episode, monkeypatch):
+    tmp_path, proj, ids = episode
+    _edit(tmp_path, ids, approved=False, meta={})
+    result, started = _render_via_tool(proj, monkeypatch)
+    assert not result.success and "PREVIEW GATE" in result.error
+    assert started == []
+
+
+def test_tool_refuses_final_render_after_keyframe_change(episode, monkeypatch):
+    tmp_path, proj, ids = episode
+    _approve_edit_with_inputs(tmp_path, proj, ids)
+    (proj / "assets" / "clip.mp4").write_bytes(b"changed keyframe")
+    result, started = _render_via_tool(proj, monkeypatch)
+    assert not result.success and started == []
+
+
+def test_tool_renders_when_preview_approved_and_unchanged(episode, monkeypatch):
+    tmp_path, proj, ids = episode
+    _approve_edit_with_inputs(tmp_path, proj, ids)
+    result, started = _render_via_tool(proj, monkeypatch)
+    assert result.success and len(started) == 1
+
+
+def test_tool_allows_the_preview_render_itself(episode, monkeypatch):
+    tmp_path, proj, ids = episode
+    _edit(tmp_path, ids, approved=False, meta={})
+    result, started = _render_via_tool(proj, monkeypatch, out_name="preview_edit.mp4")
+    assert result.success and len(started) == 1
