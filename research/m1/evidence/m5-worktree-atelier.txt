@@ -1,0 +1,21 @@
+M5 check: rendering through the Python atelier tool from a git worktree (2026-12-03)
+
+Question (open since M2): when video_compose renders an atelier episode, does it use
+the kit code of the checkout the tool runs from?
+
+Setup:
+- Worktree at HEAD (be08916) in ~/studio-data/worktrees/m5-atelier; node_modules linked from the main copy.
+- A marker file kit/mark.ts: "main" in the main checkout, "worktree" in the worktree (both untracked, removed after).
+- A tiny episode entry outside the repo (~/studio-data/projects/zz-wt-test/remotion/index.tsx) imports the kit
+  through ../../src/channels/goodseed/...
+- The script ran the worktree's own tools/video/video_compose.py (python -I, worktree first on sys.path).
+
+Result:
+- tool file:     ~/studio-data/worktrees/m5-atelier/tools/video/video_compose.py
+- staged under:  ~/studio-data/worktrees/m5-atelier/remotion-composer/projects/_atelier-zz-wt-test-<random>/
+- compositions:  Mark-worktree   (so the kit came from the worktree, not the main checkout)
+- render:        success (6 frames at scale 0.25)
+- leftover staging folders: none
+
+Rule: render an episode with the video_compose.py of the worktree pinned in its lock.
+Running the main checkout's tool would use the main checkout's live kit (finding F05).
