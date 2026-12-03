@@ -109,3 +109,8 @@ The owner looked at the review page and said "for me it looks good", and asked C
 
 ## M6 retention and packaging (2026-12-03, 1 request)
 - Agreed: cold open on the lone sheep at dusk, then flashback; search held by new information and silence, not thunder; three voices (Jon, shepherd, one onlooker); the Short shows the rescue and links to the long video; titles and thumbnail in the episode proposal.
+
+## M6 Short shot plan (2026-12-03, 1 request)
+- Owner rejected draft 1 (empty hillside, lamb too small, not like The Road Home). Short first; long video later, reusing the Short's work.
+- ChatGPT does not reliably know the "Rick's clips" channel and said so; general lessons used instead (show the problem in the first seconds, hold the payoff).
+- Agreed plan: 16 shots, 58.5 s, a unique transition at each cut; four search places (olive grove, stream, thorn bushes, gorge) plus a fenced fold, a ledge, a night trail home and a courtyard with neighbours; silence before the bleat; Luke 15:5-6 (KJV). Full table: out/m6-short.md.
