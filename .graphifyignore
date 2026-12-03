@@ -1,0 +1,7 @@
+# Keep the code graph focused on project code, not vendored/minified assets
+*.min.js
+**/assets/test-corpus/
+**/node_modules/
+remotion-composer/public/
+projects/
+research/
