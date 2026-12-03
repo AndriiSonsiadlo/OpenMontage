@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is in progress: fonts are done; next is the kit extraction, then fixing `_stills.mjs` paths, then the worktree test.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is done on the automated side; it now waits for the owner's side-by-side check. After that: M3b, M4, M3c, M5, M6.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -57,7 +57,14 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
 - Step 1 DONE (commit 4086f4e): Nunito and Lora are now local files in `remotion-composer/src/fonts/` (with their OFL licences). Finding 1 is fixed.
   - Proof: the full golden set rendered with no internet matches the M1 reference exactly, 59 of 59 (`m1/evidence/compare-m2-offline-fonts.txt`).
   - How the offline render was run: `unshare -rn sh -c "ip link set lo up && node ../research/m1/golden.mjs . <out>"`. Loopback must stay up because Remotion talks to its own local server.
-- Still to do: extract the kit into `src/channels/goodseed/`; fix `_stills.mjs` paths (finding 2); render from a git worktree and test two worktrees at once.
+- Step 2 DONE (commit ef13597): the reusable kit is now in `remotion-composer/src/channels/goodseed/kit/` (toon, paint, engine, animals, cast, plus `index.ts`). The pilot story stays in `src/roadhome2/` and imports the kit.
+  - Golden set, rendered offline through the kit: 58 of 59 exact, 1 close (`tr_move_sh08a`, lowest SSIM 0.9925). That clip, rendered 3 more times, matched the reference exactly each time, so it was a one-off render variation. Evidence: `m1/evidence/compare-m2-kit.txt`.
+  - New scene from the kit only: composition `GoodSeedKitSmoke` (father and dog at the barn). It imports no pilot code and renders.
+  - `_stills.mjs` now finds its paths itself and takes `OUT_DIR`. Finding 2 is fixed.
+- Step 3 DONE: worktrees. Two git worktrees at different commits (`4086f4e`, before the kit move, and `ef13597`, after it) rendered the clip `seated_table_sh01a` at the same time, offline. Both matched the reference exactly.
+  - Answer to the open question (where a worktree gets its files): code comes from the worktree. `node_modules` and the gitignored `public/roadhome` do not exist in a new worktree. Here `node_modules` was a link to the main copy, and `public/roadhome` was copied in. M4 should make this one command.
+  - Worktrees: `~/studio-data/worktrees/m2-a` and `m2-b`. Remove them with `git worktree remove` after the review.
+- Waiting for the owner: the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right).
 
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
@@ -70,7 +77,7 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
 1. **[FIXED in M2 step 1] Fonts need the internet.** The pilot loads Nunito and Lora from Google Fonts at render time (`@remotion/google-fonts` in `RoadHome2.tsx`). With no network, the render fails. Unchanged from M0.
    - Fix in M2: bundle the font files with the kit and back them up with it.
    - Until then, the golden set is reproducible only while Google Fonts serves those exact files.
-2. **`remotion-composer/_stills.mjs` writes into the old working copy.** Its output paths are hard-coded to `/home/dev/projects/OpenMontage/projects/...`.
+2. **[FIXED in M2 step 2] `remotion-composer/_stills.mjs` wrote into the old working copy.** Its output paths are hard-coded to `/home/dev/projects/OpenMontage/projects/...`.
    - Fix in M2, when the kit is extracted.
    - Until then, do not run it from the new working copy without checking where it writes.
 3. **A missing browser is replaced silently.** If the pinned headless browser is missing, Remotion downloads another one into `.remotion/` at the repo root. That one may be a different version.
