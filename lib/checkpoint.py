@@ -7,6 +7,7 @@ checkpoints to resume pipelines and to present state at human checkpoints.
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
@@ -86,6 +87,11 @@ CHECKPOINT_SCHEMA_PATH = (
 # board watches. Callers may still pass a different pipeline_dir (tests do),
 # but production runs should use the default.
 from lib.paths import PROJECTS_DIR  # noqa: E402  (single source of truth)
+from lib.project_lock import project_writer_lock  # noqa: E402
+
+# How long write_checkpoint waits for another session that is changing the
+# same project (M3b, project-wide writer lock).
+WRITER_LOCK_TIMEOUT = 600.0
 
 PROJECT_MARKER_FILENAME = "project.json"
 HISTORY_DIRNAME = "history"
@@ -435,11 +441,22 @@ def _merge_decision_log(
             existing["decisions"].append(decision)
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(existing, f, indent=2)
+    # Write to a temp file, then swap it in, so a crash mid-write can never
+    # leave a half-written decision log (M3b).
+    tmp_path = path.with_suffix(".json.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(existing, f, indent=2)
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            tmp_path.unlink()
+        except OSError:
+            pass
+        raise
 
 
-def write_checkpoint(
+def _write_checkpoint_unlocked(
     pipeline_dir: Path,
     project_id: str,
     stage: str,
@@ -581,10 +598,20 @@ def write_checkpoint(
     # Preserve run history: a superseded completed/awaiting_human checkpoint
     # is copied to history/ (stage versioning, gate audit trail, replay).
     _archive_superseded_checkpoint(path, stage)
-    import os
     os.replace(tmp_path, path)
 
     return path
+
+
+def write_checkpoint(pipeline_dir: Path, project_id: str, *args: Any, **kwargs: Any) -> Path:
+    """Write a checkpoint file for a pipeline stage.
+
+    Holds the project-wide writer lock for the whole write (M3b), so two
+    sessions can never interleave their checkpoint and decision-log writes.
+    The arguments are the same as _write_checkpoint_unlocked.
+    """
+    with project_writer_lock(Path(pipeline_dir), project_id, timeout=WRITER_LOCK_TIMEOUT):
+        return _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
 
 
 def read_checkpoint(
