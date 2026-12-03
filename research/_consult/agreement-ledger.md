@@ -97,3 +97,8 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Round 2 (`out/library-v1-round2.md`): AGREE for daniel, father, estate. AGREE WITH CHANGES for verse-overlay and voice (clearer wording of what evidence is needed); both applied.
 - Recorded: owner approval (creative baseline) of daniel, father, estate, verse-overlay. The voice stays a candidate.
 - Open, from ChatGPT: every publishing path must run `release-check` and fail on pending rights. That belongs to M6 (the manual release checklist) and M10 (the publisher).
+
+## M5 review (2026-12-03, 1 request)
+- ChatGPT verdict: NOT DONE, with two gaps: (1) an approval must also cover changed keyframes; (2) the real render path must refuse, not only the checkpoint writer. It also asked for the hooks to be built (opt-in) and for exact reviewer tool lists.
+- Done: preview_inputs_digest binds the approval to the edit decisions and asset bytes; video_compose render checks the gate before any render starts; commit check for git and Claude Code; exact tool-list test.
+- Kept: WebFetch for the compliance reviewer. Doc 11 allows it there, and ChatGPT accepted "explicit exception" as an option.
