@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "studio/event.schema.json",
+  "title": "Owner event (one line of studio/events/<channel>.jsonl)",
+  "description": "Only the owner writes these. Approves, deprecates, revokes or rejects one exact package version, identified by its content fingerprint (F04).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event", "subject", "content_digest", "at", "by", "statement"],
+  "properties": {
+    "event": {"enum": ["approved", "deprecated", "revoked", "rejected_review"]},
+    "subject": {"type": "string"},
+    "content_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "at": {"type": "string"},
+    "by": {"const": "owner"},
+    "statement": {"type": "string"}
+  }
+}
