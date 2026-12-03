@@ -106,3 +106,6 @@ The owner looked at the review page and said "for me it looks good", and asked C
 ## M6 story choice (2026-12-03, 1 request)
 - Chosen: The Lost Sheep (Luke 15:3-7), long form about 4:20, no padding to reach 8 minutes. Short = the turn beat (2:25-3:15).
 - New packages needed: shepherd, sheep, hillside. The estate may be reused only if it does not read as Daniel's home.
+
+## M6 retention and packaging (2026-12-03, 1 request)
+- Agreed: cold open on the lone sheep at dusk, then flashback; search held by new information and silence, not thunder; three voices (Jon, shepherd, one onlooker); the Short shows the rescue and links to the long video; titles and thumbnail in the episode proposal.
