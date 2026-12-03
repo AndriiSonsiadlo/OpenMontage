@@ -1,0 +1,32 @@
+# Test channel. Used only by automated tests, never published.
+# It proves a new channel can be added without changing any core code.
+schema_version: "1"
+id: zz-fixture
+display_name: Fixture Channel
+status: pilot
+language: en
+audience:
+  designation: general
+  description: Test data only.
+  per_release_check: true
+ai_disclosure_default: none_stylized
+playbook: flat-motion-graphics
+docs:
+  bible: bible.md
+  director_notes: director-notes.md
+  learnings: learnings.md
+formats:
+  short:
+    aspect: "9:16"
+    max_seconds: 60
+    workflows: [animation]
+    budget_envelope_usd: 0
+defaults: {}
+generation_routes:
+  - {route_id: elevenlabs_tts.eleven_v3, ceiling_usd_per_call: 0.10, requires_binding: false}
+qa:
+  checks: [duration]
+publish:
+  target_alias: none
+  expected_channel_id: null
+  default_visibility_on_upload: private

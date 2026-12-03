@@ -1,0 +1,25 @@
+# Paid generation routes the studio may use, and how each one bills.
+# OWNER-OWNED: the owner decides what goes in here. A channel can only list
+# routes from this file, and can only lower a ceiling, never raise it (F03).
+# Prices and ceilings are placeholders until doc 09 numbers are confirmed.
+# sdk_retries must be 0: no hidden automatic retries that charge twice (F02).
+schema_version: "1"
+routes:
+  elevenlabs_tts.eleven_v3:
+    tool: elevenlabs_tts
+    provider: elevenlabs
+    model: eleven_v3
+    billing: direct
+    chargeable_requests_per_execute: 1
+    sdk_retries: 0
+    ceiling_usd_per_call: 1.00
+    notes: Narration. GoodSeed narrator is Jon.
+  elevenlabs_soundtrack.music:
+    tool: elevenlabs_soundtrack
+    provider: elevenlabs
+    model: music_v1
+    billing: direct
+    chargeable_requests_per_execute: 1
+    sdk_retries: 0
+    ceiling_usd_per_call: 1.00
+    notes: Music cues per story beat.
