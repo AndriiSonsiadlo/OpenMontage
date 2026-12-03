@@ -16,37 +16,38 @@ const flock = (cx: number, cz: number, n: number, seed = 1) => Array.from({ leng
 });
 
 const shots: any[] = [
-  // 1 hook: lamb fills the frame at the fork, golden; flock small behind
-  { set: "hillside", light: "golden", cam: { pos: [-15.4, 0.9, 6.0], look: [-17.4, 0.65, 3.4], fov: 40 },
-    actors: [lamb("hero", { mood: "calm", look: 0.3 }, -17, 0, 3.6), ...flock(-6, 1, 7, 3)], shadowAt: [-14, 0, 3], shadowExt: 12, dof: { focus: 3.2, cinf: 4 } },
-  // 2 fold: crane over the fenced fold, shepherd at the gate counting
-  { set: "hillside", light: "golden", cam: { pos: [6, 6.5, 14], look: [0, 0.5, -2], fov: 42 },
-    actors: [sh("sh", { expr: "squint", facing: -1, armR: staff }, 0.9, 0, 3.6), ...flock(0, -4, 18, 1)], shadowAt: [0, 0, -2], shadowExt: 14, dof: { focus: 13, cinf: 1.5 } },
-  // 3 olive grove at dusk, shepherd walking
-  { set: "hillside", light: "sunset", cam: { pos: [34, 1.3, 5.2], look: [38.5, 1.3, 1], fov: 42 },
-    actors: [sh("sh", { expr: "lost", facing: 1, mode: "walk", phase: 0.25 }, 38, 0, 1)], shadowAt: [38, 0, 1], shadowExt: 12, dof: { focus: 5.5, cinf: 3 } },
-  // 4 stream: crossing the stones
-  { set: "hillside", light: "twilight", cam: { pos: [61, 0.9, 5], look: [64.2, 0.9, 0.2], fov: 44 },
-    actors: [sh("sh", { expr: "squint", facing: 1, mode: "walk", phase: 0.5 }, 64, 0.25, 0.1)], shadowAt: [64, 0, 0], shadowExt: 10, dof: { focus: 5.4, cinf: 3 } },
-  // 5 thorns: a tuft of wool on a thorn, shepherd behind
-  { set: "hillside", light: "twilight", cam: { pos: [82, 1.1, 4.4], look: [86, 1.1, 1], fov: 40 },
-    actors: [sh("sh", { expr: "sad", facing: 1, armR: { e: [0.4, 0.1], h: [0.55, -0.2], front: true } }, 86, 0, 1)], shadowAt: [86, 0, 1], shadowExt: 10, dof: { focus: 5, cinf: 3 } },
-  // 6 gorge: tall walls, night falling, shepherd small and alone
-  { set: "hillside", light: "moonlit", cam: { pos: [108, 1.2, 0.5], look: [124, 3.2, 0], fov: 50 },
-    actors: [sh("sh", { back: true, mode: "walk", phase: 0.1 }, 116, 0, 0.2)], shadowAt: [118, 0, 0], shadowExt: 14, dof: { focus: 8, cinf: 2 } },
-  // 7 ledge: the lost lamb, close and big
-  { set: "hillside", light: "moonlit", cam: { pos: [145.5, 5.9, 2.6], look: [146, 5.8, -0.8], fov: 38 },
-    actors: [lamb("lost", { mood: "lost", look: -0.2, dirty: 0.7 }, 146, 5.25, -0.6)], shadowAt: [146, 5.2, -0.6], shadowExt: 6, dof: { focus: 3.4, cinf: 4 } },
-  // 8 the carry, low angle under the night sky
-  { set: "hillside", light: "moonlit", cam: { pos: [144.6, 6.0, 3.4], look: [146, 6.4, -0.4], fov: 40 },
-    actors: [{ key: "carry", draw: (p: any) => drawCarry(p, SHEPHERD, { expr: "joy", lambMood: "joy" }), x: 146, y: 5.25, z: -0.4 }], shadowAt: [146, 5.2, -0.4], shadowExt: 6, dof: { focus: 4.5, cinf: 3 } },
+  // 1 drift: the lamb (big) grazes down the green tongue; the flock walks uphill behind, the spur between
+  { set: "hillside", light: "golden", cam: { pos: [-12.6, 0.85, 10.4], look: [-17.4, 0.75, 7.6], fov: 40 },
+    actors: [lamb("hero", { mood: "calm", look: -0.6 }, -16.8, 0, 8.6), ...flock(-24, -4, 10, 3)], shadowAt: [-18, 0, 4], shadowExt: 14, dof: { focus: 2.8, cinf: 4 } },
+  // 2 the count: profile at the rock gap, sheep pass one by one, shepherd taps
+  { set: "hillside", light: "golden", cam: { pos: [8.2, 2.6, 6.6], look: [8.2, 0.7, -0.4], fov: 40 },
+    actors: [sh("sh", { expr: "squint", facing: -1, armR: { e: [0.4, 0.1], h: [0.5, -0.3], front: true } }, 9.0, 0, -2.4), lamb("c1", { mood: "calm", step: 0.3 }, 8, 0, 0, 1.7), lamb("c2", { mood: "calm", step: 0.7 }, 5.6, 0, 0.2, 1.7), ...flock(14, -1, 8, 5)],
+    shadowAt: [8, 0, 0], shadowExt: 10, dof: { focus: 7.5, cinf: 2 } },
+  // 3 olive terrace at sunset
+  { set: "hillside", light: "sunset", cam: { pos: [33, 1.4, 6], look: [37.5, 1.3, 1], fov: 42 },
+    actors: [sh("sh", { expr: "lost", facing: 1, mode: "walk", phase: 0.25 }, 37, 0, 1.4)], shadowAt: [37, 0, 1], shadowExt: 12, dof: { focus: 6, cinf: 3 } },
+  // 4 limestone ridge at dusk, small figure on the skyline
+  { set: "hillside", light: "twilight", cam: { pos: [66, 4.6, 9], look: [76, 4.8, 0], fov: 38 },
+    actors: [sh("sh", { expr: "sad", facing: 1, armR: staff }, 76, 3.95, 0)], shadowAt: [76, 4, 0], shadowExt: 12, dof: { focus: 15, cinf: 1.5 } },
+  // 5 dry riverbed under the storm shadow
+  { set: "hillside", light: "storm", cam: { pos: [108, 1.0, 1.2], look: [120, 1.6, 0], fov: 46 },
+    actors: [sh("sh", { back: true, mode: "walk", phase: 0.1 }, 114, 0, 0.3)], shadowAt: [116, 0, 0], shadowExt: 12, dof: { focus: 6.5, cinf: 2 } },
+  // 6 spring hollow by moonlight: the lost lamb, big, on the bank among reeds
+  { set: "hillside", light: "moonlit", cam: { pos: [155.6, 0.8, 7.0], look: [154.6, 0.7, 3.2], fov: 38 },
+    actors: [lamb("lost", { mood: "lost", look: -0.2, dirty: 0.7 }, 154.6, 0, 3.4)], shadowAt: [154.6, 0, 3.4], shadowExt: 6, dof: { focus: 3.3, cinf: 4 } },
+  // 7 the carry by the pool, moonlit
+  { set: "hillside", light: "moonlit", cam: { pos: [156.2, 1.4, 8.0], look: [154.6, 1.6, 3.4], fov: 40 },
+    actors: [{ key: "carry", draw: (p: any) => drawCarry(p, SHEPHERD, { expr: "joy", lambMood: "joy" }), x: 154.6, y: 0, z: 3.4 }], shadowAt: [154.6, 0, 3.4], shadowExt: 6, dof: { focus: 4.6, cinf: 3 } },
+  // 8 wide: the whole journey from above at dusk (drone)
+  { set: "hillside", light: "sunset", cam: { pos: [40, 14, 26], look: [-18, 0, 0], fov: 48 },
+    actors: [...flock(-22, -3, 14, 7), lamb("far", { mood: "calm", look: -0.6 }, -15, 0, 12, 1.7)], shadowAt: [-18, 0, 4], shadowExt: 40, dof: { focus: 60, cinf: 0.5 } },
 ];
 
 const Driver: React.FC = () => {
   const frame = useCurrentFrame();
   const { gl, camera } = useThree();
   const film = React.useMemo(() => new Film(gl, camera), [gl, camera]);
-  useFrame(() => film.render({ A: shots[Math.min(frame, shots.length - 1)], fx: { motes: 0.4, motesCol: "#ffe2a8", motesUp: 0.2 } }, frame), 1);
+  useFrame(() => film.render({ A: shots[Math.min(frame, shots.length - 1)], fx: {} }, frame), 1);
   return null;
 };
 export const HILL_SHOTS = shots.length;
@@ -63,15 +64,15 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const sm = (t: number) => t * t * (3 - 2 * t);
 const motionAt = (f: number) => {
   if (f < 45) {
-    const t = sm(f / 44), lx = lerp(-17.6, -16.4, f / 44);
-    return { ...shots[0], cam: { pos: [lerp(-15.8, -14.6, t), lerp(0.85, 0.95, t), lerp(6.4, 5.7, t)], look: [lx - 0.4, 0.65, 3.4], fov: lerp(42, 38, t) },
-      actors: [lamb(`hero${f}`, { mood: "calm", look: 0.3 * Math.sin(f / 9), step: f / 14 }, lx, 0, 3.6), ...shots[0].actors.slice(1)],
-      fx: { motes: 0.5, motesCol: "#ffe2a8", motesUp: 0.2, leak: 0.25, leakCol: "#ffb070" } };
+    const t = sm(f / 44), lz = lerp(7.4, 9.2, f / 44);
+    return { ...shots[0], cam: { pos: [lerp(-12.8, -12.2, t), 0.85, lz + 2.2], look: [-17.2, 0.75, lz - 1], fov: lerp(42, 38, t) },
+      actors: [lamb(`hero${f}`, { mood: "calm", look: -0.6 + 0.3 * Math.sin(f / 9), step: f / 14 }, -16.8, 0, lz), ...shots[0].actors.slice(1)],
+      fx: { leak: 0.2, leakCol: "#ffb070" } };
   }
   const g = f - 45, t = sm(g / 44);
-  return { ...shots[6], cam: { pos: [145.5, lerp(6.1, 5.85, t), lerp(3.4, 2.2, t)], look: [146, 5.8, -0.8], fov: lerp(40, 34, t) },
-    actors: [lamb(`lost${g}`, { mood: "lost", look: -0.2, dirty: 0.7, blink: g > 28 && g < 33 ? 1 : 0 }, 146, 5.25, -0.6)],
-    fx: { motes: 0.3, motesCol: "#cdd8ff", motesUp: -0.3, grain: 0.04 } };
+  return { ...shots[5], cam: { pos: [155.6, 0.8, lerp(7.6, 6.2, t)], look: [154.6, 0.7, 3.2], fov: lerp(40, 34, t) },
+    actors: [lamb(`lost${g}`, { mood: "lost", look: -0.2, dirty: 0.7, blink: g > 28 && g < 33 ? 1 : 0 }, 154.6, 0, 3.4)],
+    fx: { grain: 0.04 } };
 };
 const MotionDriver: React.FC = () => {
   const frame = useCurrentFrame();
