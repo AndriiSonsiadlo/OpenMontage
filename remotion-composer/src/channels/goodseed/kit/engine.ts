@@ -125,7 +125,7 @@ export class Film {
     this.sky.userData.sky = true; scene.add(this.sky);
     this.M = this.materials();
     this.sets = {
-      kitchen: this.kitchen(), alley: this.alley(), club: this.club(), backKitchen: this.backKitchen(), room: this.room(), bath: this.bath(), country: this.country(),
+      kitchen: this.kitchen(), alley: this.alley(), club: this.club(), backKitchen: this.backKitchen(), room: this.room(), bath: this.bath(), country: this.country(), hillside: this.hillside(),
     };
     for (const k in this.sets) scene.add(this.sets[k]);
     this.pools = { A: [], B: [] }; this.fxCards = [];
@@ -358,6 +358,57 @@ export class Film {
       const wp = new THREE.Vector3(); s.mesh.getWorldPosition(wp);
       if (s.ry === undefined) s.mesh.rotation.y = Math.atan2(this.cam.position.x - wp.x, this.cam.position.z - wp.z) - (s.mesh.parent.rotation?.y || 0);
     }
+  }
+
+  // ---------- GoodSeed ep 2: open grazing hills (The Lost Sheep) ----------
+  // Layout: the sheepfold sits near the origin; a dirt path climbs along -z to a ridge
+  // at z ~ -40, where it forks at (6, -38). The lost sheep waits in a rocky hollow at (14, 2.4, -52).
+  hillside() {
+    const G = new THREE.Group(), M = this.M, B = (...a) => this.tbox(...a), r = P.rng(1505);
+    const grass = toon({ color: "#8fae5a" }), grassDk = toon({ color: "#6f9048" }), rock = toon({ color: "#a39c8e" }), rockDk = toon({ color: "#7f786c" });
+    const ground = this.plane(900, 900, grass, G, [0, 0, 0], [-Math.PI / 2, 0, 0]); ground.receiveShadow = true;
+    // rolling hills: squashed spheres, sunk into the ground, near ones walkable-looking, far ones bluish
+    const hill = (x, z, rad, h, m) => { const o = this.add(new THREE.SphereGeometry(rad, 28, 14), m, x, -rad * 0.82 * (1 - h), z, G, { cast: false }); o.scale.y = h; o.receiveShadow = true; return o; };
+    hill(-30, -20, 26, 0.38, grassDk); hill(24, -30, 30, 0.42, grass); hill(-8, -60, 40, 0.5, grassDk); hill(40, -70, 44, 0.55, grass);
+    this.ridge = hill(14, -50, 22, 0.22, grassDk); // the ridge top: flat-ish, y ~ 2.4 at center
+    for (let i = 0; i < 12; i++) { const a = r() * Math.PI * 2, d = 160 + r() * 180; hill(Math.cos(a) * d, Math.sin(a) * d, 50 + r() * 50, 0.5, i % 2 ? M.hill : M.hillFar); }
+    // dirt path: flat strips from the fold up to the fork, then two branches
+    const strip = (x0, z0, x1, z1, y = 0.02, w = 1.6) => { const L = Math.hypot(x1 - x0, z1 - z0), m = this.plane(L, w, M.dirt, G, [(x0 + x1) / 2, y, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]); m.rotation.z = -Math.atan2(z1 - z0, x1 - x0); return m; };
+    const path = [[2, 4], [0, -8], [3, -18], [1, -28], [6, -38]];
+    for (let i = 0; i < path.length - 1; i++) strip(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1]);
+    strip(6, -38, -4, -50, 0.03, 1.2); strip(6, -38, 14, -50, 0.03, 1.2);
+    this.fork = [6, 0, -38];
+    // sheepfold: a ring of dry-stone wall with a gap (gate) facing +z, and a thorn gate
+    const fold = new THREE.Group(); fold.position.set(-6, 0, 6); G.add(fold);
+    for (let i = 0; i < 80; i++) { const a = (i / 80) * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < 0.02 || (a > 1.35 && a < 1.8)) continue;
+      for (let k = 0; k < 2; k++) { const st = this.add(new THREE.DodecahedronGeometry(0.26 + r() * 0.1, 0), k ? rockDk : rock, Math.cos(a) * 6, 0.2 + k * 0.32, Math.sin(a) * 6, fold); st.rotation.set(r() * 3, r() * 3, 0); st.scale.y = 0.7; } }
+    this.foldPos = [-6, 0, 6];
+    // rocks and boulders, denser near the ridge; a rocky hollow for the lost sheep
+    for (let i = 0; i < 70; i++) { const x = -40 + r() * 80, z = -70 + r() * 80; if (Math.hypot(x + 6, z - 6) < 8) continue;
+      const b = this.add(new THREE.DodecahedronGeometry(0.15 + r() * (z < -35 ? 0.5 : 0.25), 0), r() > 0.5 ? rock : rockDk, x, 0.1, z, G); b.rotation.set(r() * 3, r() * 3, r() * 3); b.scale.y = 0.6; }
+    for (const [x, z, s] of [[12.2, -51.4, 0.7], [15.9, -52.2, 0.85], [14, -54, 1.0], [12.8, -53.4, 0.55]]) { const b = this.add(new THREE.DodecahedronGeometry(s, 0), rock, x, 2.0, z, G); b.rotation.set(r(), r() * 3, r()); b.scale.y = 0.7; }
+    this.hollow = [14, 2.4, -52];
+    // olive trees: twisted trunk, silver-green clumps
+    const olive = toon({ color: "#8a9a6a" }), oliveDk = toon({ color: "#6e7e56" });
+    const tree = (x, z, s) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); t.rotation.y = r() * 6; G.add(t);
+      const tr = this.add(new THREE.CylinderGeometry(0.14, 0.3, 2.0, 7), M.trunk, 0, 1.0, 0, t); tr.rotation.z = 0.2;
+      for (let k = 0; k < 4; k++) { const c = this.add(new THREE.SphereGeometry(0.9 + r() * 0.4, 10, 8), k % 2 ? olive : oliveDk, Math.cos(k * 1.6) * 0.8 + 0.3, 2.3 + r() * 0.5, Math.sin(k * 1.6) * 0.8, t); c.scale.y = 0.7; } };
+    for (const [x, z, s] of [[-16, 2, 1.4], [10, 8, 1.2], [-12, -14, 1.1], [18, -20, 1.3], [-20, -34, 1.2], [24, -44, 1.0], [-3, -46, 0.9]]) tree(x, z, s);
+    // grass tufts and wildflowers (near the camera paths)
+    for (let i = 0; i < 160; i++) { const x = -24 + r() * 48, z = -60 + r() * 72; const t = this.add(new THREE.ConeGeometry(0.12, 0.5, 4), grassDk, x, 0.2, z, G, { cast: false, noink: true }); t.rotation.z = (r() - 0.5) * 0.4; }
+    for (let i = 0; i < 60; i++) this.add(new THREE.SphereGeometry(0.07, 6, 5), toon({ color: ["#f4e9c8", "#e8b23a", "#c97aa8"][i % 3] }), -20 + r() * 40, 0.12, -50 + r() * 60, G, { cast: false, noink: true });
+    // painted clouds, as on the farm
+    this.hClouds = [];
+    const cr = P.rng(77);
+    for (let i = 0; i < 9; i++) {
+      const [c, g] = cv(600, 400); const pen = new Pen(g); pen.ol = 0; g.translate(300, 200); g.scale(1.4, 1.2); g.translate(-300, -200); fxCloud(pen, i + 3);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.667), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, depthWrite: false, color: "#ffd9c0" }));
+      const a = Math.PI * (0.5 + cr() * 1.0), d = 520 + cr() * 200; m.position.set(Math.cos(a) * d, 90 + cr() * 120, Math.sin(a) * d * 0.8); m.scale.setScalar(140 + cr() * 120);
+      m.userData.ndSkip = true; m.renderOrder = -1; G.add(m); this.hClouds.push(m);
+    }
+    G.userData.exterior = true;
+    return G;
   }
 
   country() {

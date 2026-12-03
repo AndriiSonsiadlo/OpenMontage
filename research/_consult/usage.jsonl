@@ -14,3 +14,4 @@
 {"ts": "2026-12-03T15:46:08.054931+00:00", "name": "m5-review", "model": "gpt-6.2-astra", "status": "completed", "input_tokens": 1029, "cached_tokens": 0, "output_tokens": 518, "reasoning_tokens": 0, "est_cost_usd": 0.029, "seconds": 14.8}
 {"ts": "2026-12-03T15:58:24.316931+00:00", "name": "m6-story", "model": "gpt-6.2-astra", "status": "completed", "input_tokens": 600, "cached_tokens": 0, "output_tokens": 581, "reasoning_tokens": 0, "est_cost_usd": 0.028, "seconds": 21.0}
 {"ts": "2026-12-03T16:19:12.342207+00:00", "name": "m6-retention", "model": "gpt-6.2-astra", "status": "completed", "input_tokens": 766, "cached_tokens": 0, "output_tokens": 779, "reasoning_tokens": 0, "est_cost_usd": 0.0373, "seconds": 27.3}
+{"ts": "2026-12-03T16:24:07.515815+00:00", "name": "m6-cast", "model": "gpt-6.2-astra", "status": "completed", "input_tokens": 3134, "cached_tokens": 0, "output_tokens": 351, "reasoning_tokens": 0, "est_cost_usd": 0.0391, "seconds": 13.9}

@@ -15,13 +15,20 @@ type P2 = [number, number];
 export type Look = {
   skin: string; top: string; pants: string; shoes: string; hair: string; build: "adult" | "stout" | "kid";
   hood?: boolean; messy?: boolean; dirty?: boolean; cardigan?: boolean; shirt?: string; beard?: string;
-  hat?: "straw"; long?: boolean; skirt?: string; robe?: string; ring?: boolean;
+  hat?: "straw" | "cloth"; long?: boolean; skirt?: string; robe?: string; ring?: boolean;
+  cloth?: string; band?: string; plainRobe?: boolean;
 };
 export const DANIEL: Look = { skin: "#ffdcbc", top: "#e6a823", pants: "#34507e", shoes: "#f4f1ea", hair: "#4b2d1f", build: "adult", hood: true, messy: true };
 export const DANIEL_WORN: Look = { ...DANIEL, top: "#bf9a3e", dirty: true };
 export const FATHER: Look = { skin: "#f7d0ad", top: "#2f4a82", pants: "#6e4a2c", shoes: "#4a2e1c", hair: "#bdb9b1", build: "stout", cardigan: true, shirt: "#f3e7cf", beard: "#e3dfd7" };
 /** welcome home: the best robe (burgundy, gold trim) over the clean hoodie, a ring, new shoes */
 export const DANIEL_ROBE: Look = { ...DANIEL, shoes: "#6a3a1e", robe: "#7d2436", ring: true };
+/** GoodSeed ep 2: the shepherd. Undyed wool tunic, earth-brown cloak, striped head cloth, short dark beard. */
+export const SHEPHERD: Look = { skin: "#d9a57a", top: "#e6d6b4", pants: "#8a6a48", shoes: "#5a3a22", hair: "#3a2a20", build: "adult",
+  robe: "#7a5a3a", plainRobe: true, beard: "#3e2c22", hat: "cloth", cloth: "#efe4cc", band: "#4a6a8a" };
+/** a listener who objects: concerned, not a villain. Deep teal robe, grey beard, head cloth. */
+export const ONLOOKER: Look = { skin: "#e0b48c", top: "#d8cbb0", pants: "#5a4a3a", shoes: "#4a3424", hair: "#8a8478", build: "stout",
+  robe: "#2f5a5e", plainRobe: true, beard: "#bdb6aa", hat: "cloth", cloth: "#d8d0bf", band: "#7d2436" };
 export const FRIEND_A: Look = { skin: "#f5c9a0", top: "#c4486b", pants: "#2f3346", shoes: "#2a2430", hair: "#d9a64a", build: "adult" };
 export const FRIEND_B: Look = { skin: "#c99067", top: "#3f78c2", pants: "#2f3346", shoes: "#f4f1ea", hair: "#1f1a1c", build: "adult", messy: true };
 
@@ -30,6 +37,7 @@ export const FRIEND_B: Look = { skin: "#c99067", top: "#3f78c2", pants: "#2f3346
 // ---------------------------------------------------------------------------
 Object.assign(FACE, {
   warm: { eye: ["dot", "dot"], brow: [-1, -2], mouth: "smile" },
+  concern: { eye: ["dot", "dot"], brow: [-7, 5], mouth: "dash" },
   sad: { eye: ["small", "small"], brow: [-7, 4], mouth: "frown" },
   cocky: { eye: ["lid", "lid"], brow: [3, -5], mouth: "grin" },
   lost: { eye: ["small", "small"], brow: [-4, 3], mouth: "dash" },
@@ -51,9 +59,16 @@ Object.assign(FACE, {
 // ---------------------------------------------------------------------------
 // Props held in a hand (drawn in front of the body)
 // ---------------------------------------------------------------------------
-export type PropK = "envelope" | "glass" | "phone" | "plate" | "pan" | "fork" | "pitchfork" | "goblet" | "fiddle" | "bread" | "sponge" | null;
+export type PropK = "staff" | "envelope" | "glass" | "phone" | "plate" | "pan" | "fork" | "pitchfork" | "goblet" | "fiddle" | "bread" | "sponge" | null;
 const drawProp = (p: Pen, k: PropK, [hx, hy]: P2, u: number, ow: number) => {
   switch (k) {
+    case "staff": { // a shepherd's crook, taller than the man, hook at the top
+      p.stroke([[hx + 4 * u, hy + 330 * u], [hx - 4 * u, hy - 300 * u]], 13 * u, INK);
+      p.stroke([[hx + 4 * u, hy + 330 * u], [hx - 4 * u, hy - 300 * u]], 8 * u, "#8a5a32");
+      const hook: P2[] = []; for (let i = 0; i <= 14; i++) { const t = Math.PI * (i / 14); hook.push([hx - 4 * u + 26 * u - Math.cos(t) * 26 * u, hy - 300 * u - Math.sin(t) * 30 * u]); }
+      p.stroke(hook, 13 * u, INK); p.stroke(hook, 8 * u, "#8a5a32");
+      return;
+    }
     case "envelope": {
       const pts: P2[] = [[hx - 26 * u, hy - 30 * u], [hx + 26 * u, hy - 34 * u], [hx + 28 * u, hy + 2 * u], [hx - 24 * u, hy + 6 * u]];
       p.poly(pts, "#f4e6c6", ow * 0.7);
@@ -125,6 +140,25 @@ export type PersonOpts = {
   low?: boolean;
   /** seated: direction the legs point (defaults to facing), e.g. toward the table when the body turns to camera */
   legFacing?: -1 | 0 | 1;
+};
+
+/** a simple head cloth (keffiyeh-like): covers the crown and falls to the shoulders, held by a band. */
+const headCloth = (p: Pen, L: Look, H: any, hc: number, u: number, ow: number, facing: number, back: boolean) => {
+  const c = L.cloth || "#efe4cc", x = 300 + 3 * u * facing;
+  // the cloth falling behind the head to the shoulders
+  if (back) {
+    // tapered fall of cloth down the back of the head, gathered at the neck
+    const tail: P2[] = [[x - H.a * 1.08, hc - 0.25 * H.b], [x + H.a * 1.08, hc - 0.25 * H.b], [x + H.a * 0.8, hc + 0.75 * H.b], [x + H.a * 0.45, hc + 1.12 * H.b], [x - H.a * 0.45, hc + 1.12 * H.b], [x - H.a * 0.8, hc + 0.75 * H.b]];
+    p.poly(tail, shade(c, 0.95), ow * 0.8);
+    for (const dx of [-0.35, 0.05, 0.4]) p.stroke([[x + dx * H.a, hc - 0.1 * H.b], [x + dx * H.a * 0.8, hc + 1.0 * H.b]], 2.2 * u, shade(c, 0.78));
+  }
+  // crown cap
+  const cap: P2[] = [];
+  for (let i = 0; i <= 20; i++) { const t = Math.PI * (1 + i / 20); cap.push([x + Math.cos(t) * H.a * 1.08, hc - 0.15 * H.b + Math.sin(t) * H.b * 1.05]); }
+  p.poly(cap, shade(c, back ? 0.92 : 1), ow * 0.8);
+  if (!back) for (const s of [-1, 1]) p.poly([[x + s * H.a * 1.08, hc - 0.2 * H.b], [x + s * H.a * 0.9, hc - 0.2 * H.b], [x + s * H.a * 1.0, hc + 1.0 * H.b], [x + s * H.a * 1.22, hc + 1.05 * H.b]], shade(c, 0.9), ow * 0.7);
+  // band
+  p.band([[x - H.a * 1.06, hc - 0.55 * H.b], [x, hc - 0.62 * H.b], [x + H.a * 1.06, hc - 0.55 * H.b]], L.band || "#4a6a8a", 8 * u, 1.6 * u);
 };
 
 export const personMetrics = (L: Look, seed = 3) => {
@@ -251,7 +285,7 @@ export const drawPerson = (p: Pen, L: Look, o: PersonOpts = {}) => {
       for (const s of [-1, 1]) {
         const panel: P2[] = [[tcx + s * 1.2 * T.a, chin - 0.2 * HH], [tcx + s * 0.18 * T.a, chin - 0.05 * HH], [tcx + s * 0.32 * T.a, torsoBot + 0.2 * HH], [tcx + s * 1.2 * T.a, torsoBot + 0.2 * HH]];
         p.poly(panel, back ? L.robe : L.robe, 0);
-        if (!back) p.stroke([panel[1], panel[2]], 5 * u, "#e8c050");
+        if (!back) p.stroke([panel[1], panel[2]], 5 * u, L.plainRobe ? shade(L.robe, 0.75) : "#e8c050");
       }
       if (back) p.poly([[tcx - 1.2 * T.a, chin - 0.2 * HH], [tcx + 1.2 * T.a, chin - 0.2 * HH], [tcx + 1.2 * T.a, torsoBot + 0.2 * HH], [tcx - 1.2 * T.a, torsoBot + 0.2 * HH]], L.robe, 0);
     }
@@ -280,6 +314,7 @@ export const drawPerson = (p: Pen, L: Look, o: PersonOpts = {}) => {
     p.clip(hp, () => p.ell(300, hc - 0.1 * H.b, H.a * 1.2, H.b * 0.98, L.hair, 0));
     p.inkRing(hp, ow, thick);
     if (L.messy) messyTufts(p, H, hc, u, ow, L.hair, true);
+    if (L.hat === "cloth") headCloth(p, L, H, hc, u, ow, 0, true);
     p.rot = null;
     return;
   }
@@ -296,6 +331,7 @@ export const drawPerson = (p: Pen, L: Look, o: PersonOpts = {}) => {
   hairCap(p, hp, H, hc, u, L.hair, L.beard ? 0.6 : 0.5, facing, !!L.messy, light);
   p.inkRing(hp, ow, thick);
   faceFront(p, 300, hc, W, expr, facing, look, blink, false, skin, undefined, false);
+  if (L.hat === "cloth") headCloth(p, L, H, hc, u, ow, facing, false);
   if (L.hat === "straw") {
     p.ell(300 + 4 * u * facing, hc - 0.55 * H.b, H.a * 1.55, H.b * 0.22, "#e8cf7a", ow * 0.8);
     p.poly(rrect(300 - 0.72 * H.a, hc - 1.25 * H.b, 300 + 0.72 * H.a, hc - 0.55 * H.b, 22 * u), "#e8cf7a", ow * 0.8);
