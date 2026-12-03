@@ -68,14 +68,17 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
   - Worktrees: `~/studio-data/worktrees/m2-a` and `m2-b`. Remove them with `git worktree remove` after the review.
 - APPROVED by the owner (2026-12-03): the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right). It was opened in Windows Chrome.
 
-## M3b result: DONE (commits 80a8be9 and the next one)
-- Only one session at a time can change a project. Two layers, both in `lib/project_lock.py`:
-  - **Stage lease** (file `.stage.lease`): a session takes the project for a whole stage, across many tool calls. A second session gets a clear "project busy" error. If the holding process dies, the next session takes over, and the takeover is recorded.
-  - **Write lock**: every checkpoint write holds a short operating-system lock. The decision log is written to a temp file first, so a crash cannot break it.
-- **Revision check**: each checkpoint write adds one to `.revision`. A writer can pass the revision it last saw; if someone else wrote in between, its write fails instead of overwriting theirs.
-- Sessions name themselves with the env variable `OPENMONTAGE_SESSION_ID`. With no lease taken, writes work as before, so stock pipelines are unchanged.
-- Tested: two sessions on the same project (the second is refused), a session killed after writing its output but before its checkpoint (the next session takes over and finishes), and a stale writer (refused). 16 tests.
-- Not done yet: the pipeline skills do not take a lease yet. M5 adds that to the studio skills.
+## M3b result: DONE (commits 80a8be9, 22e3b29, 781b3fe)
+- Only one session at a time can change a project (code: `lib/project_lock.py`).
+- **Stage lease** (file `.stage.lease`): a session takes the project for a stage and gets a `lease_id`.
+  - The lease lasts 30 minutes. Each write by the holder renews it.
+  - Another session is refused while it is live. It can take over after the lease expires, or by force with a reason. Both are recorded.
+  - An old `lease_id` can neither write nor release.
+- **Write lock**: each checkpoint write holds a short operating-system lock. The decision log is written safely (temp file, then swap).
+- **Revision check**: a write can pass the revision its work was based on. If someone wrote since, it is refused. The revision only goes up after a successful write.
+- The lock and repair commands use the same rules.
+- Design agreed with ChatGPT (`_consult/out/m3b-lease.md`, about USD 0.03).
+- Still to do in M5: the studio skills must take the lease and pass the ids on every call. ChatGPT also suggested one "manifest" file per stage, so outputs appear all at once.
 
 ## M3c result: DONE (commit baa3ac6)
 - A pipeline that is not in the built-in list now takes its default video type from `metadata.delivery_promise_default` in its own YAML. `studio-animation` (M5) will set `motion_led`.
@@ -105,12 +108,22 @@ Tests: 38 in `studio/tests`, all pass with no API keys.
 Not done in M4 (moved on):
 - Channel workflows say `animation` until `studio-animation` exists (M5).
 - Rendering through the Python `video_compose` tool from a worktree is still unproven (see M2 notes). Do this in M5, where the preview render is built.
+- The episode lock does not yet record the pipeline and its fingerprint, has no schema file, and does not refuse a dirty repo. Fix in M5, before M6 writes a real lock.
+
+Fixes after review (commit 7aff63f):
+- The verse overlay is now in the kit (`kit/VerseOverlay.tsx`). Reference set still matches exactly, 59 of 59.
+- The kit carries the MIT notice for `toon.ts` (from mromidev/claude-animated-shorts). The package rights say so.
+- The package fingerprint method is frozen and pinned by a test.
+
+Settings:
+- `OPENMONTAGE_PROJECTS_DIR=/home/dev/studio-data/projects` is set in `.claude/settings.local.json` (local, not in git), so every future session writes projects there.
+- `make test` now runs `studio/tests` too. Full suite: 3108 passed, 1 failed (the known `test_bmts_lite`: the machine has no `python` command).
 
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
 - Offer the M3a patch upstream (or not).
 - Any paid call (ElevenLabs and others) needs the owner's OK for that call.
-- Approve (or reject) the GoodSeed library candidates. Before approving the voice, check that the ElevenLabs plan allows commercial use. Command per package:
+- Approve (or reject) the GoodSeed library candidates. Review page: `~/studio-data/review/goodseed-library/index.html` (opened in Windows Chrome; it lists one command per package). Before approving, check the two NEEDS VERIFICATION notes: the ElevenLabs plan allows commercial use, and the cartoon-short-kit look has no other licence terms. Command per package:
   `python -m studio event approved goodseed:character:father@1 --statement "matches the pilot"`
   Then add the approved refs to `defaults` in `studio/channels/goodseed/channel.yaml`.
 - Confirm the GoodSeed budget numbers in channel.yaml (placeholders: short USD 6, long USD 25).
