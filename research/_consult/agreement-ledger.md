@@ -102,3 +102,7 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - ChatGPT verdict: NOT DONE, with two gaps: (1) an approval must also cover changed keyframes; (2) the real render path must refuse, not only the checkpoint writer. It also asked for the hooks to be built (opt-in) and for exact reviewer tool lists.
 - Done: preview_inputs_digest binds the approval to the edit decisions and asset bytes; video_compose render checks the gate before any render starts; commit check for git and Claude Code; exact tool-list test.
 - Kept: WebFetch for the compliance reviewer. Doc 11 allows it there, and ChatGPT accepted "explicit exception" as an option.
+
+## M6 story choice (2026-12-03, 1 request)
+- Chosen: The Lost Sheep (Luke 15:3-7), long form about 4:20, no padding to reach 8 minutes. Short = the turn beat (2:25-3:15).
+- New packages needed: shepherd, sheep, hillside. The estate may be reused only if it does not read as Daniel's home.
