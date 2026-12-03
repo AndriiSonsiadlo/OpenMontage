@@ -77,6 +77,9 @@ export const LIGHTS = {
     fog: ["#f0a07a", 60, 520], skyTop: "#4f4a8a", skyHor: "#ffa06a", sunDisc: "#fff0c0", sunSize: 0.006 },
   twilight: { sky: "#7a78b0", ground: "#3a2c34", hemi: 0.8, sun: "#ff8a5a", sunI: 1.2, az: 205, el: 2, tint: "#f2dcd0", sat: 1.1, gain: "#f4e4dc", lift: "#030308", vig: 0.32,
     fog: ["#8a6a8a", 60, 480], skyTop: "#2a2c62", skyHor: "#e0806a", sunDisc: "#000000", sunSize: 0, stars: 0.35, glow: 0.6 },
+  // GoodSeed ep 2: moonlit hills. Deep blue sky with stars and a moon, but faces and wool still read.
+  moonlit: { sky: "#7a8cc8", ground: "#1e2438", hemi: 1.0, sun: "#cdd8ff", sunI: 1.5, az: 140, el: 38, tint: "#c8d2f0", sat: 0.95, gain: "#dde4fa", lift: "#03040c", vig: 0.34,
+    fog: ["#232c52", 50, 360], skyTop: "#070b24", skyHor: "#34407a", sunDisc: "#f6f0d8", sunSize: 0.0022, stars: 1, glow: 0.9, streak: 0.25 },
   feast: { sky: "#4a5a8a", ground: "#2a1a10", hemi: 0.55, sun: "#9db4e6", sunI: 0.55, az: 150, el: 40, tint: "#ffdcb8", sat: 1.14, gain: "#fff0dc", lift: "#04030a", vig: 0.36,
     fog: ["#1c2238", 40, 320], skyTop: "#060a1c", skyHor: "#2a2f5a", sunDisc: "#f4eedc", sunSize: 0.0016, stars: 1, glow: 1.0, streak: 0.35 },
 };
@@ -360,51 +363,119 @@ export class Film {
     }
   }
 
-  // ---------- GoodSeed ep 2: open grazing hills (The Lost Sheep) ----------
-  // Layout: the sheepfold sits near the origin; a dirt path climbs along -z to a ridge
-  // at z ~ -40, where it forks at (6, -38). The lost sheep waits in a rocky hollow at (14, 2.4, -52).
+  // ---------- GoodSeed ep 2: the shepherd's journey (The Lost Sheep) ----------
+  // One long world along +x (screen-right = away from home). Zones (x):
+  //   meadow fork -24..-6 | fenced fold 0 | olive grove 24..52 | stream 64 | thorn brake 78..92 | gorge 104..140 | ledge 146 (y 5)
+  // Marks for shots: this.J = { fold, gate, fork, grove, stream, thorns, gorge, ledge, trail }
   hillside() {
     const G = new THREE.Group(), M = this.M, B = (...a) => this.tbox(...a), r = P.rng(1505);
-    const grass = toon({ color: "#8fae5a" }), grassDk = toon({ color: "#6f9048" }), rock = toon({ color: "#a39c8e" }), rockDk = toon({ color: "#7f786c" });
-    const ground = this.plane(900, 900, grass, G, [0, 0, 0], [-Math.PI / 2, 0, 0]); ground.receiveShadow = true;
-    // rolling hills: squashed spheres, sunk into the ground, near ones walkable-looking, far ones bluish
+    const T = (c) => toon({ color: c });
+    const grass = T("#8fb05a"), grassDk = T("#6c8f45"), rock = T("#b0a594"), rockDk = T("#857b6c"), rockWarm = T("#a8876a");
+    const ground = this.plane(1200, 1200, grass, G, [60, 0, 0], [-Math.PI / 2, 0, 0]); ground.receiveShadow = true;
+    const J = (this.J = {});
+    // distant layered hills all round (painted look)
     const hill = (x, z, rad, h, m) => { const o = this.add(new THREE.SphereGeometry(rad, 28, 14), m, x, -rad * 0.82 * (1 - h), z, G, { cast: false }); o.scale.y = h; o.receiveShadow = true; return o; };
-    hill(-30, -20, 26, 0.38, grassDk); hill(24, -30, 30, 0.42, grass); hill(-8, -60, 40, 0.5, grassDk); hill(40, -70, 44, 0.55, grass);
-    this.ridge = hill(14, -50, 22, 0.22, grassDk); // the ridge top: flat-ish, y ~ 2.4 at center
-    for (let i = 0; i < 12; i++) { const a = r() * Math.PI * 2, d = 160 + r() * 180; hill(Math.cos(a) * d, Math.sin(a) * d, 50 + r() * 50, 0.5, i % 2 ? M.hill : M.hillFar); }
-    // dirt path: flat strips from the fold up to the fork, then two branches
-    const strip = (x0, z0, x1, z1, y = 0.02, w = 1.6) => { const L = Math.hypot(x1 - x0, z1 - z0), m = this.plane(L, w, M.dirt, G, [(x0 + x1) / 2, y, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]); m.rotation.z = -Math.atan2(z1 - z0, x1 - x0); return m; };
-    const path = [[2, 4], [0, -8], [3, -18], [1, -28], [6, -38]];
-    for (let i = 0; i < path.length - 1; i++) strip(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1]);
-    strip(6, -38, -4, -50, 0.03, 1.2); strip(6, -38, 14, -50, 0.03, 1.2);
-    this.fork = [6, 0, -38];
-    // sheepfold: a ring of dry-stone wall with a gap (gate) facing +z, and a thorn gate
-    const fold = new THREE.Group(); fold.position.set(-6, 0, 6); G.add(fold);
-    for (let i = 0; i < 80; i++) { const a = (i / 80) * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < 0.02 || (a > 1.35 && a < 1.8)) continue;
-      for (let k = 0; k < 2; k++) { const st = this.add(new THREE.DodecahedronGeometry(0.26 + r() * 0.1, 0), k ? rockDk : rock, Math.cos(a) * 6, 0.2 + k * 0.32, Math.sin(a) * 6, fold); st.rotation.set(r() * 3, r() * 3, 0); st.scale.y = 0.7; } }
-    this.foldPos = [-6, 0, 6];
-    // rocks and boulders, denser near the ridge; a rocky hollow for the lost sheep
-    for (let i = 0; i < 70; i++) { const x = -40 + r() * 80, z = -70 + r() * 80; if (Math.hypot(x + 6, z - 6) < 8) continue;
-      const b = this.add(new THREE.DodecahedronGeometry(0.15 + r() * (z < -35 ? 0.5 : 0.25), 0), r() > 0.5 ? rock : rockDk, x, 0.1, z, G); b.rotation.set(r() * 3, r() * 3, r() * 3); b.scale.y = 0.6; }
-    for (const [x, z, s] of [[12.2, -51.4, 0.7], [15.9, -52.2, 0.85], [14, -54, 1.0], [12.8, -53.4, 0.55]]) { const b = this.add(new THREE.DodecahedronGeometry(s, 0), rock, x, 2.0, z, G); b.rotation.set(r(), r() * 3, r()); b.scale.y = 0.7; }
-    this.hollow = [14, 2.4, -52];
-    // olive trees: twisted trunk, silver-green clumps
-    const olive = toon({ color: "#8a9a6a" }), oliveDk = toon({ color: "#6e7e56" });
+    for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 150 + r() * 200; hill(60 + Math.cos(a) * d, Math.sin(a) * d, 40 + r() * 60, 0.45 + r() * 0.2, i % 3 ? M.hillFar : M.hill); }
+    hill(-40, -40, 30, 0.4, grassDk); hill(10, -55, 36, 0.45, grass); hill(70, -60, 40, 0.5, grassDk);
+    // ---- the dirt trail: fold -> grove -> stream -> thorns -> gorge
+    const strip = (x0, z0, x1, z1, w = 1.5, y = 0.02) => { const L = Math.hypot(x1 - x0, z1 - z0), m = this.plane(L + 0.6, w, M.dirt, G, [(x0 + x1) / 2, y, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]); m.rotation.z = -Math.atan2(z1 - z0, x1 - x0); };
+    const trail = [[-22, 6], [-10, 3], [4, 5], [16, 2], [28, 3], [40, -1], [52, 1], [60, 0], [68, 0], [78, 2], [92, 0], [104, 0], [140, 0]];
+    for (let i = 0; i < trail.length - 1; i++) if (trail[i][0] !== 60) strip(trail[i][0], trail[i][1], trail[i + 1][0], trail[i + 1][1]);
+    strip(-10, 3, -24, -6, 1.1); // the fork: the side path the lamb takes
+    J.trail = trail; J.fork = [-10, 0, 3];
+    // ---- dense grass (instanced blades, no ink lines) and wildflowers
+    const blade = new THREE.ConeGeometry(0.03, 0.34, 3); blade.translate(0, 0.17, 0);
+    const bladeMat = T("#7fa24c"), bladeMat2 = T("#9cbf5c");
+    for (const [mat, n] of [[bladeMat, 9000], [bladeMat2, 6000]]) {
+      const im = new THREE.InstancedMesh(blade, mat, n), o = new THREE.Object3D();
+      for (let i = 0; i < n; i++) { let x, z; do { x = -40 + r() * 200; z = -26 + r() * 46; } while ((x > 100 && Math.abs(z) < 8) || (Math.abs(x - 64) < 3));
+        o.position.set(x, 0, z); o.rotation.set((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5); const k = 0.6 + r() * 0.6; o.scale.set(k, k * (0.7 + r() * 0.6), k); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+      im.userData.ndSkip = true; im.receiveShadow = true; G.add(im);
+    }
+    const flower = new THREE.SphereGeometry(0.045, 6, 5);
+    for (const c of ["#f4ecd0", "#f0c040", "#d77aa8", "#9a8ae0", "#ff8a5a"]) {
+      const im = new THREE.InstancedMesh(flower, T(c), 500), o = new THREE.Object3D();
+      for (let i = 0; i < 500; i++) { const x = -36 + r() * 130, z = -22 + r() * 40; o.position.set(x, 0.3 + r() * 0.1, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+      im.userData.ndSkip = true; G.add(im);
+    }
+    // ---- fenced sheepfold at x 0: low dry-stone base + wooden post-and-rail fence, a gate facing +z
+    const fold = new THREE.Group(); fold.position.set(0, 0, -4); G.add(fold); J.fold = [0, 0, -4]; J.gate = [0, 0, 3];
+    const R = 7, N = 56, gateA = Math.PI / 2;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2; if (Math.abs(a - gateA) < 0.14) continue;
+      const st = this.add(new THREE.DodecahedronGeometry(0.28 + r() * 0.08, 0), i % 2 ? rockDk : rock, Math.cos(a) * R, 0.22, Math.sin(a) * R, fold); st.scale.y = 0.75; st.rotation.y = r() * 3;
+    }
+    for (let i = 0; i < 28; i++) {
+      const a0 = (i / 28) * Math.PI * 2, a1 = ((i + 1) / 28) * Math.PI * 2;
+      const p0 = [Math.cos(a0) * R, Math.sin(a0) * R], p1 = [Math.cos(a1) * R, Math.sin(a1) * R];
+      const nearGate = Math.abs(a0 - gateA) < 0.2 || Math.abs(a1 - gateA) < 0.2;
+      this.add(B(0.14, 1.35, 0.14), M.fence, p0[0], 0.68, p0[1], fold);
+      if (nearGate) continue;
+      for (const y of [0.75, 1.15]) { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), m = this.add(B(L + 0.1, 0.08, 0.06), M.fence, (p0[0] + p1[0]) / 2, y, (p0[1] + p1[1]) / 2, fold); m.rotation.y = -Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); }
+    }
+    // the gate: a swinging frame of rails on a hinge post (this.gateHinge.rotation.y opens it)
+    this.gateHinge = new THREE.Group(); this.gateHinge.position.set(-0.85, 0, R); fold.add(this.gateHinge);
+    for (const y of [0.5, 0.85, 1.2]) this.add(B(1.7, 0.08, 0.06), M.fence, 0.85, y, 0, this.gateHinge);
+    const brace = this.add(B(1.9, 0.07, 0.05), M.fence, 0.85, 0.85, 0, this.gateHinge); brace.rotation.z = 0.4;
+    // straw, a water trough and a lean-to shelter inside the fold
+    this.plane(5, 3, T("#d8b85a"), fold, [-2.5, 0.03, -3], [-Math.PI / 2, 0, 0.3]);
+    this.add(B(2.2, 0.45, 0.6, 1), M.wood, 3, 0.23, -2, fold); this.add(B(2.0, 0.05, 0.45), T("#6a9ab8"), 3, 0.43, -2, fold, { cast: false });
+    const shed = new THREE.Group(); shed.position.set(-3, 0, -5); fold.add(shed);
+    for (const [x, z] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) this.add(B(0.14, 2.2, 0.14), M.woodDark, x, 1.1, z, shed);
+    const rf = this.add(B(3.6, 0.12, 2.2), T("#c9a45a"), 0, 2.3, 0, shed); rf.rotation.x = -0.18;
+    // a stone hut with a warm doorway beside the fold (home for the ending)
+    const hut = new THREE.Group(); hut.position.set(-12, 0, -9); hut.rotation.y = 0.5; G.add(hut); J.hut = [-12, 0, -9];
+    this.add(new THREE.CylinderGeometry(2.4, 2.6, 2.4, 16), rockWarm, 0, 1.2, 0, hut);
+    const hr = this.add(new THREE.ConeGeometry(3.0, 1.8, 16), T("#c9a45a"), 0, 3.2, 0, hut);
+    this.add(B(0.9, 1.6, 0.1), M.windowWarm, 0, 0.8, 2.5, hut, { cast: false, noink: true });
+    // ---- olive grove 24..52: gnarled trunks, silver-green crowns, fallen leaves
+    const olive = T("#97a878"), oliveDk = T("#738a5c"), oliveLt = T("#b8c4a0");
     const tree = (x, z, s) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); t.rotation.y = r() * 6; G.add(t);
-      const tr = this.add(new THREE.CylinderGeometry(0.14, 0.3, 2.0, 7), M.trunk, 0, 1.0, 0, t); tr.rotation.z = 0.2;
-      for (let k = 0; k < 4; k++) { const c = this.add(new THREE.SphereGeometry(0.9 + r() * 0.4, 10, 8), k % 2 ? olive : oliveDk, Math.cos(k * 1.6) * 0.8 + 0.3, 2.3 + r() * 0.5, Math.sin(k * 1.6) * 0.8, t); c.scale.y = 0.7; } };
-    for (const [x, z, s] of [[-16, 2, 1.4], [10, 8, 1.2], [-12, -14, 1.1], [18, -20, 1.3], [-20, -34, 1.2], [24, -44, 1.0], [-3, -46, 0.9]]) tree(x, z, s);
-    // grass tufts and wildflowers (near the camera paths)
-    for (let i = 0; i < 160; i++) { const x = -24 + r() * 48, z = -60 + r() * 72; const t = this.add(new THREE.ConeGeometry(0.12, 0.5, 4), grassDk, x, 0.2, z, G, { cast: false, noink: true }); t.rotation.z = (r() - 0.5) * 0.4; }
-    for (let i = 0; i < 60; i++) this.add(new THREE.SphereGeometry(0.07, 6, 5), toon({ color: ["#f4e9c8", "#e8b23a", "#c97aa8"][i % 3] }), -20 + r() * 40, 0.12, -50 + r() * 60, G, { cast: false, noink: true });
-    // painted clouds, as on the farm
-    this.hClouds = [];
-    const cr = P.rng(77);
-    for (let i = 0; i < 9; i++) {
+      for (let k = 0; k < 2; k++) { const tr = this.add(new THREE.CylinderGeometry(0.12, 0.28, 2.2, 7), M.trunk, (k - 0.5) * 0.3, 1.0, 0, t); tr.rotation.z = (k ? 0.28 : -0.22); }
+      for (let k = 0; k < 6; k++) { const c = this.add(new THREE.SphereGeometry(0.75 + r() * 0.45, 10, 8), [olive, oliveDk, oliveLt][k % 3], Math.cos(k * 1.1) * 1.1, 2.3 + r() * 0.7, Math.sin(k * 1.1) * 1.0, t); c.scale.y = 0.65; }
+      return t; };
+    J.grove = [38, 0, 1];
+    for (let i = 0; i < 34; i++) { const x = 22 + r() * 32, z = -14 + r() * 28; if (Math.abs(z - 1) < 2.2) continue; tree(x, z, 0.9 + r() * 0.5); }
+    for (const x of [8, 14, -18, -26, 60, 74]) tree(x, -10 - r() * 6, 1.1 + r() * 0.3);
+    // ---- the stream at x 64: water ribbon along z, banks, stepping stones, reeds
+    const water = new THREE.MeshToonMaterial({ gradientMap: grad, color: "#5a8ab8", emissive: "#24466a", emissiveIntensity: 0.35 });
+    this.water = this.plane(5.2, 120, water, G, [64, 0.04, 0], [-Math.PI / 2, 0, 0], { noink: true }); J.stream = [64, 0, 0];
+    for (let i = 0; i < 40; i++) { const z = -60 + i * 3 + r(); for (const sx of [-1, 1]) { const b = this.add(new THREE.DodecahedronGeometry(0.3 + r() * 0.3, 0), rockDk, 64 + sx * (2.6 + r() * 0.4), 0.1, z, G); b.scale.y = 0.5; } }
+    for (const [x, z] of [[62.4, 0.3], [63.6, -0.2], [64.8, 0.4], [66, -0.1]]) { const b = this.add(new THREE.CylinderGeometry(0.42, 0.5, 0.25, 9), rock, x, 0.12, z, G); b.rotation.y = r(); }
+    const reed = new THREE.CylinderGeometry(0.025, 0.03, 1.2, 4); reed.translate(0, 0.6, 0);
+    { const im = new THREE.InstancedMesh(reed, T("#6a8a3a"), 600), o = new THREE.Object3D();
+      for (let i = 0; i < 600; i++) { const sx = r() > 0.5 ? 1 : -1; o.position.set(64 + sx * (2.4 + r() * 1.4), 0, -40 + r() * 80); o.rotation.set((r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3); o.scale.y = 0.6 + r() * 0.8; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+      im.userData.ndSkip = true; G.add(im); }
+    // ---- thorn brake 78..92: dark tangled bushes with hooked thorns either side of the trail
+    const thornMat = T("#4e5a34"), thornDk = T("#3a4228"), hookMat = T("#2e2a22");
+    J.thorns = [85, 0, 1];
+    for (let i = 0; i < 60; i++) { const x = 76 + r() * 18, side = r() > 0.5 ? 1 : -1, z = 1 + side * (1.6 + r() * 7);
+      const bush = new THREE.Group(); bush.position.set(x, 0, z); G.add(bush); const s = 0.7 + r() * 0.9;
+      for (let k = 0; k < 4; k++) { const c = this.add(new THREE.DodecahedronGeometry(0.6 * s, 0), k % 2 ? thornMat : thornDk, (r() - 0.5) * s, 0.5 * s + r() * 0.4 * s, (r() - 0.5) * s, bush); c.scale.y = 0.8; }
+      for (let k = 0; k < 10; k++) { const th = this.add(new THREE.ConeGeometry(0.035, 0.28, 4), hookMat, (r() - 0.5) * 1.6 * s, 0.3 + r() * 1.1 * s, (r() - 0.5) * 1.6 * s, bush, { cast: false }); th.rotation.set(r() * 3, 0, r() * 3); } }
+    // ---- the gorge 104..140: two tall broken rock walls, gravel floor, fallen boulders
+    J.gorge = [120, 0, 0];
+    this.plane(40, 9, T("#9a8a72"), G, [122, 0.03, 0], [-Math.PI / 2, 0, 0]);
+    for (const side of [-1, 1]) for (let i = 0; i < 26; i++) {
+      const x = 102 + i * 1.6 + r(), h = 7 + r() * 7 + (i > 18 ? 2 : 0), w = 1.8 + r() * 1.4;
+      const blk = this.add(B(w, h, 2.6 + r() * 2, 1), r() > 0.5 ? rockWarm : rockDk, x, h / 2, side * (4.2 + r() * 0.8 + h * 0.06), G); blk.rotation.y = (r() - 0.5) * 0.4; blk.rotation.z = side * (r() - 0.5) * 0.12;
+      if (r() > 0.6) { const cap = this.add(new THREE.DodecahedronGeometry(0.9 + r() * 0.6, 0), rock, x, h + 0.3, side * (4.4 + r()), G); cap.scale.y = 0.6; }
+    }
+    for (let i = 0; i < 40; i++) { const b = this.add(new THREE.DodecahedronGeometry(0.12 + r() * 0.35, 0), r() > 0.5 ? rock : rockDk, 104 + r() * 36, 0.08, (r() - 0.5) * 6, G); b.scale.y = 0.6; }
+    // ---- the ledge at the gorge's end: a shelf in the cliff, sheltered by an overhang; the lamb waits here
+    J.ledge = [146, 5, -1.5];
+    this.add(B(8, 5, 8, 1), rockDk, 147, 2.5, -2, G);
+    this.add(B(5, 0.5, 3.4, 1), rock, 146, 5.0, -0.6, G);
+    const over = this.add(B(6, 1.2, 3, 1), rockWarm, 147, 8.4, -2.2, G); over.rotation.z = 0.08;
+    for (let i = 0; i < 6; i++) { const st = this.add(B(1.4, 0.4, 1.2, 1), rock, 140 + i * 1.0, 0.25 + i * 0.85, 0.8 - i * 0.18, G); st.rotation.y = 0.1 * i; } // rough steps up
+    for (let i = 0; i < 30; i++) { const t = this.add(new THREE.ConeGeometry(0.05, 0.5, 3), grassDk, 144 + r() * 4, 5.2, -1.6 + r() * 2, G, { cast: false, noink: true }); t.rotation.z = (r() - 0.5) * 0.5; }
+    // painted clouds
+    this.hClouds = []; const cr = P.rng(77);
+    for (let i = 0; i < 12; i++) {
       const [c, g] = cv(600, 400); const pen = new Pen(g); pen.ol = 0; g.translate(300, 200); g.scale(1.4, 1.2); g.translate(-300, -200); fxCloud(pen, i + 3);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.667), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, depthWrite: false, color: "#ffd9c0" }));
-      const a = Math.PI * (0.5 + cr() * 1.0), d = 520 + cr() * 200; m.position.set(Math.cos(a) * d, 90 + cr() * 120, Math.sin(a) * d * 0.8); m.scale.setScalar(140 + cr() * 120);
+      const a = cr() * Math.PI * 2, d = 520 + cr() * 200; m.position.set(60 + Math.cos(a) * d, 80 + cr() * 140, Math.sin(a) * d * 0.8); m.scale.setScalar(140 + cr() * 120);
       m.userData.ndSkip = true; m.renderOrder = -1; G.add(m); this.hClouds.push(m);
     }
     G.userData.exterior = true;
