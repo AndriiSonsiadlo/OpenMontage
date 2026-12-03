@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is DONE: the owner approved the side-by-side review (2026-12-03). M3b and M3c are done too. M4 is built (slices 1-6) and waits for the owner to approve the GoodSeed library candidates. Next: M5.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is DONE: the owner approved the side-by-side review (2026-12-03). M3b and M3c are done too. M4 is DONE: the owner approved 4 library packages as the creative baseline (after a ChatGPT review). Next: M5.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -119,13 +119,20 @@ Settings:
 - `OPENMONTAGE_PROJECTS_DIR=/home/dev/studio-data/projects` is set in `.claude/settings.local.json` (local, not in git), so every future session writes projects there.
 - `make test` now runs `studio/tests` too. Full suite: 3108 passed, 1 failed (the known `test_bmts_lite`: the machine has no `python` command).
 
+## M4 library approval (2026-12-03)
+- The owner said the library looks good. ChatGPT reviewed it in 2 rounds (`_consult/agreement-ledger.md`).
+- Approved as the creative baseline: `character:daniel@1`, `character:father@1`, `environment:estate@1`, `element:verse-overlay@1`. They are the GoodSeed channel defaults now.
+- Their commercial rights are marked `pending`. Publishing is blocked until they are cleared (see the owner queue).
+- `voice:narrator-jon@1` is on hold until the ElevenLabs terms are recorded.
+
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
 - Offer the M3a patch upstream (or not).
 - Any paid call (ElevenLabs and others) needs the owner's OK for that call.
-- Approve (or reject) the GoodSeed library candidates. Review page: `~/studio-data/review/goodseed-library/index.html` (opened in Windows Chrome; it lists one command per package). Before approving, check the two NEEDS VERIFICATION notes: the ElevenLabs plan allows commercial use, and the cartoon-short-kit look has no other licence terms. Command per package:
-  `python -m studio event approved goodseed:character:father@1 --statement "matches the pilot"`
-  Then add the approved refs to `defaults` in `studio/channels/goodseed/channel.yaml`.
+- Clear the rights, so episodes can be published. `python -m studio lock release-check <project>` blocks publishing until these are done:
+  - Style pack: write a dated statement naming the cartoon-short-kit version, what it was built from, and that it has no licence terms beyond MIT. Then set `commercial_clearance: cleared` in daniel, father and estate (as new versions @2, since approved packages cannot change).
+  - KJV text: record the terms that apply where the channel publishes (the UK has Crown rights on the KJV).
+  - Narrator voice: record the ElevenLabs terms for your plan, then approve `goodseed:voice:narrator-jon@1`.
 - Confirm the GoodSeed budget numbers in channel.yaml (placeholders: short USD 6, long USD 25).
 - Delete the scratch folders listed below, if wanted.
 
