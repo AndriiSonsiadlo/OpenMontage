@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "studio/episode_lock.schema.json",
+  "title": "Episode lock (<project>/studio/episode.lock.json)",
+  "description": "The exact versions one episode uses. Spec: research/specs/episode-manifest-spec.md. render_env is added in a later revision, at rough-cut approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "channel_id", "format", "revision", "previous_lock_digest",
+               "workflow", "repo", "channel_yaml_digest", "playbook", "kit", "pins", "budget_envelope_usd",
+               "reason", "created_at"],
+  "$defs": {"digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}},
+  "properties": {
+    "schema_version": {"const": "1"},
+    "project_id": {"type": "string", "minLength": 1},
+    "channel_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$"},
+    "format": {"enum": ["short", "long"]},
+    "revision": {"type": "integer", "minimum": 1},
+    "previous_lock_digest": {"$ref": "#/$defs/digest"},
+    "workflow": {
+      "type": "object", "additionalProperties": false, "required": ["pipeline", "manifest_digest"],
+      "properties": {"pipeline": {"type": "string"}, "manifest_digest": {"$ref": "#/$defs/digest"}}
+    },
+    "repo": {
+      "type": "object", "additionalProperties": false, "required": ["commit", "dirty"],
+      "properties": {"commit": {"type": "string"}, "dirty": {"type": "boolean"}}
+    },
+    "channel_yaml_digest": {"$ref": "#/$defs/digest"},
+    "playbook": {
+      "type": "object", "additionalProperties": false, "required": ["name", "digest"],
+      "properties": {"name": {"type": ["string", "null"]}, "digest": {"$ref": "#/$defs/digest"}}
+    },
+    "kit": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["path", "commit"],
+      "properties": {"path": {"type": "string"}, "commit": {"type": "string"}}
+    },
+    "render_env": {"type": "object"},
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["ref", "content_digest"],
+        "properties": {"ref": {"type": "string"}, "content_digest": {"$ref": "#/$defs/digest"}}
+      }
+    },
+    "bindings": {"type": "array"},
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "budget_envelope_usd": {"type": ["number", "null"], "minimum": 0},
+    "parent": {"type": ["object", "null"]},
+    "reason": {"type": ["string", "null"]},
+    "approval_ref": {"type": ["string", "null"]},
+    "affected_stages": {"type": "array", "items": {"type": "string"}},
+    "created_at": {"type": "string"}
+  },
+  "if": {"properties": {"revision": {"minimum": 2}}},
+  "then": {"properties": {"reason": {"type": "string", "minLength": 1}}}
+}
