@@ -176,6 +176,16 @@ def _lease(args: argparse.Namespace) -> int:
     return 0
 
 
+def _continuity(args: argparse.Namespace) -> int:
+    from studio.continuity import check_continuity
+
+    findings = check_continuity(Path(args.project))
+    for f in findings:
+        print(f"{f['severity']:8} {f['shots'][0]} -> {f['shots'][1]}  {f['kind']}: {f['detail']}")
+    print("no findings" if not findings else f"{len(findings)} finding(s)")
+    return 0 if not findings else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -235,5 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     sh = lsub2.add_parser("show")
     sh.add_argument("project")
     le.set_defaults(func=_lease)
+    co = sub.add_parser("continuity", help="check adjacent shots for continuity breaks")
+    co.add_argument("project")
+    co.set_defaults(func=_continuity)
     args = ap.parse_args(argv)
     return args.func(args)
