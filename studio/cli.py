@@ -41,7 +41,7 @@ def _lock(args: argparse.Namespace) -> int:
     if args.lock_cmd == "resolve":
         try:
             lock = resolve_lock(STUDIO_ROOT, Path(args.project), args.channel, args.format,
-                                args.refs, reason=args.reason)
+                                args.refs, reason=args.reason, allow_dirty=args.allow_dirty)
         except LockError as e:
             print(f"ERROR  {e}")
             return 1
@@ -117,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     lr.add_argument("--channel", required=True)
     lr.add_argument("--format", required=True, choices=["short", "long"])
     lr.add_argument("--reason", help="required for every revision after the first")
+    lr.add_argument("--allow-dirty", action="store_true", help="drafts only: allow uncommitted changes")
     lr.add_argument("refs", nargs="*", help="library refs, e.g. goodseed:voice:narrator-jon@1")
     lv = lsub.add_parser("verify", help="check a lock against the library now")
     lv.add_argument("project")

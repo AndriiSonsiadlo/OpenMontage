@@ -51,6 +51,11 @@ def _git(*args: str) -> str:
         return ""
 
 
+def _repo_dirty() -> bool:
+    """True if the repo has uncommitted changes (ignoring untracked files)."""
+    return bool(_git("status", "--porcelain", "--untracked-files=no"))
+
+
 def lock_path(project_dir: Path) -> Path:
     return Path(project_dir) / "studio" / "episode.lock.json"
 
@@ -76,8 +81,14 @@ def _resolve_lock_unlocked(
     *,
     project_id: str | None = None,
     reason: str | None = None,
+    allow_dirty: bool = False,
 ) -> dict[str, Any]:
-    """Pin `refs` for an episode and write the lock. Returns the new lock."""
+    """Pin `refs` for an episode and write the lock. Returns the new lock.
+
+    Refuses when the repo has uncommitted changes, because the lock must
+    point at code that really exists in a commit. `allow_dirty=True` is for
+    tests and drafts only; the lock then records `dirty: true`.
+    """
     studio, project_dir = Path(studio), Path(project_dir)
     channel_file = studio / "channels" / channel_id / "channel.yaml"
     if not channel_file.exists():
@@ -85,6 +96,11 @@ def _resolve_lock_unlocked(
     channel = yaml.safe_load(channel_file.read_text(encoding="utf-8"))
     if fmt not in (channel.get("formats") or {}):
         raise LockError(f"channel '{channel_id}' has no format '{fmt}'")
+    dirty = _repo_dirty()
+    if dirty and not allow_dirty:
+        raise LockError("the repo has uncommitted changes; commit them first so the lock points at real code")
+    workflow = (channel["formats"][fmt].get("workflows") or [None])[0]
+    manifest = REPO / "pipeline_defs" / f"{workflow}.yaml"
 
     pins = []
     for ref in refs:
@@ -116,7 +132,8 @@ def _resolve_lock_unlocked(
         "format": fmt,
         "revision": revision,
         "previous_lock_digest": _file_digest(lock_path(project_dir)) if previous else None,
-        "repo": {"commit": _git("rev-parse", "HEAD"), "dirty": bool(_git("status", "--porcelain"))},
+        "workflow": {"pipeline": workflow, "manifest_digest": _file_digest(manifest)},
+        "repo": {"commit": _git("rev-parse", "HEAD"), "dirty": dirty},
         "channel_yaml_digest": _file_digest(channel_file),
         "playbook": {"name": playbook, "digest": _file_digest(playbook_file) if playbook_file else None},
         "kit": {"path": kit, "commit": _git("rev-parse", "HEAD")} if kit else None,
