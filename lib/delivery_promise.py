@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, asdict
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
 
@@ -193,6 +194,29 @@ class DeliveryPromise:
         }
 
 
+# Where pipeline manifests live. Tests point this at a temp folder.
+PIPELINE_DEFS_DIR = Path(__file__).resolve().parent.parent / "pipeline_defs"
+
+
+def _manifest_default(pipeline_type: str) -> PromiseType:
+    """Default promise for a pipeline that is not in the built-in list (M3c).
+
+    Reads `metadata.delivery_promise_default` from the pipeline's own
+    manifest, so a new pipeline (for example studio-animation) can say it is
+    motion-led without editing this file. Falls back to HYBRID when the
+    manifest or the field is missing or not a known promise type.
+    """
+    path = PIPELINE_DEFS_DIR / f"{pipeline_type}.yaml"
+    try:
+        import yaml
+
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        value = (data.get("metadata") or {}).get("delivery_promise_default")
+        return PromiseType(value)
+    except Exception:  # no file, bad YAML, missing or unknown value
+        return PromiseType.HYBRID
+
+
 def classify_from_brief(
     pipeline_type: str,
     user_intent: dict[str, Any],
@@ -221,7 +245,7 @@ def classify_from_brief(
         "clip-factory": PromiseType.SOURCE_LED,
     }
 
-    promise_type = pipeline_defaults.get(pipeline_type, PromiseType.HYBRID)
+    promise_type = pipeline_defaults.get(pipeline_type) or _manifest_default(pipeline_type)
 
     # Override with explicit user intent
     if user_intent.get("motion_required") is False and promise_type == PromiseType.MOTION_LED:
