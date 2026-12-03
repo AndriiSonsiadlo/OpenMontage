@@ -28,7 +28,7 @@ Status: PROPOSAL. Supersedes the lifecycle and layout sections of `character-pac
 | `provenance` | yes | creating project id, asset_manifest ids, tools/models used |
 | (no `approval`/`events` fields) | - | Approval, deprecation, revocation and review rejections are events in a separate owner-controlled record keyed by `content_digest` (see Authority below) |
 
-`content_digest` = sha256 over the canonical serialization (RFC 8785 JSON Canonicalization of the parsed YAML) of package.yaml plus the sorted list of referenced media digests. package.yaml contains only immutable content, so lifecycle events never change the digest and existing pins stay valid (F04).
+`content_digest` = `"sha256:" + sha256(json.dumps({"package": <parsed package.yaml>, "media": <sorted media refs>}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))`. FROZEN 2026-12-03 (`studio/library.py`, pinned by a test). This is simpler than RFC 8785, which the first draft named; the two differ only for numbers such as `1.0`, and changing the method later would break every approval. package.yaml contains only immutable content, so lifecycle events never change the digest and existing pins stay valid (F04).
 
 ## Authority (F01, F04)
 - Events live in `studio/events/<channel>.jsonl` (append-only): `{event: approved|deprecated|revoked|rejected_review, subject: <ref>, content_digest, at, by: owner, statement}`.

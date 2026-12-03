@@ -117,3 +117,10 @@ def test_media_ref_must_be_in_store(studio, tmp_path, monkeypatch):
     pkg = dict(PKG, media=[{"role": "golden_frame", "ref": "media://sha256:" + "a" * 64, "mime": "image/png"}])
     _write_pkg(studio, pkg)
     assert any("media store" in e for e in validate_studio(studio))
+
+
+def test_digest_method_is_frozen():
+    """Changing how the fingerprint is computed would break every approval
+    and every episode lock. This value must never change."""
+    assert lib.content_digest({"ref": "x:character:a@1", "n": 1.0, "s": "é", "list": [2, 1]}) == \
+        "sha256:29fac0585004019ad0fcb4bd9ea0aff58e460e3c3c736142561607509afac18b"
