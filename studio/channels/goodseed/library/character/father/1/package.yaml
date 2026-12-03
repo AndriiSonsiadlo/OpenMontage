@@ -1,4 +1,4 @@
-schema_version: "1"
+schema_version: '1'
 ref: goodseed:character:father@1
 identity_change: false
 summary: The father in "The Road Home". Stout, grey-haired and bearded, in a navy cardigan over a cream shirt.
@@ -7,18 +7,40 @@ design:
   display_name: Father
   role: lead
   body_type: stout
-  palette: {skin: "#f7d0ad", top: "#2f4a82", shirt: "#f3e7cf", pants: "#6e4a2c", shoes: "#4a2e1c", hair: "#bdb9b1", beard: "#e3dfd7"}
-  forbidden_changes: [grey hair and beard, navy cardigan, stout build]
+  palette:
+    skin: '#f7d0ad'
+    top: '#2f4a82'
+    shirt: '#f3e7cf'
+    pants: '#6e4a2c'
+    shoes: '#4a2e1c'
+    hair: '#bdb9b1'
+    beard: '#e3dfd7'
+  forbidden_changes:
+  - grey hair and beard
+  - navy cardigan
+  - stout build
 media:
-  - {role: golden_frame, ref: "media://sha256:5f1534bc523d38f32d282413043dc5eeba065c5ab961d5ae14f2dc6d4ea756d8", mime: image/png, note: "pilot shot sh02a, middle frame"}
-kit_binding: {path: remotion-composer/src/channels/goodseed/kit/cast.ts, symbol: FATHER, commit: ef13597}
+- role: golden_frame
+  ref: media://sha256:5f1534bc523d38f32d282413043dc5eeba065c5ab961d5ae14f2dc6d4ea756d8
+  mime: image/png
+  note: pilot shot sh02a, middle frame
+kit_binding:
+  path: remotion-composer/src/channels/goodseed/kit/cast.ts
+  symbol: FATHER
+  commit: 7aff63f
 rights:
   source: owned
-  license: Owner's original design, drawn in code by the GoodSeed kit. The kit's pen, head and face code (toon.ts) comes from github.com/mromidev/claude-animated-shorts under the MIT License (notice in remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md)
+  license: Owner's own character, place and style design (cartoon-short-kit style pack), drawn in code by the GoodSeed
+    kit. The kit's pen, head and face code (toon.ts) is MIT-licensed from github.com/mromidev/claude-animated-shorts.
   license_url_or_evidence: remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
   commercial_use: true
-  attribution: MIT notice kept with the kit code
-  restrictions: NEEDS VERIFICATION by the owner that the cartoon-short-kit look itself (liraveil style pack) carries no other licence terms
+  attribution: Keep the MIT notice with the kit code
+  commercial_clearance: pending
+  clearance_needed:
+  - Dated owner statement naming the cartoon-short-kit style-pack revision, what it was built from, and confirming
+    no licence terms beyond MIT
+  evidence:
+  - remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
 provenance:
   project_id: the-road-home
   source: GoodSeed pilot, approved by the owner in Nov 2026

@@ -47,6 +47,14 @@ def _lock(args: argparse.Namespace) -> int:
             return 1
         print(f"wrote lock revision {lock['revision']} with {len(lock['pins'])} pin(s)")
         return 0
+    if args.lock_cmd == "release-check":
+        from studio.lock import release_blockers
+
+        blockers = release_blockers(STUDIO_ROOT, Path(args.project))
+        for b in blockers:
+            print(f"BLOCKED  {b}")
+        print("OK to release" if not blockers else f"{len(blockers)} blocker(s)")
+        return 0 if not blockers else 1
     problems = verify_lock(STUDIO_ROOT, Path(args.project))
     for p in problems:
         print(f"ERROR  {p}")
@@ -112,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
     lr.add_argument("refs", nargs="*", help="library refs, e.g. goodseed:voice:narrator-jon@1")
     lv = lsub.add_parser("verify", help="check a lock against the library now")
     lv.add_argument("project")
+    lc = lsub.add_parser("release-check", help="list what blocks publishing this episode (rights, revocations)")
+    lc.add_argument("project")
     lk.set_defaults(func=_lock)
     ev = sub.add_parser("event", help="OWNER ONLY: approve, deprecate, revoke or reject a package")
     ev.add_argument("event", choices=["approved", "deprecated", "revoked", "rejected_review"])

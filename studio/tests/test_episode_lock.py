@@ -111,3 +111,30 @@ def test_lock_respects_another_sessions_lease(studio, tmp_path):
     acquire_stage_lease(tmp_path, "proj", "proposal", session_id="A")
     with pytest.raises(ProjectBusy):
         resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])
+
+
+def test_pending_rights_block_release_but_not_lock(studio, tmp_path):
+    """A package can be approved as a creative baseline while its commercial
+    rights are still being checked. The episode may use it, but release
+    must fail until the rights are cleared (fails closed)."""
+    from studio.lock import release_blockers
+
+    pkg = dict(PKG, rights=dict(PKG["rights"], commercial_clearance="pending",
+                                clearance_needed=["owner statement on the style pack"]))
+    p = studio / "channels/zz-fixture/library/character/hero/1/package.yaml"
+    p.write_text(yaml.safe_dump(pkg))
+    with open(studio / "events" / "zz-fixture.jsonl", "a") as f:
+        f.write(json.dumps({"event": "approved", "subject": PKG["ref"], "content_digest": lib.content_digest(pkg),
+                            "at": "2026-12-03T00:00:00Z", "by": "owner", "statement": "t"}) + "\n")
+    resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])
+    assert verify_lock(studio, tmp_path / "proj") == []
+    blockers = release_blockers(studio, tmp_path / "proj")
+    assert len(blockers) == 1 and "owner statement" in blockers[0]
+
+
+def test_missing_clearance_counts_as_pending(studio, tmp_path):
+    from studio.lock import release_blockers
+
+    _approve(studio)  # PKG has no commercial_clearance field
+    resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])
+    assert release_blockers(studio, tmp_path / "proj") != []

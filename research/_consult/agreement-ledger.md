@@ -84,3 +84,16 @@ ChatGPT: AGREE WITH CHANGES. Built as agreed:
 - Session id is passed explicitly on every call (the M5 skills will supply it).
 - The revision goes up only after a successful write.
 Not built yet (M5): ChatGPT's "one authoritative manifest" for publishing a stage's outputs. Today outputs are written to fixed paths before the checkpoint.
+
+## GoodSeed library v1 (2026-12-03, 2 rounds, about USD 0.10)
+
+The owner looked at the review page and said "for me it looks good", and asked ChatGPT to review before approval was recorded.
+- Round 1 (`out/library-v1-review.md`): approve the four visual packages with changes; HOLD the voice. Main point: the owner's OK is a creative approval, not proof of rights.
+- Changes made:
+  - A new `commercial_clearance: cleared|pending` field, with `clearance_needed`.
+  - `lock release-check`: publishing is blocked until every pinned package is cleared. A missing field counts as pending.
+  - Kit symbols pinned to commit 7aff63f; rights split into owner design vs MIT code.
+  - Verse rights split into code, fonts and KJV text. Voice provenance now points to a pilot audio clip.
+- Round 2 (`out/library-v1-round2.md`): AGREE for daniel, father, estate. AGREE WITH CHANGES for verse-overlay and voice (clearer wording of what evidence is needed); both applied.
+- Recorded: owner approval (creative baseline) of daniel, father, estate, verse-overlay. The voice stays a candidate.
+- Open, from ChatGPT: every publishing path must run `release-check` and fail on pending rights. That belongs to M6 (the manual release checklist) and M10 (the publisher).
