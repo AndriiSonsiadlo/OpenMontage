@@ -87,7 +87,7 @@ CHECKPOINT_SCHEMA_PATH = (
 # board watches. Callers may still pass a different pipeline_dir (tests do),
 # but production runs should use the default.
 from lib.paths import PROJECTS_DIR  # noqa: E402  (single source of truth)
-from lib.project_lock import project_writer_lock  # noqa: E402
+from lib.project_lock import bump_revision, check_write_allowed, project_writer_lock, read_lease  # noqa: E402,F401
 
 # How long write_checkpoint waits for another session that is changing the
 # same project (M3b, project-wide writer lock).
@@ -603,15 +603,33 @@ def _write_checkpoint_unlocked(
     return path
 
 
-def write_checkpoint(pipeline_dir: Path, project_id: str, *args: Any, **kwargs: Any) -> Path:
+def write_checkpoint(
+    pipeline_dir: Path,
+    project_id: str,
+    *args: Any,
+    expected_revision: Optional[int] = None,
+    **kwargs: Any,
+) -> Path:
     """Write a checkpoint file for a pipeline stage.
 
     Holds the project-wide writer lock for the whole write (M3b), so two
     sessions can never interleave their checkpoint and decision-log writes.
-    The arguments are the same as _write_checkpoint_unlocked.
+    The arguments are the same as _write_checkpoint_unlocked, plus:
+    - expected_revision: the project revision this writer last read (see
+      lib.project_lock.current_revision). If another write happened since,
+      the write fails with StaleWriter.
+    It also fails with ProjectBusy if another live session holds the
+    project's stage lease. The checkpoint is written last, after the
+    stage's outputs.
     """
     with project_writer_lock(Path(pipeline_dir), project_id, timeout=WRITER_LOCK_TIMEOUT):
-        return _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
+        check_write_allowed(Path(pipeline_dir), project_id)
+        if expected_revision is not None:
+            bump_revision(Path(pipeline_dir), project_id, expected_revision)
+            return _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
+        path = _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
+        bump_revision(Path(pipeline_dir), project_id, None)
+        return path
 
 
 def read_checkpoint(

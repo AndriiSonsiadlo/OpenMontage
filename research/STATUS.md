@@ -54,6 +54,7 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
 - Tests: 9 new tests pass. Full suite: 3037 passed, 1 failed. The failure (`test_bmts_lite`) also happens without this change: the machine has `python3` but no `python` command.
 
 ## M2 progress
+- Note on M3a vs the roadmap text: the roadmap asked for a lock around copy, bundle and render. It was not needed: each render now has its own folder, so two renders cannot collide. A render killed with `kill -9` leaves its `_atelier-*` folder behind; the marker file inside makes it safe to delete later.
 - Step 1 DONE (commit 4086f4e): Nunito and Lora are now local files in `remotion-composer/src/fonts/` (with their OFL licences). Finding 1 is fixed.
   - Proof: the full golden set rendered with no internet matches the M1 reference exactly, 59 of 59 (`m1/evidence/compare-m2-offline-fonts.txt`).
   - How the offline render was run: `unshare -rn sh -c "ip link set lo up && node ../research/m1/golden.mjs . <out>"`. Loopback must stay up because Remotion talks to its own local server.
@@ -62,14 +63,19 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
   - New scene from the kit only: composition `GoodSeedKitSmoke` (father and dog at the barn). It imports no pilot code and renders.
   - `_stills.mjs` now finds its paths itself and takes `OUT_DIR`. Finding 2 is fixed.
 - Step 3 DONE: worktrees. Two git worktrees at different commits (`4086f4e`, before the kit move, and `ef13597`, after it) rendered the clip `seated_table_sh01a` at the same time, offline. Both matched the reference exactly.
-  - Answer to the open question (where a worktree gets its files): code comes from the worktree. `node_modules` and the gitignored `public/roadhome` do not exist in a new worktree. Here `node_modules` was a link to the main copy, and `public/roadhome` was copied in. M4 should make this one command.
+  - Partly answered (where a worktree gets its files): for a direct `node` render, code comes from the worktree. `node_modules` and the gitignored `public/roadhome` do not exist in a new worktree. Here `node_modules` was a link to the main copy, and `public/roadhome` was copied in. M4 should make this one command.
+  - Still open: the Python `video_compose` atelier path takes the composer folder from where its own file sits. So it must be run from the worktree's own copy of the tool, or it will use the main checkout's live kit. M4 tests this with `media materialize`.
   - Worktrees: `~/studio-data/worktrees/m2-a` and `m2-b`. Remove them with `git worktree remove` after the review.
-- Waiting for the owner: the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right).
+- Waiting for the owner: the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right). It was opened in Windows Chrome.
 
-## M3b result: DONE (commit 80a8be9)
-- New `lib/project_lock.py`: only one session at a time can change a project. A second one waits, then gets a clear error. If the holder crashes, the lock is freed automatically.
-- `write_checkpoint` holds the lock. The decision log is written to a temp file first, so a crash cannot break it.
-- 7 new tests. `tests/lib` + `tests/contracts`: 1600 passed.
+## M3b result: DONE (commits 80a8be9 and the next one)
+- Only one session at a time can change a project. Two layers, both in `lib/project_lock.py`:
+  - **Stage lease** (file `.stage.lease`): a session takes the project for a whole stage, across many tool calls. A second session gets a clear "project busy" error. If the holding process dies, the next session takes over, and the takeover is recorded.
+  - **Write lock**: every checkpoint write holds a short operating-system lock. The decision log is written to a temp file first, so a crash cannot break it.
+- **Revision check**: each checkpoint write adds one to `.revision`. A writer can pass the revision it last saw; if someone else wrote in between, its write fails instead of overwriting theirs.
+- Sessions name themselves with the env variable `OPENMONTAGE_SESSION_ID`. With no lease taken, writes work as before, so stock pipelines are unchanged.
+- Tested: two sessions on the same project (the second is refused), a session killed after writing its output but before its checkpoint (the next session takes over and finishes), and a stale writer (refused). 16 tests.
+- Not done yet: the pipeline skills do not take a lease yet. M5 adds that to the studio skills.
 
 ## M3c result: DONE (commit baa3ac6)
 - A pipeline that is not in the built-in list now takes its default video type from `metadata.delivery_promise_default` in its own YAML. `studio-animation` (M5) will set `motion_led`.
