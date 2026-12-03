@@ -102,3 +102,12 @@ def test_later_revision_needs_a_reason(studio, tmp_path):
     resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])
     with pytest.raises(LockError, match="reason"):
         resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])
+
+
+def test_lock_respects_another_sessions_lease(studio, tmp_path):
+    from lib.project_lock import ProjectBusy, acquire_stage_lease
+
+    _approve(studio)
+    acquire_stage_lease(tmp_path, "proj", "proposal", session_id="A")
+    with pytest.raises(ProjectBusy):
+        resolve_lock(studio, tmp_path / "proj", "zz-fixture", "short", [PKG["ref"]])

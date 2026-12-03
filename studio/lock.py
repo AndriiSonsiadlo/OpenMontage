@@ -67,7 +67,7 @@ def _load_package(studio: Path, ref: str) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def resolve_lock(
+def _resolve_lock_unlocked(
     studio: Path,
     project_dir: Path,
     channel_id: str,
@@ -160,3 +160,17 @@ def verify_lock(studio: Path, project_dir: Path) -> list[str]:
         if now != pin["content_digest"]:
             problems.append(f"{ref}: package changed since the lock was written")
     return problems
+
+
+def resolve_lock(studio: Path, project_dir: Path, *args: Any, session_id: str | None = None,
+                 lease_id: str | None = None, **kwargs: Any) -> dict[str, Any]:
+    """Pin `refs` for an episode and write the lock (see _resolve_lock_unlocked).
+
+    Holds the project's write lock, and respects another session's stage
+    lease, like a checkpoint write (M3b)."""
+    from lib.project_lock import check_write_allowed, project_writer_lock
+
+    project_dir = Path(project_dir)
+    with project_writer_lock(project_dir.parent, project_dir.name, timeout=60):
+        check_write_allowed(project_dir.parent, project_dir.name, session_id, lease_id)
+        return _resolve_lock_unlocked(studio, project_dir, *args, **kwargs)

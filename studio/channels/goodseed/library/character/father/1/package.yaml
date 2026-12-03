@@ -14,8 +14,11 @@ media:
 kit_binding: {path: remotion-composer/src/channels/goodseed/kit/cast.ts, symbol: FATHER, commit: ef13597}
 rights:
   source: owned
-  license: Original work by the channel owner, drawn in code by the GoodSeed kit
+  license: Owner's original design, drawn in code by the GoodSeed kit. The kit's pen, head and face code (toon.ts) comes from github.com/mromidev/claude-animated-shorts under the MIT License (notice in remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md)
+  license_url_or_evidence: remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
   commercial_use: true
+  attribution: MIT notice kept with the kit code
+  restrictions: NEEDS VERIFICATION by the owner that the cartoon-short-kit look itself (liraveil style pack) carries no other licence terms
 provenance:
   project_id: the-road-home
   source: GoodSeed pilot, approved by the owner in Nov 2026

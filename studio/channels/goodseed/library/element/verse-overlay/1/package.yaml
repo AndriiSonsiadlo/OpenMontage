@@ -9,11 +9,14 @@ design:
   hold_seconds: 6
 media:
   - {role: golden_frame, ref: "media://sha256:e47ade017c16f1508e50d24dd9ae59d917990c0d3d36f063bc999f5f53b5a3d5", mime: image/png, note: "pilot verse overlay, full"}
-kit_binding: {path: remotion-composer/src/roadhome2/RoadHome2.tsx, symbol: "verseStyle soft", commit: ef13597}
+kit_binding: {path: remotion-composer/src/channels/goodseed/kit/VerseOverlay.tsx, symbol: VerseOverlay}
 rights:
   source: owned
-  license: Original work by the channel owner, drawn in code by the GoodSeed kit
+  license: Owner's original design, drawn in code by the GoodSeed kit. The kit's pen, head and face code (toon.ts) comes from github.com/mromidev/claude-animated-shorts under the MIT License (notice in remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md)
+  license_url_or_evidence: remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
   commercial_use: true
+  attribution: MIT notice kept with the kit code
+  restrictions: NEEDS VERIFICATION by the owner that the cartoon-short-kit look itself (liraveil style pack) carries no other licence terms
 provenance:
   project_id: the-road-home
   source: GoodSeed pilot, approved by the owner in Nov 2026

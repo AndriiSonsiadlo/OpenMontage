@@ -7,6 +7,7 @@ import TL from "../roadhome/timeline.json";
 import { useThree, useFrame } from "@react-three/fiber";
 import { Film } from "../channels/goodseed/kit/engine";
 import { stateAt } from "./story";
+import { VerseOverlay } from "../channels/goodseed/kit/VerseOverlay";
 
 const { fontFamily: NUNITO } = loadNunito(["900"]);
 const { fontFamily: LORA } = loadLoraItalic(["400", "500"]);
@@ -117,57 +118,6 @@ const VERSE = [
   "and fell on his neck,",
   "and kissed him.”",
 ];
-const Verse: React.FC<{ soft?: boolean }> = ({ soft }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t0 = TL.verse.start * fps;
-  const t1 = TL.verse.end * fps;
-  const per = 16;
-  const inn = interpolate(frame, [t0 - 6, t0 + 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const out = interpolate(frame, [t1 - 14, t1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  if (frame < t0 - 6 || frame > t1) return null;
-  return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 250, opacity: Math.min(inn, out) }}>
-      <div
-        style={{
-          textAlign: "center", fontFamily: LORA, fontStyle: "normal", fontWeight: 500, color: "#FFF8EC",
-          ...(soft
-            ? { background: "radial-gradient(ellipse 62% 58% at 50% 50%, rgba(18,8,4,0.66) 0%, rgba(18,8,4,0.42) 55%, rgba(18,8,4,0) 100%)", padding: "90px 80px 80px", width: 1080,
-                textShadow: "0 2px 4px rgba(0,0,0,0.85), 0 0 24px rgba(0,0,0,0.7)" }
-            : { background: "linear-gradient(180deg, rgba(24,12,6,0.72), rgba(24,12,6,0.6))", borderRadius: 44, padding: "46px 54px 40px", width: 940,
-                boxShadow: "0 12px 60px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,200,120,0.28)", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }),
-        }}
-      >
-        {VERSE.map((l, i) => {
-          const o = interpolate(frame, [t0 + i * per, t0 + i * per + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-          return (
-            <div key={i} style={{ fontSize: 64, lineHeight: 1.34, opacity: o, transform: `translateY(${(1 - o) * 12}px)` }}>
-              {l}
-            </div>
-          );
-        })}
-        <div
-          style={{
-            marginTop: 26, fontSize: 42, fontFamily: NUNITO, fontWeight: 900, letterSpacing: 3, color: AMBER,
-            opacity: interpolate(frame, [t0 + VERSE.length * per, t0 + VERSE.length * per + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          }}
-        >
-          LUKE 15:20 (KJV)
-        </div>
-        <div
-          style={{
-            marginTop: 14, fontSize: 52, fontFamily: LORA, fontStyle: "italic", fontWeight: 600, color: "#FFFFFF",
-            textShadow: "0 2px 4px rgba(30,12,2,0.9), 0 4px 22px rgba(30,12,2,0.9)",
-            opacity: interpolate(frame, [t0 + VERSE.length * per + 8, t0 + VERSE.length * per + 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          }}
-        >
-          The Parable of the Prodigal Son
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
 // ---------------------------------------------------------------------------
 // Intro title (over the opening road shot) and outro card (over the night sky)
 // ---------------------------------------------------------------------------
@@ -275,7 +225,7 @@ export const RoadHome2: React.FC<{ verseStyle?: "panel" | "soft"; hideText?: boo
     <AbsoluteFill style={{ background: "#000" }}>
       <FilmCanvas />
       {!hideText && !verseOn && frame > TL.intro * RH_FPS && frame < TL.outro.start * RH_FPS && <Captions />}
-      {!hideText && <Verse soft={verseStyle === "soft"} />}
+      {!hideText && <VerseOverlay lines={VERSE} reference="LUKE 15:20 (KJV)" title="The Parable of the Prodigal Son" startSec={TL.verse.start} endSec={TL.verse.end} soft={verseStyle === "soft"} />}
       {!hideText && <Intro />}
       {Object.entries(LINES).map(([id, l]) => (
         <Sequence key={id} from={Math.round(l.start * RH_FPS)} name={`vo-${id}`}>

@@ -46,7 +46,7 @@ def _write(path: Path, data: dict) -> None:
     os.replace(tmp, path)
 
 
-def repair_decision_log(project_dir: Path) -> dict:
+def _repair_decision_log_unlocked(project_dir: Path) -> dict:
     project_dir = Path(project_dir)
     log_path = project_dir / "decision_log.json"
     log = json.loads(log_path.read_text(encoding="utf-8"))
@@ -71,3 +71,15 @@ def repair_decision_log(project_dir: Path) -> dict:
     log["decisions"] = keep
     _write(log_path, log)
     return {"moved": [d.get("decision_id") for d in move], "kept": len(keep)}
+
+
+def repair_decision_log(project_dir: Path, session_id: str | None = None,
+                        lease_id: str | None = None) -> dict:
+    """Repair the decision log (see _repair_decision_log_unlocked) under the
+    project's write lock, respecting another session's stage lease (M3b)."""
+    from lib.project_lock import check_write_allowed, project_writer_lock
+
+    project_dir = Path(project_dir)
+    with project_writer_lock(project_dir.parent, project_dir.name, timeout=60):
+        check_write_allowed(project_dir.parent, project_dir.name, session_id, lease_id)
+        return _repair_decision_log_unlocked(project_dir)
