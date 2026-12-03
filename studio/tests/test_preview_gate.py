@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from lib.checkpoint import CheckpointValidationError, _enforce_preview_gate
+from lib.checkpoint import CheckpointValidationError, _enforce_preview_gate, preview_inputs_digest
 
 
 def _edit_checkpoint(tmp_path: Path, approved=True, digest=None, preview=b"video"):
@@ -18,7 +18,8 @@ def _edit_checkpoint(tmp_path: Path, approved=True, digest=None, preview=b"video
     meta = {}
     if digest is not False:
         meta = {"preview_path": "renders/preview_edit.mp4",
-                "preview_digest": digest or "sha256:" + hashlib.sha256(preview).hexdigest()}
+                "preview_digest": digest or "sha256:" + hashlib.sha256(preview).hexdigest(),
+                "preview_inputs_digest": preview_inputs_digest(tmp_path, "ep")}
     (proj / "checkpoint_edit.json").write_text(json.dumps(
         {"stage": "edit", "status": "completed", "human_approved": approved, "metadata": meta}))
     return proj

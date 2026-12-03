@@ -1607,6 +1607,40 @@ class VideoCompose(BaseTool):
 
         return None
 
+    @staticmethod
+    def _check_preview_gate(output_path: Any) -> str | None:
+        """Refuse a final render the owner has not approved (studio pipelines).
+
+        Finds the project from the output path (the nearest folder above it
+        with a project.json). If that project's pipeline sets
+        metadata.preview_gate, a final render needs the same approval the
+        compose checkpoint needs: an approved edit preview whose file and
+        inputs are unchanged. Preview renders (file name starting with
+        "preview") are always allowed, since they are what the owner
+        approves. Returns an error message, or None if the render may run.
+        """
+        if not output_path:
+            return None
+        out = Path(output_path).resolve()
+        if out.name.lower().startswith("preview"):
+            return None
+        project_dir = next((d for d in out.parents if (d / "project.json").is_file()), None)
+        if project_dir is None:
+            return None
+        try:
+            import json as _json
+
+            pipeline_type = _json.loads((project_dir / "project.json").read_text(encoding="utf-8")).get("pipeline_type")
+        except (OSError, ValueError):
+            return None
+        from lib.checkpoint import CheckpointValidationError, _enforce_preview_gate
+
+        try:
+            _enforce_preview_gate(project_dir.parent, project_dir.name, pipeline_type, "compose", "completed")
+        except CheckpointValidationError as e:
+            return f"{e} No render was started."
+        return None
+
     def _render(self, inputs: dict[str, Any]) -> ToolResult:
         """High-level render: assemble edit decisions + asset manifest into final video.
 
@@ -1628,6 +1662,10 @@ class VideoCompose(BaseTool):
         asset_manifest = inputs.get("asset_manifest")
         if not edit_decisions:
             return ToolResult(success=False, error="edit_decisions required for render")
+
+        gate_error = self._check_preview_gate(inputs.get("output_path"))
+        if gate_error:
+            return ToolResult(success=False, error=gate_error)
 
         # --- Runtime routing: honor render_runtime locked at proposal ---
         # Silent swaps are forbidden by governance. Resolve this before any
