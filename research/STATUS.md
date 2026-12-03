@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. Next step for a new session: **M3a, then M2** (doc 13). Do not start without the owner.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is in progress: fonts are done; next is the kit extraction, then fixing `_stills.mjs` paths, then the worktree test.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -48,8 +48,26 @@ Last updated: 2026-12-03. Next step for a new session: **M3a, then M2** (doc 13)
   - They are hidden with `.git/info/exclude` (local only), not with `.gitignore`.
   - So the fork's `.gitignore` stays the same as upstream for these files.
 
+## M3a result: DONE (commit 812d666)
+- Each atelier render now gets a new staging folder, `remotion-composer/projects/_atelier-<slug>-<random>/`. It is deleted when the render ends, also when the render fails.
+- Fixed: deleted files left in staging, restored older files skipped, two projects sharing one folder, and wrong names when the repo sits under a folder called `projects`.
+- Tests: 9 new tests pass. Full suite: 3037 passed, 1 failed. The failure (`test_bmts_lite`) also happens without this change: the machine has `python3` but no `python` command.
+
+## M2 progress
+- Step 1 DONE (commit 4086f4e): Nunito and Lora are now local files in `remotion-composer/src/fonts/` (with their OFL licences). Finding 1 is fixed.
+  - Proof: the full golden set rendered with no internet matches the M1 reference exactly, 59 of 59 (`m1/evidence/compare-m2-offline-fonts.txt`).
+  - How the offline render was run: `unshare -rn sh -c "ip link set lo up && node ../research/m1/golden.mjs . <out>"`. Loopback must stay up because Remotion talks to its own local server.
+- Still to do: extract the kit into `src/channels/goodseed/`; fix `_stills.mjs` paths (finding 2); render from a git worktree and test two worktrees at once.
+
+## Owner queue (only the owner can do these)
+- Push `studio/pilot-baseline` to the fork.
+- Offer the M3a patch upstream (or not).
+- After M2: watch the side-by-side review of the golden set. That check is part of the M2 acceptance test.
+- Any paid call (ElevenLabs and others) needs the owner's OK for that call.
+- Delete the scratch folders listed below, if wanted.
+
 ## Findings (open)
-1. **Fonts need the internet.** The pilot loads Nunito and Lora from Google Fonts at render time (`@remotion/google-fonts` in `RoadHome2.tsx`). With no network, the render fails. Unchanged from M0.
+1. **[FIXED in M2 step 1] Fonts need the internet.** The pilot loads Nunito and Lora from Google Fonts at render time (`@remotion/google-fonts` in `RoadHome2.tsx`). With no network, the render fails. Unchanged from M0.
    - Fix in M2: bundle the font files with the kit and back them up with it.
    - Until then, the golden set is reproducible only while Google Fonts serves those exact files.
 2. **`remotion-composer/_stills.mjs` writes into the old working copy.** Its output paths are hard-coded to `/home/dev/projects/OpenMontage/projects/...`.
