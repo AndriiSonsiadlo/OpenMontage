@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "studio/routes.schema.json",
+  "title": "Studio paid-route table (studio/routes.yaml)",
+  "description": "Owner-owned list of generation routes and how each one bills. Channels may only narrow these (finding F03). Spec: research/specs/spend-journal-spec.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "routes"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "routes": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9_]+\\.[a-z0-9_.-]+$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["tool", "provider", "billing", "chargeable_requests_per_execute", "sdk_retries", "ceiling_usd_per_call"],
+        "properties": {
+          "tool": {"type": "string"},
+          "provider": {"type": "string"},
+          "model": {"type": "string"},
+          "billing": {"enum": ["direct", "delegating", "none"]},
+          "chargeable_requests_per_execute": {"type": "integer", "minimum": 0},
+          "sdk_retries": {"const": 0},
+          "ceiling_usd_per_call": {"type": "number", "minimum": 0},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}
