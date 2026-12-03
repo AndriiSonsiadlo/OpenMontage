@@ -1,0 +1,1 @@
+# Media files allowed in git (test fixtures only), one repo-relative path per line.
