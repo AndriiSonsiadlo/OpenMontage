@@ -35,6 +35,25 @@ def _media(args: argparse.Namespace) -> int:
     return 0
 
 
+def _lock(args: argparse.Namespace) -> int:
+    from studio.lock import LockError, resolve_lock, verify_lock
+
+    if args.lock_cmd == "resolve":
+        try:
+            lock = resolve_lock(STUDIO_ROOT, Path(args.project), args.channel, args.format,
+                                args.refs, reason=args.reason)
+        except LockError as e:
+            print(f"ERROR  {e}")
+            return 1
+        print(f"wrote lock revision {lock['revision']} with {len(lock['pins'])} pin(s)")
+        return 0
+    problems = verify_lock(STUDIO_ROOT, Path(args.project))
+    for p in problems:
+        print(f"ERROR  {p}")
+    print("OK" if not problems else f"{len(problems)} problem(s)")
+    return 0 if not problems else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -50,5 +69,16 @@ def main(argv: list[str] | None = None) -> int:
     mm.add_argument("ref")
     mm.add_argument("dest")
     m.set_defaults(func=_media)
+    lk = sub.add_parser("lock", help="pin the exact library versions an episode uses")
+    lsub = lk.add_subparsers(dest="lock_cmd", required=True)
+    lr = lsub.add_parser("resolve", help="write a new lock revision")
+    lr.add_argument("project", help="project folder")
+    lr.add_argument("--channel", required=True)
+    lr.add_argument("--format", required=True, choices=["short", "long"])
+    lr.add_argument("--reason", help="required for every revision after the first")
+    lr.add_argument("refs", nargs="*", help="library refs, e.g. goodseed:voice:narrator-jon@1")
+    lv = lsub.add_parser("verify", help="check a lock against the library now")
+    lv.add_argument("project")
+    lk.set_defaults(func=_lock)
     args = ap.parse_args(argv)
     return args.func(args)
