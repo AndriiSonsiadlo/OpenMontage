@@ -34,6 +34,7 @@ import contextlib
 import json
 import hashlib
 import logging
+import math
 import secrets
 import shutil
 import subprocess
@@ -549,6 +550,15 @@ class VideoCompose(BaseTool):
                 out_s = cut["out_seconds"]
                 duration = out_s - in_s
                 speed = cut.get("speed", 1.0)
+                try:
+                    speed = float(speed)
+                except (TypeError, ValueError):
+                    speed = float("nan")
+                if not math.isfinite(speed) or speed <= 0:
+                    return ToolResult(
+                        success=False,
+                        error=f"Cut {i} has invalid speed {cut.get('speed')!r}; speed must be a positive number.",
+                    )
 
                 if self._is_image(source):
                     return ToolResult(
@@ -689,7 +699,7 @@ class VideoCompose(BaseTool):
             if subtitle_path and Path(subtitle_path).exists():
                 style = inputs.get("subtitle_style", {})
                 ass_style = self._build_subtitle_style(style)
-                sub_escaped = str(Path(subtitle_path).resolve()).replace("\\", "/").replace(":", "\\:")
+                sub_escaped = str(Path(subtitle_path).resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "'\\\\''")
                 vfilters.append(f"subtitles='{sub_escaped}':force_style='{ass_style}'")
 
             cmd = ["ffmpeg", "-y", "-i", str(final_input)]
@@ -798,6 +808,7 @@ class VideoCompose(BaseTool):
 
         scenes: list[dict[str, Any]] = []
         timeline_cursor = 0.0
+        used_ids: set[str] = set()
         hard_transitions = {"cut", "none"}
         title_types = {"hero_title", "text_card", "title"}
 
@@ -809,10 +820,16 @@ class VideoCompose(BaseTool):
             except (TypeError, ValueError):
                 continue
             duration = max(0.0, (source_out - source_in) / speed)
-            if duration <= 0:
+            if not math.isfinite(duration) or duration <= 0:
                 continue
 
-            scene_id = str(cut.get("id") or f"cut-{index + 1}")
+            base_id = str(cut.get("id") or f"cut-{index + 1}")
+            scene_id = base_id
+            suffix = 2
+            while scene_id in used_ids:
+                scene_id = f"{base_id}-{suffix}"
+                suffix += 1
+            used_ids.add(scene_id)
             source = str(cut.get("source") or "")
             cut_type = str(cut.get("type") or "").lower()
             common = {
@@ -942,7 +959,7 @@ class VideoCompose(BaseTool):
             if node.startswith(("http://", "https://", "data:")):
                 return node
 
-            if node.lower().startswith("file://"):
+            if node.lower().startswith("file:"):
                 raw_path = VideoCompose._file_uri_to_raw_path(node)
             else:
                 raw_path = node
@@ -1488,7 +1505,7 @@ class VideoCompose(BaseTool):
         blocks: list[str] = []
 
         # --- 1. Delivery promise check ---
-        delivery_data = edit_decisions.get("metadata", {}).get("delivery_promise")
+        delivery_data = (edit_decisions.get("metadata") or {}).get("delivery_promise")
         if not delivery_data:
             # Also check top-level (proposal_packet nests it at top level)
             delivery_data = edit_decisions.get("delivery_promise")
@@ -2047,7 +2064,7 @@ class VideoCompose(BaseTool):
             playbook_name = (
                 props.get("playbook")
                 or props.get("theme")
-                or props.get("metadata", {}).get("playbook")
+                or (props.get("metadata") or {}).get("playbook")
             )
             theme_config = self._build_theme_from_playbook(playbook_name, composition_data)
             if theme_config:
@@ -2257,7 +2274,8 @@ class VideoCompose(BaseTool):
         # Preserve hyphenated words as single tokens ("many-worlds" -> "many-worlds").
         # Drop everything except letters/digits of any script, hyphens, apostrophes.
         cleaned = re.sub(r"[^\w\-' ]+|_", " ", text.lower())
-        return [t for t in cleaned.split() if t and t != "-"]
+        # Drop dash-only tokens ("-", "--"): ASCII dashes are punctuation, not words.
+        return [t for t in cleaned.split() if t.strip("-")]
 
     @classmethod
     def _compare_transcript_to_script(
@@ -2309,8 +2327,17 @@ class VideoCompose(BaseTool):
             result["issues"].append(f"transcript_comparison could not parse transcript: {e}")
             return result
 
+        if not isinstance(transcript_data, dict):
+            result["issues"].append(
+                "transcript_comparison could not parse transcript: "
+                f"expected a JSON object, got {type(transcript_data).__name__}"
+            )
+            return result
+        raw_words = transcript_data.get("word_timestamps") or []
         transcript_words = [
-            w.get("word", "").strip() for w in transcript_data.get("word_timestamps", [])
+            str(w.get("word") or "").strip()
+            for w in raw_words
+            if isinstance(w, dict)
         ]
         transcript_tokens = cls._tokenize(" ".join(transcript_words))
         script_tokens = cls._tokenize(script_text)
@@ -2331,6 +2358,13 @@ class VideoCompose(BaseTool):
         for token in transcript_tokens:
             if token in cls._TTS_PUNCTUATION_LEAK_WORDS and token not in script_set:
                 leak_occurrences[token] = leak_occurrences.get(token, 0) + 1
+        # Multi-word leak phrases ("question mark") never match a single
+        # token, so check adjacent word pairs too.
+        script_text_norm = " ".join(script_tokens)
+        for first, second in zip(transcript_tokens, transcript_tokens[1:]):
+            phrase = f"{first} {second}"
+            if phrase in cls._TTS_PUNCTUATION_LEAK_WORDS and phrase not in script_text_norm:
+                leak_occurrences[phrase] = leak_occurrences.get(phrase, 0) + 1
 
         if leak_occurrences:
             formatted = ", ".join(
@@ -2443,7 +2477,7 @@ class VideoCompose(BaseTool):
                 if edit_decisions:
                     target_dur = (
                         edit_decisions.get("total_duration_seconds")
-                        or edit_decisions.get("metadata", {}).get("target_duration_seconds")
+                        or (edit_decisions.get("metadata") or {}).get("target_duration_seconds")
                     )
                 if target_dur and target_dur > 0:
                     drift_pct = abs(duration - target_dur) / target_dur
@@ -2644,7 +2678,7 @@ class VideoCompose(BaseTool):
                     )
 
             delivery_data = (
-                edit_decisions.get("metadata", {}).get("delivery_promise")
+                (edit_decisions.get("metadata") or {}).get("delivery_promise")
                 or edit_decisions.get("delivery_promise")
             )
             if delivery_data:
@@ -2788,7 +2822,7 @@ class VideoCompose(BaseTool):
                 num, den = fps_str.split("/")
                 return round(int(num) / max(int(den), 1), 2)
             return float(fps_str)
-        except (ValueError, ZeroDivisionError):
+        except (TypeError, AttributeError, ValueError, ZeroDivisionError):
             return 0.0
 
     def _burn_subtitles(self, inputs: dict[str, Any]) -> ToolResult:
@@ -2804,7 +2838,7 @@ class VideoCompose(BaseTool):
 
         style = inputs.get("subtitle_style", {})
         ass_style = self._build_subtitle_style(style)
-        sub_escaped = str(subtitle_path.resolve()).replace("\\", "/").replace(":", "\\:")
+        sub_escaped = str(subtitle_path.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "'\\\\''")
         codec = inputs.get("codec", "libx264")
         crf = inputs.get("crf", 23)
 
@@ -2867,6 +2901,17 @@ class VideoCompose(BaseTool):
                 h = int(ov["height"])
                 filter_parts.append(f"[{overlay_input}]scale={w}:{h}[ov_scaled_{i}]")
                 overlay_input = f"ov_scaled_{i}"
+
+            try:
+                opacity = float(opacity)
+            except (TypeError, ValueError):
+                opacity = 1.0
+            opacity = min(max(opacity, 0.0), 1.0)
+            if opacity < 1.0:
+                filter_parts.append(
+                    f"[{overlay_input}]format=rgba,colorchannelmixer=aa={opacity:g}[ov_alpha_{i}]"
+                )
+                overlay_input = f"ov_alpha_{i}"
 
             # Build enable expression for timed overlays
             enable = f"between(t,{start},{end})" if end else f"gte(t,{start})"
@@ -3029,6 +3074,8 @@ class VideoCompose(BaseTool):
     @staticmethod
     def _build_atempo(factor: float) -> str:
         """Build atempo filter chain for audio speed adjustment."""
+        if not math.isfinite(factor) or factor <= 0:
+            raise ValueError(f"atempo factor must be a positive finite number, got {factor!r}")
         filters = []
         remaining = factor
         while remaining > 100.0:
