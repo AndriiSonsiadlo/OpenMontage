@@ -1,6 +1,6 @@
 # Prompt for the next session (Opus 5.5 + ruflo)
 
-Paste everything between the two lines below as the first message of a new Claude Code session opened in `/home/dev/projects/OpenMontage`.
+Paste everything between the two lines below as the first message of a new Claude Code session opened in `/home/dev/projects/OpenMontage-studio`.
 
 ---
 
