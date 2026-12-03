@@ -102,6 +102,10 @@ def validate_channel(folder: Path, routes: dict) -> list[str]:
         except Exception as e:  # missing file or schema failure
             errors.append(f"{where}: playbook '{playbook}' does not load: {e}")
 
+    from studio.library import check_default_refs
+
+    errors += check_default_refs(folder.parent.parent, folder.name, data.get("defaults") or {}, where)
+
     kit = (data.get("kit") or {}).get("path")
     if kit and not (REPO / kit).exists():
         errors.append(f"{where}: kit/path '{kit}' not found")
@@ -131,4 +135,8 @@ def validate_studio(root: Path) -> list[str]:
         return errors + [f"{channels}: missing"]
     for folder in sorted(p for p in channels.iterdir() if p.is_dir()):
         errors += validate_channel(folder, routes)
+
+    from studio.library import validate_packages
+
+    errors += validate_packages(root, _schema_errors)
     return errors
