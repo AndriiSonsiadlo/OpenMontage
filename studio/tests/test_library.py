@@ -19,7 +19,7 @@ def studio(tmp_path: Path) -> Path:
     root = tmp_path / "studio"
     shutil.copytree(REPO / "studio" / "channels", root / "channels")
     shutil.copy(REPO / "studio" / "routes.yaml", root / "routes.yaml")
-    (root / "events").mkdir()
+    shutil.copytree(REPO / "studio" / "events", root / "events")
     return root
 
 

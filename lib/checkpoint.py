@@ -374,6 +374,58 @@ def _enforce_stage_prerequisites(
         )
 
 
+def _enforce_preview_gate(
+    pipeline_dir: Path,
+    project_id: str,
+    pipeline_type: str | None,
+    stage: str,
+    status: str,
+) -> None:
+    """Block a stage until the owner approved a preview that is still on disk.
+
+    Turned on per pipeline by `metadata.preview_gate` in its manifest, e.g.
+    {stage: compose, approved_in: edit}. Then `stage` can only reach
+    awaiting_human/completed if the `approved_in` checkpoint is approved and
+    its metadata holds a `preview_digest` that matches the file at
+    `preview_path` (M5). Pipelines without the setting are unaffected.
+    """
+    if status not in {"awaiting_human", "completed"} or not pipeline_type:
+        return
+    try:
+        from lib.pipeline_loader import load_pipeline_readonly
+
+        gate = ((load_pipeline_readonly(pipeline_type).get("metadata") or {}).get("preview_gate")) or {}
+    except Exception:
+        return
+    if gate.get("stage") != stage:
+        return
+    approved_in = gate.get("approved_in", "edit")
+    path = _checkpoint_path(pipeline_dir, project_id, approved_in)
+    try:
+        cp = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise CheckpointValidationError(
+            f"PREVIEW GATE: stage {stage!r} needs an approved {approved_in!r} checkpoint with a preview.")
+    if not cp.get("human_approved"):
+        raise CheckpointValidationError(
+            f"PREVIEW GATE: the owner has not approved the {approved_in!r} preview yet.")
+    meta = cp.get("metadata") or {}
+    digest, rel = meta.get("preview_digest"), meta.get("preview_path")
+    if not digest or not rel:
+        raise CheckpointValidationError(
+            f"PREVIEW GATE: the {approved_in!r} checkpoint has no preview_digest/preview_path.")
+    import hashlib
+
+    file = Path(pipeline_dir) / project_id / rel
+    try:
+        actual = "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
+    except OSError:
+        raise CheckpointValidationError(f"PREVIEW GATE: preview file {file} is missing.")
+    if actual != digest:
+        raise CheckpointValidationError(
+            f"PREVIEW GATE: the preview changed after approval ({file}); render it again and ask the owner.")
+
+
 def _archive_superseded_checkpoint(path: Path, stage: str) -> None:
     """Copy an existing checkpoint into history/ before it is overwritten.
 
@@ -532,6 +584,7 @@ def _write_checkpoint_unlocked(
                 f"re-write with status='completed', human_approved=True."
             )
 
+    _enforce_preview_gate(pipeline_dir, project_id, pipeline_type, stage, status)
     _enforce_stage_prerequisites(
         pipeline_dir,
         project_id,

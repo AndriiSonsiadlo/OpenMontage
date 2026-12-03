@@ -26,13 +26,13 @@ formats:
   short:
     aspect: "9:16"
     max_seconds: 60
-    workflows: [animation]
+    workflows: [studio-animation]
     budget_envelope_usd: 6.00
     derivable_from: [long]
   long:
     aspect: "16:9"
     max_seconds: 600
-    workflows: [animation]
+    workflows: [studio-animation]
     budget_envelope_usd: 25.00
 defaults:
   library:
