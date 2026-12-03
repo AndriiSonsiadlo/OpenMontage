@@ -25,12 +25,16 @@ def test_owner_invoked_skills_are_not_auto_invoked():
         assert _front(REPO / ".claude/skills" / name / "SKILL.md")["disable-model-invocation"] is True
 
 
-def test_reviewers_are_read_only():
-    allowed = {"Read", "Grep", "Glob", "WebFetch"}
-    files = sorted((REPO / ".claude/agents").glob("studio-*.md"))
-    assert len(files) == 3
-    for f in files:
+def test_reviewers_have_exact_read_only_tools():
+    # Doc 11: Read, Grep, Glob; WebFetch only for compliance (official policy pages).
+    expected = {
+        "studio-script-reviewer.md": {"Read", "Grep", "Glob"},
+        "studio-continuity-reviewer.md": {"Read", "Grep", "Glob"},
+        "studio-compliance-reviewer.md": {"Read", "Grep", "Glob", "WebFetch"},
+    }
+    files = {f.name: f for f in (REPO / ".claude/agents").glob("studio-*.md")}
+    assert set(files) == set(expected)
+    for name, f in files.items():
         fm = _front(f)
-        tools = {t.strip() for t in fm["tools"].split(",")}
-        assert tools <= allowed, f"{f.name} has write tools: {tools - allowed}"
-        assert "memory" not in fm, f"{f.name}: a memory field lets the agent write"
+        assert {t.strip() for t in fm["tools"].split(",")} == expected[name], name
+        assert "memory" not in fm, f"{name}: a memory field lets the agent write"
