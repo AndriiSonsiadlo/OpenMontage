@@ -127,3 +127,94 @@ def test_decision_log_survives_a_crash_during_write(tmp_path, monkeypatch):
                             {"decision_log": _decision_log("d2")})
     assert log.read_text() == before
     json.loads(log.read_text())
+
+
+# ---------------------------------------------------------------------------
+# Stage lease: holds the project for a whole stage, across many tool calls
+# and processes (doc 11 s.10, F08).
+# ---------------------------------------------------------------------------
+import os
+
+from lib.project_lock import (
+    ProjectBusy,
+    StaleWriter,
+    acquire_stage_lease,
+    current_revision,
+    release_stage_lease,
+)
+
+
+def test_second_session_cannot_start_same_project(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+    with pytest.raises(ProjectBusy):
+        acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+
+
+def test_same_session_can_renew_its_lease(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+
+
+def test_released_lease_lets_next_session_in(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+    release_stage_lease(tmp_path, "film", holder="session-A")
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+
+
+def test_lease_of_a_dead_process_is_taken_over(tmp_path):
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()  # this pid is now dead
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-A", pid=proc.pid)
+    acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+
+
+def test_write_checkpoint_refuses_while_other_session_holds_lease(tmp_path, monkeypatch):
+    acquire_stage_lease(tmp_path, "film", "research", holder="session-A")
+    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-B")
+    with pytest.raises(ProjectBusy):
+        cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+
+
+def test_write_checkpoint_works_for_lease_holder(tmp_path, monkeypatch):
+    acquire_stage_lease(tmp_path, "film", "research", holder="session-A")
+    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-A")
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+
+
+def test_stale_writer_fails_revision_check(tmp_path):
+    seen = current_revision(tmp_path, "film")
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+    with pytest.raises(StaleWriter):
+        cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                            expected_revision=seen)
+
+
+def test_writer_with_current_revision_succeeds(tmp_path):
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+    seen = current_revision(tmp_path, "film")
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                        expected_revision=seen)
+    assert current_revision(tmp_path, "film") == seen + 1
+
+
+def test_kill_after_output_before_checkpoint_recovers(tmp_path, monkeypatch):
+    """Session A takes the lease, writes its output, and is killed before the
+    checkpoint. Session B must be able to take over and finish the stage."""
+    code = textwrap.dedent(f"""
+        import sys, os, pathlib
+        sys.path.insert(0, {str(REPO)!r})
+        from lib.project_lock import acquire_stage_lease
+        acquire_stage_lease(pathlib.Path({str(tmp_path)!r}), "film", "research", holder="session-A")
+        out = pathlib.Path({str(tmp_path)!r}) / "film" / "artifacts" / "research.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("{{}}")
+        os.kill(os.getpid(), 9)  # dies before writing the checkpoint
+    """)
+    subprocess.run([sys.executable, "-c", code])
+    assert (tmp_path / "film" / "artifacts" / "research.json").exists()
+
+    acquire_stage_lease(tmp_path, "film", "research", holder="session-B")
+    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-B")
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+    assert cp.read_checkpoint(tmp_path, "film", "research")["status"] == "in_progress"
+    assert cp.read_lease(tmp_path, "film")["took_over_from"]["holder"] == "session-A"
