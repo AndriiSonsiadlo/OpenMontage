@@ -163,7 +163,7 @@ OpenMontage/ (owner fork; upstream kept as remote)
   analytics/<channel>/                     owner-exported or collected metrics (later)
 ```
 
-Why a `projects` path segment: atelier staging derives the slug from the directory after a literal `projects` segment (video_compose.py:1193-1200); `~/studio-data/projects/<id>` keeps slug = project id.
+Why a `projects` path segment: atelier staging names each attempt's staging folder after the segment that follows the last `projects` folder in the path (M3a patch, `_stage_atelier_project` in video_compose.py). So `~/studio-data/projects/<id>` gives the project id, even if the repo itself sits under a folder called `projects`. Each attempt also gets a random suffix, so two renders never share a staging folder.
 
 ---
 

@@ -1088,12 +1088,16 @@ class VideoCompose(BaseTool):
         try:
             self._append_remotion_browser_executable(cmd, inputs)
         except ValueError as e:
+            if effective_entry != entry_path:
+                self._cleanup_atelier_stage(effective_entry, composer_dir)
             return ToolResult(success=False, error=str(e))
 
         props_path = bespoke.get("props_path")
         if props_path:
             pp = Path(props_path).resolve()
             if not pp.exists():
+                if effective_entry != entry_path:
+                    self._cleanup_atelier_stage(effective_entry, composer_dir)
                 return ToolResult(success=False, error=f"atelier props_path not found: {pp}")
             # Equals form is required for cross-platform path parsing (see _remotion_render).
             cmd.append(f"--props={pp}")
@@ -1117,6 +1121,12 @@ class VideoCompose(BaseTool):
             self.run_command(cmd, timeout=1800, cwd=composer_dir)
         except Exception as e:
             return ToolResult(success=False, error=f"Atelier (bespoke) Remotion render failed: {e}")
+        finally:
+            # The staging dir belongs to this attempt only; remove it whether
+            # the render worked or not. No-op for entries already inside the
+            # composer tree (they were not staged).
+            if effective_entry != entry_path:
+                self._cleanup_atelier_stage(effective_entry, composer_dir)
 
         if not output_path.exists():
             return ToolResult(
@@ -1184,75 +1194,85 @@ class VideoCompose(BaseTool):
     # artifacts) and is referenced via --public-dir or absolute paths.
     _ATELIER_STAGE_EXTS = {".tsx", ".ts", ".jsx", ".js", ".css"}
 
+    # Marker file that identifies a staging dir created by this tool. Cleanup
+    # only ever deletes directories that carry it, so hand-placed entries under
+    # remotion-composer/projects/ are never touched.
+    _ATELIER_STAGE_MARKER = ".openmontage-atelier-stage"
+    _ATELIER_STAGE_PREFIX = "_atelier-"
+
     def _stage_atelier_project(self, entry_path: Path, composer_dir: Path) -> Path:
-        """Auto-stage a bespoke project under remotion-composer/projects/<slug>/.
+        """Stage a bespoke project into a fresh, attempt-specific directory.
 
-        The source of truth lives under the repo-root `projects/<slug>/` (where
-        artifacts/, assets/, renders/ already are). Remotion's webpack bundler,
-        however, resolves modules (`remotion`, `@remotion/*`) by walking up from
-        the entry's REAL location — so a directory junction/symlink would
-        dereference and webpack would fail to find node_modules. We copy the
-        source files into a sibling dir inside the composer tree instead.
+        The source of truth lives under a `projects/<slug>/` folder outside the
+        composer tree. Remotion's webpack bundler resolves modules (`remotion`,
+        `@remotion/*`) by walking up from the entry's REAL location, so a
+        symlink would not work; the source files are copied instead.
 
-        mtime-skip semantics make repeat renders cheap (typical project is a
-        handful of small .tsx files). Non-source files (assets, renders, props
-        JSON) stay only in the real project dir and are referenced via
-        --public-dir or absolute paths in props.
+        Every call creates a new directory
+        `remotion-composer/projects/_atelier-<slug>-<random>/`. It sits at the
+        same depth as the old `projects/<slug>/` dir, so relative imports into
+        `../../src/...` still resolve. Because the directory is new on every
+        attempt:
+        - files deleted from the project cannot linger from an earlier attempt,
+        - a source with an older mtime is still copied (no mtime skip),
+        - two projects with the same slug or layout never share a directory,
+          and concurrent renders need no lock.
 
-        Resolves the slug as the first path segment under a `projects/` ancestor;
-        falls back to the entry's parent directory name. Returns the staged entry
-        path.
+        The slug is the segment after the LAST `projects` ancestor, so a repo
+        that itself sits under a folder named `projects` still yields the
+        project id. Call `_cleanup_atelier_stage` when the render ends.
         """
         import shutil
+        import uuid
 
         real_project_dir = entry_path.parent.resolve()
 
-        # Derive a stable slug. Prefer the first segment under a `projects/` ancestor.
         slug = real_project_dir.name
-        try:
-            parts = real_project_dir.parts
-            if "projects" in parts:
-                i = parts.index("projects")
-                if i + 1 < len(parts):
-                    slug = parts[i + 1]
-        except Exception:
-            pass
+        parts = real_project_dir.parts
+        idx = [i for i, part in enumerate(parts) if part == "projects"]
+        if idx and idx[-1] + 1 < len(parts):
+            slug = parts[idx[-1] + 1]
+        safe_slug = "".join(c if c.isalnum() or c in "-_" else "-" for c in slug)[:60]
 
         staging_root = composer_dir / "projects"
         staging_root.mkdir(parents=True, exist_ok=True)
-        staging_dir = staging_root / slug
+        staging_dir = staging_root / (
+            f"{self._ATELIER_STAGE_PREFIX}{safe_slug}-{uuid.uuid4().hex[:12]}"
+        )
+        staging_dir.mkdir()
+        (staging_dir / self._ATELIER_STAGE_MARKER).write_text(str(real_project_dir))
 
-        # If a stale junction/symlink is in the way from an earlier (failed) attempt,
-        # remove it before creating a real staging directory.
-        if staging_dir.is_symlink() or (staging_dir.exists() and staging_dir.is_dir()
-                                        and staging_dir.resolve() != staging_dir):
-            try:
-                staging_dir.unlink()
-            except (OSError, PermissionError):
-                # Some Windows junctions need rmdir
-                import subprocess as _sp
-                _sp.run(["cmd", "/c", "rmdir", str(staging_dir)], check=True)
-
-        staging_dir.mkdir(parents=True, exist_ok=True)
-
-        # mtime-skip copy of source files only. Mirrors directory structure so
-        # relative imports work identically.
         for src in real_project_dir.rglob("*"):
             if not src.is_file():
                 continue
             if src.suffix.lower() not in self._ATELIER_STAGE_EXTS:
                 continue
-            rel = src.relative_to(real_project_dir)
-            dst = staging_dir / rel
-            try:
-                if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
-                    continue
-            except OSError:
-                pass
+            dst = staging_dir / src.relative_to(real_project_dir)
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
         return staging_dir / entry_path.name
+
+    def _cleanup_atelier_stage(self, staged_entry: Path, composer_dir: Path) -> None:
+        """Delete a staging dir created by `_stage_atelier_project`.
+
+        Does nothing unless the dir is directly under
+        `remotion-composer/projects/`, has the tool's name prefix and carries
+        the marker file.
+        """
+        import shutil
+
+        stage = Path(staged_entry).parent
+        try:
+            if stage.parent.resolve() != (composer_dir / "projects").resolve():
+                return
+        except OSError:
+            return
+        if not stage.name.startswith(self._ATELIER_STAGE_PREFIX):
+            return
+        if not (stage / self._ATELIER_STAGE_MARKER).is_file():
+            return
+        shutil.rmtree(stage, ignore_errors=True)
 
     # Stock-registry import patterns that violate the atelier doctrine.
     # Any of these inside a bespoke project tree means a creative component
