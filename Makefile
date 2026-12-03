@@ -98,7 +98,7 @@ install-gpu: bootstrap
 # ---- Testing ----
 
 test: ensure-venv
-	"$(RUN_PYTHON)" -m pytest tests/ -v
+	"$(RUN_PYTHON)" -m pytest tests/ studio/tests/ -v
 
 test-contracts: ensure-venv
 	"$(RUN_PYTHON)" -m pytest tests/contracts/ -v
