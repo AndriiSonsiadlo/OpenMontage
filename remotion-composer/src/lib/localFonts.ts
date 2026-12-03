@@ -3,6 +3,8 @@ import { cancelRender, continueRender, delayRender } from "remotion";
 import playfairItalicUrl from "../fonts/PlayfairDisplay-Italic-latin.woff2";
 import playfairUrl from "../fonts/PlayfairDisplay-latin.woff2";
 import spaceGroteskUrl from "../fonts/SpaceGrotesk-latin.woff2";
+import nunito900Url from "../fonts/Nunito-900-latin.woff2";
+import loraItalicUrl from "../fonts/Lora-Italic-latin.woff2";
 
 /**
  * Fonts bundled with the compositions instead of fetched from Google Fonts at
@@ -53,3 +55,9 @@ export const loadSpaceGrotesk = (weights: string[]) => ({ fontFamily: register("
 export const loadPlayfair = (style: "normal" | "italic", weights: string[]) => ({
   fontFamily: register("Playfair Display", style === "italic" ? playfairItalicUrl : playfairUrl, style, weights),
 });
+
+// GoodSeed kit fonts: the exact files @remotion/google-fonts 4.0.484 fetched
+// for the pilot (Nunito v32 normal 900, Lora v37 italic; one variable file
+// serves Lora italic 400 and 500). SIL OFL 1.1, licences in ../fonts.
+export const loadNunito = (weights: string[]) => ({ fontFamily: register("Nunito", nunito900Url, "normal", weights) });
+export const loadLoraItalic = (weights: string[]) => ({ fontFamily: register("Lora", loraItalicUrl, "italic", weights) });

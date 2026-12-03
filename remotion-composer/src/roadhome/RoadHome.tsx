@@ -2,13 +2,12 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { loadFont as loadNunito } from "@remotion/google-fonts/Nunito";
-import { loadFont as loadLora } from "@remotion/google-fonts/Lora";
+import { loadNunito, loadLoraItalic } from "../lib/localFonts";
 import TL from "./timeline.json";
 import { SHOTS } from "./Shots";
 
-const { fontFamily: NUNITO } = loadNunito("normal", { weights: ["900"], subsets: ["latin"] });
-const { fontFamily: LORA } = loadLora("italic", { weights: ["400", "500"], subsets: ["latin"] });
+const { fontFamily: NUNITO } = loadNunito(["900"]);
+const { fontFamily: LORA } = loadLoraItalic(["400", "500"]);
 
 export const RH_FPS = TL.fps;
 export const RH_DURATION = TL.totalFrames;

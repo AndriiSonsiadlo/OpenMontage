@@ -2,15 +2,14 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { loadFont as loadNunito } from "@remotion/google-fonts/Nunito";
-import { loadFont as loadLora } from "@remotion/google-fonts/Lora";
+import { loadNunito, loadLoraItalic } from "../lib/localFonts";
 import TL from "../roadhome/timeline.json";
 import { useThree, useFrame } from "@react-three/fiber";
 import { Film } from "./engine";
 import { stateAt } from "./story";
 
-const { fontFamily: NUNITO } = loadNunito("normal", { weights: ["900"], subsets: ["latin"] });
-const { fontFamily: LORA } = loadLora("italic", { weights: ["400", "500"], subsets: ["latin"] });
+const { fontFamily: NUNITO } = loadNunito(["900"]);
+const { fontFamily: LORA } = loadLoraItalic(["400", "500"]);
 
 export const RH2_FPS = TL.fps;
 export const RH2_DURATION = TL.totalFrames;
