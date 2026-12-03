@@ -87,7 +87,9 @@ CHECKPOINT_SCHEMA_PATH = (
 # board watches. Callers may still pass a different pipeline_dir (tests do),
 # but production runs should use the default.
 from lib.paths import PROJECTS_DIR  # noqa: E402  (single source of truth)
-from lib.project_lock import bump_revision, check_write_allowed, project_writer_lock, read_lease  # noqa: E402,F401
+from lib.project_lock import (  # noqa: E402,F401
+    bump_revision, check_revision, check_write_allowed, project_writer_lock, read_lease, touch_lease,
+)
 
 # How long write_checkpoint waits for another session that is changing the
 # same project (M3b, project-wide writer lock).
@@ -608,27 +610,27 @@ def write_checkpoint(
     project_id: str,
     *args: Any,
     expected_revision: Optional[int] = None,
+    session_id: Optional[str] = None,
+    lease_id: Optional[str] = None,
     **kwargs: Any,
 ) -> Path:
     """Write a checkpoint file for a pipeline stage.
 
-    Holds the project-wide writer lock for the whole write (M3b), so two
-    sessions can never interleave their checkpoint and decision-log writes.
-    The arguments are the same as _write_checkpoint_unlocked, plus:
-    - expected_revision: the project revision this writer last read (see
-      lib.project_lock.current_revision). If another write happened since,
-      the write fails with StaleWriter.
-    It also fails with ProjectBusy if another live session holds the
-    project's stage lease. The checkpoint is written last, after the
-    stage's outputs.
+    Holds the project-wide write lock for the whole write (M3b). The
+    arguments are the same as _write_checkpoint_unlocked, plus:
+    - session_id, lease_id: from lib.project_lock.acquire_stage_lease. Needed
+      while another session's lease is live; a successful write renews it.
+    - expected_revision: the project revision this work was based on. If
+      someone wrote since, the write fails with StaleWriter.
+    The revision only goes up after the write succeeds.
     """
-    with project_writer_lock(Path(pipeline_dir), project_id, timeout=WRITER_LOCK_TIMEOUT):
-        check_write_allowed(Path(pipeline_dir), project_id)
-        if expected_revision is not None:
-            bump_revision(Path(pipeline_dir), project_id, expected_revision)
-            return _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
+    pd = Path(pipeline_dir)
+    with project_writer_lock(pd, project_id, timeout=WRITER_LOCK_TIMEOUT):
+        check_write_allowed(pd, project_id, session_id, lease_id)
+        check_revision(pd, project_id, expected_revision)
         path = _write_checkpoint_unlocked(pipeline_dir, project_id, *args, **kwargs)
-        bump_revision(Path(pipeline_dir), project_id, None)
+        bump_revision(pd, project_id)
+        touch_lease(pd, project_id, session_id, lease_id)
         return path
 
 

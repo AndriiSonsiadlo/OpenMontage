@@ -72,3 +72,15 @@ The owner approved the architecture and phase scope (manual publishing + owner-e
 | Backup | M0: checksum-verified tar copy on D: (Claude deviation: restic is not installed, and installing tools was out of M0 scope; ChatGPT preferred an encrypted restic snapshot). Later (M9): restic on D: + independently credentialed off-host encrypted copy | AGREED for later; M0 deviation documented |
 | Licensing | Country treated as Poland/EU, provisional (timezone is not proof; owner to confirm). Do not download or run MiniMax H3, Pika H3 Flex or HunyuanVideo weights locally until the exact license clause is checked. Hosted API use is a separate check | AGREED, NEEDS owner confirmation of country |
 | M0 test | One shot (sh01a, frames 72-160, first non-intro shot with narration, music and local assets) rendered from the original tree and from the offline restored copy with the same pinned headless browser; pass = same frame count/size, every frame SSIM >= 0.995, identical decoded audio | AGREED |
+
+## M3b stage lease (2026-12-03, out/m3b-lease.md, 1 round, USD 0.03)
+
+Problem: the first lease counted as live only while the process that took it was running. Each agent tool call is a new short process, so the lease looked dead right away.
+ChatGPT: AGREE WITH CHANGES. Built as agreed:
+- The lease expires (30 minutes) and every write by the holder renews it. Long renders call `renew`.
+- Every acquisition gets a new `lease_id`. An old id cannot write or release.
+- Takeover only after expiry, or forced with a reason. Both are recorded.
+- Writes without ids only when no live lease exists.
+- Session id is passed explicitly on every call (the M5 skills will supply it).
+- The revision goes up only after a successful write.
+Not built yet (M5): ChatGPT's "one authoritative manifest" for publishing a stage's outputs. Today outputs are written to fixed paths before the checkpoint.

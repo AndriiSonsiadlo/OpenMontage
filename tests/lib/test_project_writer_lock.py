@@ -130,55 +130,105 @@ def test_decision_log_survives_a_crash_during_write(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Stage lease: holds the project for a whole stage, across many tool calls
-# and processes (doc 11 s.10, F08).
+# Stage lease: holds the project for a whole stage, across many short tool
+# calls (doc 11 s.10, F08). Design agreed with ChatGPT (_consult/out/m3b-lease.md).
 # ---------------------------------------------------------------------------
-import os
-
 from lib.project_lock import (
+    LeaseLost,
     ProjectBusy,
     StaleWriter,
     acquire_stage_lease,
     current_revision,
+    read_lease,
     release_stage_lease,
+    renew_stage_lease,
 )
 
 
-def test_second_session_cannot_start_same_project(tmp_path):
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+def _expire(tmp_path, project="film"):
+    p = tmp_path / project / ".stage.lease"
+    data = json.loads(p.read_text())
+    data["expires_at"] = 0
+    p.write_text(json.dumps(data))
+
+
+def test_lease_survives_after_the_taking_process_exits(tmp_path):
+    """The bug ChatGPT and the advisor found: a lease taken by a short tool
+    call must still block another session after that call has exited."""
+    code = textwrap.dedent(f"""
+        import sys, pathlib
+        sys.path.insert(0, {str(REPO)!r})
+        from lib.project_lock import acquire_stage_lease
+        acquire_stage_lease(pathlib.Path({str(tmp_path)!r}), "film", "script", session_id="A")
+    """)
+    subprocess.run([sys.executable, "-c", code], check=True)
     with pytest.raises(ProjectBusy):
-        acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+        acquire_stage_lease(tmp_path, "film", "script", session_id="B")
 
 
-def test_same_session_can_renew_its_lease(tmp_path):
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
+def test_expired_lease_can_be_taken(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "script", session_id="A")
+    _expire(tmp_path)
+    lease = acquire_stage_lease(tmp_path, "film", "script", session_id="B")
+    assert lease["session_id"] == "B" and lease["history"][-1]["from"] == "A"
 
 
-def test_released_lease_lets_next_session_in(tmp_path):
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-A")
-    release_stage_lease(tmp_path, "film", holder="session-A")
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+def test_forced_takeover_needs_a_reason_and_is_recorded(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "script", session_id="A")
+    with pytest.raises(ValueError):
+        acquire_stage_lease(tmp_path, "film", "script", session_id="B", force=True)
+    lease = acquire_stage_lease(tmp_path, "film", "script", session_id="B", force=True,
+                                reason="session A crashed")
+    assert lease["history"][-1]["forced"] is True
 
 
-def test_lease_of_a_dead_process_is_taken_over(tmp_path):
-    proc = subprocess.Popen([sys.executable, "-c", "pass"])
-    proc.wait()  # this pid is now dead
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-A", pid=proc.pid)
-    acquire_stage_lease(tmp_path, "film", "script", holder="session-B")
+def test_every_acquisition_gets_a_new_lease_id(tmp_path):
+    a = acquire_stage_lease(tmp_path, "film", "script", session_id="A")
+    b = acquire_stage_lease(tmp_path, "film", "script", session_id="A")
+    assert a["lease_id"] != b["lease_id"]
 
 
-def test_write_checkpoint_refuses_while_other_session_holds_lease(tmp_path, monkeypatch):
-    acquire_stage_lease(tmp_path, "film", "research", holder="session-A")
-    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-B")
+def test_old_lease_id_cannot_write_or_release(tmp_path):
+    old = acquire_stage_lease(tmp_path, "film", "research", session_id="A")
+    new = acquire_stage_lease(tmp_path, "film", "research", session_id="A")
+    with pytest.raises(LeaseLost):
+        cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                            session_id="A", lease_id=old["lease_id"])
+    release_stage_lease(tmp_path, "film", session_id="A", lease_id=old["lease_id"])
+    assert read_lease(tmp_path, "film")["lease_id"] == new["lease_id"]
+
+
+def test_write_without_ids_is_refused_while_a_lease_is_live(tmp_path):
+    acquire_stage_lease(tmp_path, "film", "research", session_id="A")
     with pytest.raises(ProjectBusy):
         cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
 
 
-def test_write_checkpoint_works_for_lease_holder(tmp_path, monkeypatch):
-    acquire_stage_lease(tmp_path, "film", "research", holder="session-A")
-    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-A")
+def test_write_without_ids_works_when_no_lease(tmp_path):
     cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+
+
+def test_holder_write_renews_the_lease(tmp_path):
+    lease = acquire_stage_lease(tmp_path, "film", "research", session_id="A", ttl_seconds=60)
+    time.sleep(0.05)
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                        session_id="A", lease_id=lease["lease_id"])
+    assert read_lease(tmp_path, "film")["expires_at"] > lease["expires_at"]
+
+
+def test_expired_holder_cannot_write(tmp_path):
+    lease = acquire_stage_lease(tmp_path, "film", "research", session_id="A")
+    _expire(tmp_path)
+    with pytest.raises(LeaseLost):
+        cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                            session_id="A", lease_id=lease["lease_id"])
+
+
+def test_renew_extends_expiry(tmp_path):
+    lease = acquire_stage_lease(tmp_path, "film", "render", session_id="A", ttl_seconds=60)
+    time.sleep(0.05)
+    renewed = renew_stage_lease(tmp_path, "film", session_id="A", lease_id=lease["lease_id"])
+    assert renewed["expires_at"] > lease["expires_at"]
 
 
 def test_stale_writer_fails_revision_check(tmp_path):
@@ -189,6 +239,14 @@ def test_stale_writer_fails_revision_check(tmp_path):
                             expected_revision=seen)
 
 
+def test_failed_write_does_not_use_up_a_revision(tmp_path):
+    seen = current_revision(tmp_path, "film")
+    with pytest.raises(Exception):
+        cp.write_checkpoint(tmp_path, "film", "research", "completed", {},
+                            expected_revision=seen)  # invalid: missing research_brief
+    assert current_revision(tmp_path, "film") == seen
+
+
 def test_writer_with_current_revision_succeeds(tmp_path):
     cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
     seen = current_revision(tmp_path, "film")
@@ -197,24 +255,24 @@ def test_writer_with_current_revision_succeeds(tmp_path):
     assert current_revision(tmp_path, "film") == seen + 1
 
 
-def test_kill_after_output_before_checkpoint_recovers(tmp_path, monkeypatch):
-    """Session A takes the lease, writes its output, and is killed before the
-    checkpoint. Session B must be able to take over and finish the stage."""
+def test_kill_after_output_before_checkpoint_recovers(tmp_path):
+    """Session A writes its output and is killed before the checkpoint.
+    After its lease expires, session B takes over and finishes the stage."""
     code = textwrap.dedent(f"""
-        import sys, os, pathlib
+        import os, sys, pathlib
         sys.path.insert(0, {str(REPO)!r})
         from lib.project_lock import acquire_stage_lease
-        acquire_stage_lease(pathlib.Path({str(tmp_path)!r}), "film", "research", holder="session-A")
+        acquire_stage_lease(pathlib.Path({str(tmp_path)!r}), "film", "research", session_id="A")
         out = pathlib.Path({str(tmp_path)!r}) / "film" / "artifacts" / "research.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("{{}}")
-        os.kill(os.getpid(), 9)  # dies before writing the checkpoint
+        os.kill(os.getpid(), 9)
     """)
     subprocess.run([sys.executable, "-c", code])
-    assert (tmp_path / "film" / "artifacts" / "research.json").exists()
-
-    acquire_stage_lease(tmp_path, "film", "research", holder="session-B")
-    monkeypatch.setenv("OPENMONTAGE_SESSION_ID", "session-B")
-    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {})
+    with pytest.raises(ProjectBusy):
+        acquire_stage_lease(tmp_path, "film", "research", session_id="B")
+    _expire(tmp_path)
+    lease = acquire_stage_lease(tmp_path, "film", "research", session_id="B")
+    cp.write_checkpoint(tmp_path, "film", "research", "in_progress", {},
+                        session_id="B", lease_id=lease["lease_id"])
     assert cp.read_checkpoint(tmp_path, "film", "research")["status"] == "in_progress"
-    assert cp.read_lease(tmp_path, "film")["took_over_from"]["holder"] == "session-A"
