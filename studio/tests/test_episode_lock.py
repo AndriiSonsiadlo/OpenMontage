@@ -26,7 +26,7 @@ def studio(tmp_path: Path) -> Path:
     root = tmp_path / "studio"
     shutil.copytree(REPO / "studio" / "channels", root / "channels")
     shutil.copy(REPO / "studio" / "routes.yaml", root / "routes.yaml")
-    (root / "events").mkdir()
+    shutil.copytree(REPO / "studio" / "events", root / "events")
     p = root / "channels/zz-fixture/library/character/hero/1/package.yaml"
     p.parent.mkdir(parents=True)
     p.write_text(yaml.safe_dump(PKG))
