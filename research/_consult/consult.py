@@ -118,12 +118,22 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--system", required=True)
     ap.add_argument("--effort", default="high")
+    ap.add_argument("--image", help="one PNG/JPG to attach (one image per request)")
     ap.add_argument("prompts", nargs="+")
     a = ap.parse_args()
 
     model = setting("OPENAI_MODEL") or DEFAULT_MODEL
     system = Path(a.system).read_text(encoding="utf-8")
     user = "\n\n".join(Path(p).read_text(encoding="utf-8") for p in a.prompts)
+
+    if a.image:
+        import base64
+        mime = "image/png" if a.image.lower().endswith(".png") else "image/jpeg"
+        b64 = base64.b64encode(Path(a.image).read_bytes()).decode()
+        user = [{"role": "user", "content": [
+            {"type": "input_text", "text": user},
+            {"type": "input_image", "image_url": f"data:{mime};base64,{b64}"},
+        ]}]
 
     t0 = time.time()
     resp = call(model, system, user, a.effort)

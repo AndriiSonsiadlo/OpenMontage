@@ -69,6 +69,58 @@ export const drawSheep = (p: Pen, o: { head?: number }) => {
 };
 
 // ---------------------------------------------------------------------------
+// GoodSeed ep 2 sheep (the lost one and the flock): design 600 x 460, ground 445.
+// mood: calm | lost | bleat | joy | sleep. look: -1 down .. 1 up. lie: 0 standing, 1 lying.
+// dirty: 0..1 burrs and mud after the night out. scale the flock with this same card.
+// ---------------------------------------------------------------------------
+export const LAMB_W = 600, LAMB_H = 460;
+export const drawLamb = (p: Pen, o: { mood?: string; look?: number; lie?: number; step?: number; dirty?: number; blink?: number; tilt?: number }) => {
+  const mood = o.mood ?? "calm", lk = o.look ?? 0, lie = o.lie ?? 0, st = o.step ?? 0, dirt = o.dirty ?? 0;
+  const wool = mood === "lost" || dirt > 0 ? "#ece4d2" : "#f7f1e2", face = "#4a3a34", hoof = "#2e2420";
+  const by = 250 + 70 * lie; // body drops when lying
+  // legs (hidden when lying)
+  if (lie < 0.8) for (const [x, ph] of [[190, 0], [400, 0.5], [150, 0.5], [420, 0]] as const) {
+    const sw = Math.sin((st + ph) * Math.PI * 2) * 14 * (1 - lie), ly = 330 + 70 * lie;
+    p.stroke([[x, ly], [x + sw, 440]], 24, face); p.dot(x + sw, 442, 13, hoof);
+  }
+  // body: a lumpy cloud of wool
+  const pts: number[][] = [];
+  for (let i = 0; i < 72; i++) { const t = (i / 72) * Math.PI * 2, r = 1 + 0.08 * Math.abs(Math.sin(t * 8)); pts.push([300 + Math.cos(t) * 195 * r, by + Math.sin(t) * 125 * r]); }
+  p.poly(pts, wool, 8);
+  for (const [dx, dy, r] of [[-90, -40, 40], [0, -60, 46], [90, -36, 40], [-40, 10, 36], [60, 20, 34]]) p.ell(300 + dx, by + dy, r, r * 0.8, "#ffffff", 0);
+  if (dirt > 0) for (const [dx, dy, r] of [[-120, 40, 14], [-40, 70, 10], [80, 60, 12], [140, 10, 9], [10, -20, 8]]) p.ell(300 + dx, by + dy, r * (0.6 + dirt), r * 0.7 * (0.6 + dirt), "#8a6a44", 0);
+  if (dirt > 0.3) for (const [dx, dy] of [[-150, -10], [110, -60], [-20, 80]]) p.ell(300 + dx, by + dy, 7, 7, "#6a7a3a", 3);
+  // tail
+  p.ell(110, by - 30, 26, 22, wool, 6);
+  // head: rounder and bigger than the farm sheep, so its feelings read.
+  // lost: the head turns back over the shoulder (toward the tail), one ear droops: a searching look.
+  const back = mood === "lost";
+  const hx = back ? 175 : 470 + 10 * lk, hy = by - 70 - 60 * lk - (back ? 40 : 0), ang = (o.tilt ?? 0) - 18 * lk;
+  const fx = back ? -1 : 1; // which way the face points
+  p.ell(hx - 36 * fx, hy - 48, 46, 34, wool, 6); // topknot
+  for (const s of [-1, 1]) {
+    const droop = back && s === 1 ? 26 : mood === "sleep" ? 14 : 0, rot = back && s === 1 ? 55 : mood === "sleep" ? s * 35 : 0;
+    p.ell(hx + s * 52, hy - 10 + droop, 32, 13, face, 5, 0, 360, rot);
+  }
+  p.ell(hx, hy + 10, 62, 54, face, 8, 0, 360, ang * fx);
+  p.ell(hx - 30 * fx, hy - 38, 40, 28, wool, 0);
+  // eyes
+  const bl = o.blink ?? 0, ey = hy - 2;
+  for (const s of [-1, 1]) {
+    const ex = hx + s * 22 + 6 * fx;
+    if (mood === "sleep" || bl > 0.5 || mood === "joy") { p.arc(ex, ey + (mood === "joy" ? 4 : 0), 10, 6, mood === "joy" ? 200 : 20, mood === "joy" ? 340 : 160, 4, "#fff"); continue; }
+    p.ell(ex, ey, 13, 15, "#fff", 0); p.dot(ex + 2 * fx, ey + 3 - 4 * lk, 7, "#1e1614"); p.dot(ex + 4 * fx, ey, 2.4, "#fff");
+    if (back) p.stroke([[ex - 12, ey - 20 + s * 4], [ex + 10, ey - 20 - s * 4]], 4, "#d8cbb8"); // brows up in the middle
+  }
+  // nose and mouth
+  const mx = hx + 6 * fx;
+  p.ell(mx, hy + 38, 14, 8, "#2a1e1a", 0);
+  if (mood === "bleat") p.ell(mx, hy + 52, 13, 15, "#7a2e2e", 3);
+  else if (mood === "joy" || mood === "calm") p.arc(mx, hy + 44, 12, 7, 20, 160, 4, "#e8d8c8"); // relaxed little smile
+  else p.stroke([[mx - 10, hy + 50], [mx, hy + 46], [mx + 10, hy + 50]], 3.5, "#e8d8c8");
+};
+
+// ---------------------------------------------------------------------------
 // Chicken: design 300 x 300, ground 292. peck 0 / 1.
 // ---------------------------------------------------------------------------
 export const HEN_W = 300, HEN_H = 300;

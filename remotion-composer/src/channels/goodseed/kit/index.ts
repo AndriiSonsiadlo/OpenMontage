@@ -12,3 +12,4 @@ export { Film, LIGHTS, mixLight, toon as toonMaterial } from "./engine";
 export * as paint from "./paint";
 export { VerseOverlay, GOODSEED_AMBER } from "./VerseOverlay";
 export type { VerseOverlayProps } from "./VerseOverlay";
+export { drawCarry } from "./carry";
