@@ -1,6 +1,6 @@
 # Studio status (read this first in a new session)
 
-Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is done on the automated side; it now waits for the owner's side-by-side check. After that: M3b, M4, M3c, M5, M6.
+Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-03). M3a is done. M2 is done on the automated side; it now waits for the owner's side-by-side check. M3b and M3c are done too. Next: M4.
 
 ## Where things stand
 - **Architecture:** approved by the owner. See `00-executive-summary.md` (overview), `11-recommended-architecture.md` (design), `13-implementation-roadmap.md` (milestones M0-M11), `specs/`.
@@ -65,6 +65,15 @@ Last updated: 2026-12-03. The owner said to keep going without waiting (2026-12-
   - Answer to the open question (where a worktree gets its files): code comes from the worktree. `node_modules` and the gitignored `public/roadhome` do not exist in a new worktree. Here `node_modules` was a link to the main copy, and `public/roadhome` was copied in. M4 should make this one command.
   - Worktrees: `~/studio-data/worktrees/m2-a` and `m2-b`. Remove them with `git worktree remove` after the review.
 - Waiting for the owner: the side-by-side check. Review page: `~/studio-data/golden/goodseed-pilot/m2-review.html` (reference on the left, new render on the right).
+
+## M3b result: DONE (commit 80a8be9)
+- New `lib/project_lock.py`: only one session at a time can change a project. A second one waits, then gets a clear error. If the holder crashes, the lock is freed automatically.
+- `write_checkpoint` holds the lock. The decision log is written to a temp file first, so a crash cannot break it.
+- 7 new tests. `tests/lib` + `tests/contracts`: 1600 passed.
+
+## M3c result: DONE (commit baa3ac6)
+- A pipeline that is not in the built-in list now takes its default video type from `metadata.delivery_promise_default` in its own YAML. `studio-animation` (M5) will set `motion_led`.
+- 4 new tests. Stock pipelines unchanged.
 
 ## Owner queue (only the owner can do these)
 - Push `studio/pilot-baseline` to the fork.
