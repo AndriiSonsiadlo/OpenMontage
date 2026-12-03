@@ -1,22 +1,40 @@
-schema_version: "1"
+schema_version: '1'
 ref: goodseed:voice:narrator-jon@1
 identity_change: false
 summary: Channel narrator. ElevenLabs Jon, warm and grounded storyteller.
 design:
-  tags_allowed: ["[quietly]", "[warmly]", "[softly]", "[gently]"]
-media: []
+  tags_allowed:
+  - '[quietly]'
+  - '[warmly]'
+  - '[softly]'
+  - '[gently]'
+media:
+- role: audition
+  ref: media://sha256:8456172387b0904823e6617a08d4a6b82cf859f530a62e8f8abdc49a52c9abf9
+  mime: audio/mpeg
+  note: pilot narration line s01
 voice:
   provider: elevenlabs
   voice_id: MFZUKuGQUsGJPQjTS4wC
   model: eleven_v3
-  settings: {stability: 0.5, similarity_boost: 0.8, style: 0.25}
-  consent_and_license: ElevenLabs voice library voice. NEEDS VERIFICATION by the owner against the current ElevenLabs terms for their plan
+  settings:
+    stability: 0.5
+    similarity_boost: 0.8
+    style: 0.25
+  consent_and_license: ElevenLabs voice library voice. NEEDS VERIFICATION by the owner against the current ElevenLabs
+    terms for their plan
 rights:
   source: licensed
-  license: ElevenLabs terms for the owner's plan (NEEDS VERIFICATION)
+  license: ElevenLabs voice library voice; terms depend on the owner's ElevenLabs plan
   commercial_use: true
-  restrictions: Check the plan's commercial-use terms before approving this package and before each release
+  commercial_clearance: pending
+  clearance_needed:
+  - Dated copy or link of the ElevenLabs terms for the owner's plan at the time the pilot audio was made
+  - Any conditions specific to the Jon voice (attribution, commercial publication)
+  - Record evidence of the plan actually in effect when the audition was generated; verify the plan and Jon-specific
+    rights again for newly generated narration
+  restrictions: Do not approve until the evidence above is recorded
 provenance:
   project_id: the-road-home
-  source: GoodSeed pilot, approved by the owner in Nov 2026
-  golden_set: research/m1 (frames rendered offline through the kit, M2)
+  source: Pilot narration generated with ElevenLabs in Nov 2026
+  audio_reference: 'media store: pilot narration line s01 (see media)'

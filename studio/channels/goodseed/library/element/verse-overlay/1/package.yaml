@@ -1,22 +1,43 @@
-schema_version: "1"
+schema_version: '1'
 ref: goodseed:element:verse-overlay@1
 identity_change: false
-summary: The KJV scripture overlay. Lora italic lines on a soft dark shadow with no box, about 6 s, reference in Nunito amber caps, then the parable name as a closing reveal.
+summary: 'The scripture overlay layout: lines in Lora italic on a soft dark shadow with no box, about 6 s, then
+  the reference in Nunito amber caps, then the story''s title. Each episode supplies its own verse text, reference,
+  title and timing; the Luke 15:20 text in the golden frame is only the pilot''s example.'
 design:
-  fonts: [Nunito 900, Lora italic 400/500]
-  colors: {text: "#FFF8EC", reference: "#FFB84D"}
+  fonts:
+  - Nunito 900
+  - Lora italic 400/500
+  colors:
+    text: '#FFF8EC'
+    reference: '#FFB84D'
   style: soft
   hold_seconds: 6
 media:
-  - {role: golden_frame, ref: "media://sha256:e47ade017c16f1508e50d24dd9ae59d917990c0d3d36f063bc999f5f53b5a3d5", mime: image/png, note: "pilot verse overlay, full"}
-kit_binding: {path: remotion-composer/src/channels/goodseed/kit/VerseOverlay.tsx, symbol: VerseOverlay}
+- role: golden_frame
+  ref: media://sha256:e47ade017c16f1508e50d24dd9ae59d917990c0d3d36f063bc999f5f53b5a3d5
+  mime: image/png
+  note: pilot verse overlay, full
+kit_binding:
+  path: remotion-composer/src/channels/goodseed/kit/VerseOverlay.tsx
+  symbol: VerseOverlay
+  commit: 7aff63f
 rights:
   source: owned
-  license: Owner's original design, drawn in code by the GoodSeed kit. The kit's pen, head and face code (toon.ts) comes from github.com/mromidev/claude-animated-shorts under the MIT License (notice in remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md)
-  license_url_or_evidence: remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
+  license: 'Overlay layout code written for the channel (VerseOverlay.tsx). Fonts: Nunito and Lora, SIL Open Font
+    License 1.1, licence files in remotion-composer/src/fonts. Verse text: King James Version, supplied per episode.'
+  license_url_or_evidence: remotion-composer/src/fonts/Nunito-OFL.txt, remotion-composer/src/fonts/Lora-OFL.txt
   commercial_use: true
-  attribution: MIT notice kept with the kit code
-  restrictions: NEEDS VERIFICATION by the owner that the cartoon-short-kit look itself (liraveil style pack) carries no other licence terms
+  attribution: OFL fonts embedded in renders; no on-screen credit required. KJV reference shown on screen with each
+    verse.
+  commercial_clearance: pending
+  clearance_needed:
+  - Record the applicable KJV quotation terms or permission, territories covered (including the UK, where the KJV
+    is under Crown rights), required notices, and quotation limits. Check each episode's verse text against that
+    evidence; clearing the pilot example does not clear every future quotation.
+  evidence:
+  - remotion-composer/src/fonts/Nunito-OFL.txt
+  - remotion-composer/src/fonts/Lora-OFL.txt
 provenance:
   project_id: the-road-home
   source: GoodSeed pilot, approved by the owner in Nov 2026

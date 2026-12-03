@@ -124,3 +124,9 @@ def test_digest_method_is_frozen():
     and every episode lock. This value must never change."""
     assert lib.content_digest({"ref": "x:character:a@1", "n": 1.0, "s": "é", "list": [2, 1]}) == \
         "sha256:29fac0585004019ad0fcb4bd9ea0aff58e460e3c3c736142561607509afac18b"
+
+
+def test_pending_clearance_must_say_what_is_missing(studio):
+    pkg = dict(PKG, rights=dict(PKG["rights"], commercial_clearance="pending"))
+    _write_pkg(studio, pkg)
+    assert validate_studio(studio) != []

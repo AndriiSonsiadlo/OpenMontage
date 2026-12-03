@@ -174,3 +174,25 @@ def resolve_lock(studio: Path, project_dir: Path, *args: Any, session_id: str | 
     with project_writer_lock(project_dir.parent, project_dir.name, timeout=60):
         check_write_allowed(project_dir.parent, project_dir.name, session_id, lease_id)
         return _resolve_lock_unlocked(studio, project_dir, *args, **kwargs)
+
+
+def release_blockers(studio: Path, project_dir: Path) -> list[str]:
+    """Reasons this episode may NOT be published yet. Empty list = no blockers.
+
+    A package can be approved as a creative baseline while its commercial
+    rights are still being checked. Using it in an episode is fine, but
+    publishing is blocked until its rights say `commercial_clearance:
+    cleared`. A missing field counts as pending (fails closed).
+    Problems from verify_lock (revoked or changed packages) also block.
+    """
+    blockers = list(verify_lock(studio, project_dir))
+    for pin in (read_lock(project_dir) or {}).get("pins", []):
+        try:
+            rights = _load_package(studio, pin["ref"]).get("rights") or {}
+        except LockError as e:
+            blockers.append(str(e))
+            continue
+        if rights.get("commercial_clearance") != "cleared":
+            needed = "; ".join(rights.get("clearance_needed") or ["no clearance recorded"])
+            blockers.append(f"{pin['ref']}: commercial rights not cleared ({needed})")
+    return blockers

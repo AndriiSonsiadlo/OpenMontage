@@ -5,55 +5,220 @@
   "description": "One version of a reusable asset: a character, voice, place, prop, music, overlay and so on. Its contents never change after approval. Approval state is NOT stored here; it lives in studio/events/<channel>.jsonl (finding F04). Spec: research/specs/library-package-spec.md.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "ref", "identity_change", "summary", "design", "media", "rights", "provenance"],
+  "required": [
+    "schema_version",
+    "ref",
+    "identity_change",
+    "summary",
+    "design",
+    "media",
+    "rights",
+    "provenance"
+  ],
   "properties": {
-    "schema_version": {"const": "1"},
-    "ref": {"type": "string", "pattern": "^([a-z][a-z0-9-]{1,31}|shared):(character|environment|prop|voice|music|sfx|element|font|lut):[a-z0-9][a-z0-9-]*@[1-9][0-9]*$"},
-    "identity_change": {"type": "boolean"},
-    "supersedes": {"type": "string"},
-    "summary": {"type": "string", "minLength": 1},
-    "design": {"type": "object"},
+    "schema_version": {
+      "const": "1"
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9-]{1,31}|shared):(character|environment|prop|voice|music|sfx|element|font|lut):[a-z0-9][a-z0-9-]*@[1-9][0-9]*$"
+    },
+    "identity_change": {
+      "type": "boolean"
+    },
+    "supersedes": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "design": {
+      "type": "object"
+    },
     "media": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["role", "ref"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "ref"
+        ],
         "properties": {
-          "role": {"type": "string"},
-          "ref": {"type": "string", "pattern": "^media://sha256:[0-9a-f]{64}$"},
-          "mime": {"type": "string"},
-          "bytes": {"type": "integer", "minimum": 0},
-          "width": {"type": "integer", "minimum": 1},
-          "height": {"type": "integer", "minimum": 1},
-          "note": {"type": "string"}
+          "role": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^media://sha256:[0-9a-f]{64}$"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string"
+          }
         }
       }
     },
     "kit_binding": {
-      "type": "object", "additionalProperties": false, "required": ["path", "symbol"],
-      "properties": {"path": {"type": "string"}, "symbol": {"type": "string"}, "commit": {"type": "string"}}
-    },
-    "provider_bindings": {"type": "array", "items": {"type": "object"}},
-    "voice": {
-      "type": "object", "additionalProperties": false, "required": ["provider", "voice_id", "model"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "symbol"
+      ],
       "properties": {
-        "provider": {"type": "string"}, "voice_id": {"type": "string"}, "model": {"type": "string"},
-        "settings": {"type": "object"}, "pronunciation_lexicon": {"type": "object"},
-        "consent_and_license": {"type": "string"}
+        "path": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        }
+      }
+    },
+    "provider_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "voice_id",
+        "model"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "pronunciation_lexicon": {
+          "type": "object"
+        },
+        "consent_and_license": {
+          "type": "string"
+        }
       }
     },
     "rights": {
-      "type": "object", "additionalProperties": false, "required": ["source", "license", "commercial_use"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "license",
+        "commercial_use"
+      ],
       "properties": {
-        "source": {"enum": ["generated", "owned", "licensed", "cc0"]},
-        "license": {"type": "string"},
-        "license_url_or_evidence": {"type": "string"},
-        "commercial_use": {"type": "boolean"},
-        "attribution": {"type": "string"},
-        "expires": {"type": ["string", "null"]},
-        "restrictions": {"type": "string"}
-      }
+        "source": {
+          "enum": [
+            "generated",
+            "owned",
+            "licensed",
+            "cc0"
+          ]
+        },
+        "license": {
+          "type": "string"
+        },
+        "license_url_or_evidence": {
+          "type": "string"
+        },
+        "commercial_use": {
+          "type": "boolean"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "expires": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restrictions": {
+          "type": "string"
+        },
+        "commercial_clearance": {
+          "enum": [
+            "cleared",
+            "pending"
+          ],
+          "description": "cleared = rights evidence checked; pending (or missing) = publishing is blocked until cleared"
+        },
+        "clearance_needed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "what evidence is still missing"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "where the rights evidence is kept"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "commercial_clearance": {
+                "const": "pending"
+              }
+            },
+            "required": [
+              "commercial_clearance"
+            ]
+          },
+          "then": {
+            "required": [
+              "clearance_needed"
+            ],
+            "properties": {
+              "clearance_needed": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     },
-    "qa": {"type": "object"},
-    "provenance": {"type": "object"}
+    "qa": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    }
   }
 }

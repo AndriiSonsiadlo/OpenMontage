@@ -1,8 +1,10 @@
 # GoodSeed channel. Values come from the pilot ("The Road Home") style pack
 # and the owner's decisions of 2026-12-01.
 # Budgets and ceilings are placeholders until the doc 09 numbers are confirmed.
-# defaults is empty until the owner approves the library candidates
-# (see studio/channels/goodseed/library and research/STATUS.md).
+# defaults lists the packages the owner approved as the creative baseline
+# (2026-12-03). Their commercial rights are still pending, so
+# `python -m studio lock release-check` blocks publishing until cleared.
+# The narrator voice is on hold until the ElevenLabs terms are recorded.
 schema_version: "1"
 id: goodseed
 display_name: GoodSeed Stories
@@ -32,7 +34,13 @@ formats:
     max_seconds: 600
     workflows: [animation]
     budget_envelope_usd: 25.00
-defaults: {}
+defaults:
+  library:
+    - goodseed:character:daniel@1
+    - goodseed:character:father@1
+    - goodseed:environment:estate@1
+  elements:
+    - goodseed:element:verse-overlay@1
 generation_routes:
   - {route_id: elevenlabs_tts.eleven_v3, ceiling_usd_per_call: 1.00, requires_binding: true}
   - {route_id: elevenlabs_soundtrack.music, ceiling_usd_per_call: 1.00, requires_binding: false}

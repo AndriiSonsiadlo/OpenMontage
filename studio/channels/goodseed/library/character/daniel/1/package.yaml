@@ -1,25 +1,49 @@
-schema_version: "1"
+schema_version: '1'
 ref: goodseed:character:daniel@1
 identity_change: false
-summary: The younger son in "The Road Home". Young man with messy brown hair and an amber hoodie; has worn and robe variants for the story's arc.
+summary: The younger son in "The Road Home". Young man with messy brown hair and an amber hoodie; has worn and robe
+  variants for the story's arc.
 design:
   id: daniel
   display_name: Daniel
   role: lead
   body_type: adult
-  palette: {skin: "#ffdcbc", top: "#e6a823", pants: "#34507e", shoes: "#f4f1ea", hair: "#4b2d1f"}
-  wardrobe_variants: [DANIEL, DANIEL_WORN, DANIEL_ROBE]
-  forbidden_changes: [hair color, amber hoodie in default look, bean-head proportions]
+  palette:
+    skin: '#ffdcbc'
+    top: '#e6a823'
+    pants: '#34507e'
+    shoes: '#f4f1ea'
+    hair: '#4b2d1f'
+  forbidden_changes:
+  - hair color
+  - amber hoodie in default look
+  - bean-head proportions
+  variant_symbols:
+    default: DANIEL
+    worn: DANIEL_WORN
+    robe: DANIEL_ROBE
 media:
-  - {role: golden_frame, ref: "media://sha256:b06a5c12e19a96eed9d9dc4cab1ffbf0f12301efd0a1e0cc91ee8a4fef618a1c", mime: image/png, note: "pilot shot sh05b, middle frame"}
-kit_binding: {path: remotion-composer/src/channels/goodseed/kit/cast.ts, symbol: DANIEL, commit: ef13597}
+- role: golden_frame
+  ref: media://sha256:b06a5c12e19a96eed9d9dc4cab1ffbf0f12301efd0a1e0cc91ee8a4fef618a1c
+  mime: image/png
+  note: pilot shot sh05b, middle frame
+kit_binding:
+  path: remotion-composer/src/channels/goodseed/kit/cast.ts
+  symbol: DANIEL
+  commit: 7aff63f
 rights:
   source: owned
-  license: Owner's original design, drawn in code by the GoodSeed kit. The kit's pen, head and face code (toon.ts) comes from github.com/mromidev/claude-animated-shorts under the MIT License (notice in remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md)
+  license: Owner's own character, place and style design (cartoon-short-kit style pack), drawn in code by the GoodSeed
+    kit. The kit's pen, head and face code (toon.ts) is MIT-licensed from github.com/mromidev/claude-animated-shorts.
   license_url_or_evidence: remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
   commercial_use: true
-  attribution: MIT notice kept with the kit code
-  restrictions: NEEDS VERIFICATION by the owner that the cartoon-short-kit look itself (liraveil style pack) carries no other licence terms
+  attribution: Keep the MIT notice with the kit code
+  commercial_clearance: pending
+  clearance_needed:
+  - Dated owner statement naming the cartoon-short-kit style-pack revision, what it was built from, and confirming
+    no licence terms beyond MIT
+  evidence:
+  - remotion-composer/src/channels/goodseed/kit/THIRD_PARTY_NOTICES.md
 provenance:
   project_id: the-road-home
   source: GoodSeed pilot, approved by the owner in Nov 2026
