@@ -20,7 +20,7 @@ import { CastTest } from "./roadhome2/CastTest";
 import { RoadHome2, RH2_DURATION, RH2_FPS } from "./roadhome2/RoadHome2";
 import { GoodSeedAvatar } from "./roadhome2/Avatar";
 import { LostSheepCast } from "./channels/goodseed/review/LostSheepCast";
-import { HillsideTest } from "./channels/goodseed/review/HillsideTest";
+import { HillsideTest, HillsideMotion } from "./channels/goodseed/review/HillsideTest";
 import { KitSmoke, KIT_SMOKE_FRAMES } from "./channels/goodseed/smoke/KitSmoke";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
@@ -146,7 +146,8 @@ export const Root: React.FC = () => {
       <Composition id="GoodSeedKitSmoke" component={KitSmoke} durationInFrames={KIT_SMOKE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
       <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />
-      <Composition id="HillsideTest" component={HillsideTest} durationInFrames={2} fps={30} width={1920} height={1080} />
+      <Composition id="HillsideMotion" component={HillsideMotion} durationInFrames={90} fps={30} width={1080} height={1920} />
+      <Composition id="HillsideTest" component={HillsideTest} durationInFrames={8} fps={30} width={1080} height={1920} />
       <Composition id="LostSheepCast" component={LostSheepCast} durationInFrames={1} fps={30} width={1920} height={1140} />
       <Composition id="CastTest" component={CastTest} durationInFrames={1} fps={30} width={1080} height={1100} />
       <Composition id="RoadHome" component={RoadHome} durationInFrames={RH_DURATION} fps={RH_FPS} width={1080} height={1920} defaultProps={{ musicSrc: null as string | null, musicDb: -8, duckDb: -20 }} />
