@@ -1,0 +1,3 @@
+fork: pixels same, audio same, stills bytes same, clip bytes same
+fresh: pixels same, audio same, stills bytes same, clip bytes same
+ref SHA256SUMS verify OK

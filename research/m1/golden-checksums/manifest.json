@@ -1,0 +1,351 @@
+{
+  "composition": "RoadHome2",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "durationInFrames": 1794,
+  "inputProps": {},
+  "settings": {
+    "scale": 1,
+    "imageFormat": "png",
+    "gl": "angle",
+    "segmentCodec": "h264 (Remotion default CRF)",
+    "audio": "wav",
+    "concurrency": 2,
+    "timeoutInMilliseconds": 240000
+  },
+  "source": {
+    "root": "/home/dev/projects/OpenMontage/remotion-composer",
+    "gitCommit": "2e003e65fa99a0f329478a2c1cdcf26bc481933a",
+    "gitDirty": true
+  },
+  "toolchain": {
+    "node": "v22.22.1",
+    "remotion": "4.0.484",
+    "renderer": "4.0.484",
+    "lockfileSha256": "d581f57d92de0fda0b7052eaaaec76dfbd0f1250261cd425998e741608df4b6f"
+  },
+  "network": "needs internet: fonts load from Google Fonts at render time (M0 finding)",
+  "stills": [
+    {
+      "name": "mid_sh00",
+      "frame": 36,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh01a",
+      "frame": 116,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh01b",
+      "frame": 191,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh02a",
+      "frame": 237,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh02b",
+      "frame": 272,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh03a",
+      "frame": 324,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh03b",
+      "frame": 373,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh03c",
+      "frame": 397,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh04a",
+      "frame": 433,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh04b",
+      "frame": 495,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh05a",
+      "frame": 549,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh05b",
+      "frame": 615,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh06",
+      "frame": 752,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh07",
+      "frame": 879,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh08a",
+      "frame": 950,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh08b",
+      "frame": 1024,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh09",
+      "frame": 1098,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh10",
+      "frame": 1170,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh11",
+      "frame": 1294,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh12",
+      "frame": 1439,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh13a",
+      "frame": 1534,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh13b",
+      "frame": 1598,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh13c",
+      "frame": 1683,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "mid_sh14",
+      "frame": 1767,
+      "kind": "mid-shot"
+    },
+    {
+      "name": "cut_sh01a",
+      "frame": 72,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh01b",
+      "frame": 161,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh02a",
+      "frame": 221,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh02b",
+      "frame": 254,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh03a",
+      "frame": 290,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh03b",
+      "frame": 359,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh03c",
+      "frame": 387,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh04a",
+      "frame": 407,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh04b",
+      "frame": 459,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh05a",
+      "frame": 531,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh05b",
+      "frame": 568,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh06",
+      "frame": 663,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh07",
+      "frame": 841,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh08a",
+      "frame": 917,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh08b",
+      "frame": 984,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh09",
+      "frame": 1065,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh10",
+      "frame": 1132,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh11",
+      "frame": 1209,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh12",
+      "frame": 1379,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh13a",
+      "frame": 1499,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh13b",
+      "frame": 1570,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh13c",
+      "frame": 1626,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "cut_sh14",
+      "frame": 1740,
+      "kind": "transition-centre"
+    },
+    {
+      "name": "verse_early",
+      "frame": 1412,
+      "kind": "verse-overlay"
+    },
+    {
+      "name": "verse_full",
+      "frame": 1548,
+      "kind": "verse-overlay"
+    }
+  ],
+  "segments": [
+    {
+      "name": "seated_toast_sh03a",
+      "range": [
+        300,
+        335
+      ],
+      "kind": "seated limbs"
+    },
+    {
+      "name": "seated_table_sh01a",
+      "range": [
+        92,
+        122
+      ],
+      "kind": "seated limbs, occlusion by table"
+    },
+    {
+      "name": "rain_low_sit_sh05b",
+      "range": [
+        588,
+        618
+      ],
+      "kind": "line weight, low sit, rain overlay"
+    },
+    {
+      "name": "feast_sh13c",
+      "range": [
+        1656,
+        1686
+      ],
+      "kind": "occlusion, crowd seated"
+    },
+    {
+      "name": "verse_overlay",
+      "range": [
+        1518,
+        1558
+      ],
+      "kind": "verse overlay"
+    },
+    {
+      "name": "tr_ember_sh03b",
+      "range": [
+        347,
+        371
+      ],
+      "kind": "transition: ember disintegrate"
+    },
+    {
+      "name": "tr_shatter_sh06",
+      "range": [
+        650,
+        676
+      ],
+      "kind": "transition: mirror shatter"
+    },
+    {
+      "name": "tr_move_sh08a",
+      "range": [
+        902,
+        932
+      ],
+      "kind": "transition: continuous camera move"
+    },
+    {
+      "name": "tr_bokeh_sh13a",
+      "range": [
+        1484,
+        1514
+      ],
+      "kind": "transition: bokeh (during verse)"
+    }
+  ],
+  "elapsedSeconds": 36759
+}
