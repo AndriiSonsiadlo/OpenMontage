@@ -5,7 +5,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { loadNunito, loadLoraItalic } from "../lib/localFonts";
 import TL from "../roadhome/timeline.json";
 import { useThree, useFrame } from "@react-three/fiber";
-import { Film } from "./engine";
+import { Film } from "../channels/goodseed/kit/engine";
 import { stateAt } from "./story";
 
 const { fontFamily: NUNITO } = loadNunito(["900"]);

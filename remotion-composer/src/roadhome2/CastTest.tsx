@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill } from "remotion";
-import { Pen } from "./toon";
-import { drawPerson, drawHug, drawTogetherBack, DANIEL, DANIEL_WORN, FATHER, FRIEND_A, HUG_W } from "./cast";
+import { Pen } from "../channels/goodseed/kit/toon";
+import { drawPerson, drawHug, drawTogetherBack, DANIEL, DANIEL_WORN, FATHER, FRIEND_A, HUG_W } from "../channels/goodseed/kit/cast";
 
 const cells: [string, (p: Pen) => void][] = [
   ["d-cocky", (p) => drawPerson(p, DANIEL, { expr: "cocky", facing: 1, armR: { e: [0.3, 0.2], h: [0.25, -0.2], front: true, prop: "envelope" } })],

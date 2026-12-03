@@ -4,10 +4,10 @@
 // Every shot change has its own transition (TR): same-place changes are continuous camera moves, place changes use a
 // compositor effect, and no effect is used twice.
 import TL from "../roadhome/timeline.json";
-import { drawPerson, drawHug, drawTogetherBack, drawToast, DANIEL, DANIEL_WORN, DANIEL_ROBE, FATHER, FRIEND_A, FRIEND_B, HUG_W } from "./cast";
-import { drawDog, DOG_W } from "./animals";
-import { fxPuff } from "./toon";
-import { mixLight } from "./engine";
+import { drawPerson, drawHug, drawTogetherBack, drawToast, DANIEL, DANIEL_WORN, DANIEL_ROBE, FATHER, FRIEND_A, FRIEND_B, HUG_W } from "../channels/goodseed/kit/cast";
+import { drawDog, DOG_W } from "../channels/goodseed/kit/animals";
+import { fxPuff } from "../channels/goodseed/kit/toon";
+import { mixLight } from "../channels/goodseed/kit/engine";
 
 export const FPS = TL.fps;
 const SHOT_LIST = TL.shots;
