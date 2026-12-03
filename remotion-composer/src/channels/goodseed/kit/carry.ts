@@ -12,7 +12,7 @@ export const drawCarry = (p: Pen, L: Look, o: { expr?: string; lambMood?: string
   // 1. the lamb first, BEHIND the shepherd: lying across both shoulders, wider than his head,
   //    its head out to screen right at shoulder height so both faces stay clear.
   g.save();
-  g.translate(300, 405); g.scale(1.02, 0.95); g.translate(-300, -320);
+  g.translate(300, 352); g.scale(1.08, 1.0); g.translate(-300, -320);
   drawLamb(p, { mood: o.lambMood ?? "joy", lie: 1, look: 0.1, dirty: o.dirty ?? 0.4, blink: o.lambBlink ?? 0 });
   g.restore();
   // 2. the shepherd on top; both hands come up in front of the shoulders to hold the lamb's legs

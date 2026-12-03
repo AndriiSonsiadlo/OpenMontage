@@ -381,7 +381,7 @@ export class Film {
     const hill = (x, z, rad, h, m) => { const o = this.add(new THREE.SphereGeometry(rad, 28, 14), m, x, -rad * 0.82 * (1 - h), z, G, { cast: false }); o.scale.y = h; o.receiveShadow = true; return o; };
     for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 170 + r() * 200; hill(60 + Math.cos(a) * d, Math.sin(a) * d, 40 + r() * 60, 0.45 + r() * 0.2, i % 3 ? M.hillFar : M.hill); }
     // grass: thin instanced blades, kept out of the riverbed and the spring
-    const blade = new THREE.ConeGeometry(0.03, 0.34, 3); blade.translate(0, 0.17, 0);
+    const blade = new THREE.ConeGeometry(0.035, 0.22, 3); blade.translate(0, 0.11, 0);
     for (const [mat, n] of [[T("#7fa24c"), 9000], [T("#9cbf5c"), 6000]]) {
       const im = new THREE.InstancedMesh(blade, mat, n), o = new THREE.Object3D();
       for (let i = 0; i < n; i++) { let x, z; do { x = -50 + r() * 140; z = -26 + r() * 50; } while (x > 58);
@@ -395,11 +395,11 @@ export class Film {
     for (let i = 0; i < 3; i++) strip(...J.lambPath[i], ...J.lambPath[i + 1], 2.6, 0.015, T("#a8c86a"));
     // the limestone spur that slides between them
     J.spur = [-16, 0, 6];
-    for (let i = 0; i < 7; i++) { const b = this.add(new THREE.DodecahedronGeometry(0.45 + r() * 0.35, 0), i % 2 ? lime : limeDk, -22 + i * 1.0, 0.3 + r() * 0.2, 4.6 + (r() - 0.5) * 0.8, G); b.scale.set(1.3, 0.8, 1); b.rotation.y = r() * 3; }
+    for (let i = 0; i < 7; i++) { const b = this.add(new THREE.DodecahedronGeometry(0.45 + r() * 0.35, 1), i % 2 ? lime : limeDk, -22 + i * 1.0, 0.3 + r() * 0.2, 4.6 + (r() - 0.5) * 0.8, G); b.scale.set(1.3, 0.8, 1); b.rotation.y = r() * 3; }
     hill(-30, -18, 14, 0.35, grassDk); hill(-6, 22, 12, 0.3, grassDk);
     // ---- rock gap for the count: two boulders, a gap one sheep wide
     J.gap = [8, 0, 0];
-    for (const [z, s] of [[-1.6, 0.75], [1.5, 0.38]]) { const b = this.add(new THREE.DodecahedronGeometry(s, 0), limeDk, 8, s * 0.6, z, G); b.scale.y = 0.8; }
+    for (const [z, s] of [[-1.6, 0.75], [1.5, 0.38]]) { const b = this.add(new THREE.DodecahedronGeometry(s, 1), limeDk, 8, s * 0.6, z, G); b.scale.y = 0.8; }
     // ---- olive terrace: three stepped dry-stone walls with olives in rows
     J.grove = [36, 0, 0];
     for (let k = 0; k < 3; k++) { const z = -6 - k * 4, y = k * 0.7;
@@ -416,17 +416,19 @@ export class Film {
     // ---- limestone ridge: a long pale crest; the trail climbs onto it; exposed skyline
     J.ridge = [76, 4, 0];
     const ridge = this.add(new THREE.SphereGeometry(30, 40, 16), T("#b8a77a"), 76, -26, 0, G, { cast: false }); ridge.scale.set(1.1, 1.0, 0.32); ridge.receiveShadow = true;
-    for (let i = 0; i < 26; i++) { const x = 60 + r() * 32, z = (r() - 0.5) * 12, y = Math.max(0, 4 - ((x - 76) / 17) ** 2 * 4 - (z / 9) ** 2 * 4);
-      const b = this.add(new THREE.DodecahedronGeometry(0.25 + r() * 0.7, 0), r() > 0.5 ? lime : limeDk, x, y + 0.1, z, G); b.scale.y = 0.55; b.rotation.y = r() * 3; }
-    for (let i = 0; i < 6; i++) { const x = 64 + i * 4.4, y = Math.max(0, 4 - ((x - 76) / 17) ** 2 * 4); const sh = this.add(new THREE.DodecahedronGeometry(0.55, 1), T("#7a7a4a"), x, y + 0.35, 2.5 + r(), G); sh.scale.y = 0.7; }
+    for (let i = 0; i < 26; i++) { const x = 60 + r() * 32, z = (r() > 0.5 ? 1 : -1) * (2.2 + r() * 4), y = Math.max(0, 4 - ((x - 76) / 17) ** 2 * 4 - (z / 9) ** 2 * 4);
+      const b = this.add(new THREE.DodecahedronGeometry(0.25 + r() * 0.7, 1), r() > 0.5 ? lime : limeDk, x, y + 0.1, z, G); b.scale.y = 0.55; b.rotation.y = r() * 3; }
+    for (let i = 0; i < 6; i++) { const x = 64 + i * 4.4, y = Math.max(0, 4 - ((x - 76) / 17) ** 2 * 4); const sh = this.add(new THREE.DodecahedronGeometry(0.55, 1), T("#7a7a4a"), x, y + 0.35, 3.5 + r(), G); sh.scale.y = 0.7; }
+    for (let i = 0; i < 14; i++) { const x = 70 + i * 0.9, b = this.add(new THREE.DodecahedronGeometry(0.35 + r() * 0.3, 1), lime, x, 3.9 + r() * 0.2, -0.8 + (r() - 0.5) * 0.8, G); b.scale.y = 0.5; }
     // ---- dry riverbed (wadi): low ochre banks, a pale gravel bed, a dead tree, storm shadow
     J.wadi = [118, 0, 0];
-    this.plane(40, 7, T("#cdbb98"), G, [118, 0.03, 0], [-Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 20; i++) { const x0 = 100 + i * 2, x1 = x0 + 2, z0 = Math.sin(i * 0.45) * 1.6, z1 = Math.sin((i + 1) * 0.45) * 1.6; strip(x0, z0, x1, z1, 2.4, 0.035, T("#e6d8b8")); }
+    this.plane(40, 9, T("#b8a07a"), G, [118, 0.02, 0], [-Math.PI / 2, 0, 0]);
     for (const side of [-1, 1]) for (let i = 0; i < 24; i++) {
-      const x = 100 + i * 1.6 + r(), h = 2.4 + r() * 2.2, w = 1.8 + r() * 1.4;
+      const x = 100 + i * 1.6 + r(), h = 1.4 + r() * 1.2, w = 1.8 + r() * 1.4;
       const blk = this.add(B(w, h, 2.4 + r() * 1.6, 1), r() > 0.5 ? ochre : T("#a77e52"), x, h / 2, side * (4.2 + r() * 0.6), G); blk.rotation.y = (r() - 0.5) * 0.4;
     }
-    for (let i = 0; i < 30; i++) { const b = this.add(new THREE.DodecahedronGeometry(0.1 + r() * 0.3, 0), slate, 101 + r() * 34, 0.06, (r() - 0.5) * 6, G); b.scale.y = 0.6; }
+    for (let i = 0; i < 30; i++) { const b = this.add(new THREE.DodecahedronGeometry(0.1 + r() * 0.3, 1), slate, 101 + r() * 34, 0.06, (r() - 0.5) * 6, G); b.scale.y = 0.6; }
     { const t = new THREE.Group(); t.position.set(126, 0, -2.4); G.add(t); const tr = this.add(new THREE.CylinderGeometry(0.1, 0.22, 3.2, 6), M.trunk, 0, 1.6, 0, t); tr.rotation.z = 0.2;
       for (let k = 0; k < 4; k++) { const br = this.add(new THREE.CylinderGeometry(0.03, 0.07, 1.4, 5), M.trunk, Math.cos(k * 1.6) * 0.4, 2.8 + k * 0.15, Math.sin(k * 1.6) * 0.4, t); br.rotation.set(Math.sin(k) * 0.8, 0, Math.cos(k * 1.6) * 0.9); } }
     // ---- spring hollow: a pool in a fold of the hills, tall reeds, the lamb on the bank
@@ -434,7 +436,7 @@ export class Film {
     hill(152, -12, 16, 0.4, grassDk); hill(162, 8, 14, 0.36, grassDk);
     const water = new THREE.MeshToonMaterial({ gradientMap: grad, color: "#3f8a8a", emissive: "#163a44", emissiveIntensity: 0.4 });
     const pool = this.add(new THREE.CircleGeometry(4.2, 28), water, 153, 0.04, -1, G, { cast: false }); pool.rotation.x = -Math.PI / 2; pool.scale.set(1.3, 1, 1);
-    for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, b = this.add(new THREE.DodecahedronGeometry(0.3 + r() * 0.25, 0), limeDk, 153 + Math.cos(a) * 5.6, 0.08, -1 + Math.sin(a) * 4.4, G); b.scale.y = 0.5; }
+    for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, b = this.add(new THREE.DodecahedronGeometry(0.3 + r() * 0.25, 1), limeDk, 153 + Math.cos(a) * 5.6, 0.08, -1 + Math.sin(a) * 4.4, G); b.scale.y = 0.5; }
     const reed = new THREE.CylinderGeometry(0.025, 0.035, 1.7, 4); reed.translate(0, 0.85, 0);
     { const im = new THREE.InstancedMesh(reed, T("#5f8a3a"), 900), o = new THREE.Object3D();
       for (let i = 0; i < 900; i++) { const a = r() * Math.PI * 2, d = 5.2 + r() * 2.2; if (Math.abs(a - 1.2) < 0.55) continue; // the gap the shepherd comes through
