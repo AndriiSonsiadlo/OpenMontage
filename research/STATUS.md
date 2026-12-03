@@ -168,3 +168,15 @@ Do not start any of these without the owner.
   - After the owner reviews M1: `/home/dev/m1-fresh`.
 - **ChatGPT reviewer:** `research/_consult/consult.py`; model from `OPENAI_MODEL` (default `gpt-6.2-astra`). No new calls were made in M1. Total so far: 10 calls, about USD 2.19 estimated (`_consult/usage.jsonl`).
 - **Owner rules:** no emojis; no wall-clock estimates; ask before credit-spending calls; Windows Chrome only.
+
+## M5: DONE (2026-12-03)
+- studio-animation pipeline: edit needs the owner's approval; a drift test keeps it equal to stock animation otherwise.
+- Preview gate: compose and the final render refuse unless the edit preview is approved and neither the preview nor its inputs (keyframes, assets, edit decisions) changed.
+- Commands: `new-episode` (one channel only), `lease take|renew|release|show`, `continuity`.
+- Skills: studio-intake and studio-release (owner-invoked), studio-library (drafts only).
+- Read-only reviewer agents: script, continuity, compliance.
+- Episode lock: records the pipeline and its fingerprint, has a schema, refuses uncommitted code.
+- Worktree renders use the worktree's own kit (research/m1/evidence/m5-worktree-atelier.txt).
+- Commit check for git and Claude Code (opt-in; studio/hooks/README.md).
+- ChatGPT review: research/_consult/out/m5-review.md; both gaps fixed.
+- Next: M6 (GoodSeed episode 2 plus a Short). Paid voice and music calls need the owner's OK.
