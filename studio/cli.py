@@ -54,6 +54,31 @@ def _lock(args: argparse.Namespace) -> int:
     return 0 if not problems else 1
 
 
+def _event(args: argparse.Namespace) -> int:
+    """Owner-only: record an approval, deprecation, revocation or rejection."""
+    import json
+    from datetime import datetime, timezone
+
+    import yaml
+
+    from studio import library as lib
+
+    path = lib.package_path(STUDIO_ROOT, args.ref)
+    if not path.exists():
+        print(f"ERROR  no package for {args.ref}")
+        return 1
+    digest = lib.content_digest(yaml.safe_load(path.read_text(encoding="utf-8")))
+    ev = {"event": args.event, "subject": args.ref, "content_digest": digest,
+          "at": datetime.now(timezone.utc).isoformat(), "by": "owner", "statement": args.statement}
+    channel = lib.parse_ref(args.ref)["channel"]
+    out = STUDIO_ROOT / "events" / f"{channel}.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "a", encoding="utf-8") as f:
+        f.write(json.dumps(ev) + "\n")
+    print(f"{args.event}: {args.ref} ({digest})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -80,5 +105,10 @@ def main(argv: list[str] | None = None) -> int:
     lv = lsub.add_parser("verify", help="check a lock against the library now")
     lv.add_argument("project")
     lk.set_defaults(func=_lock)
+    ev = sub.add_parser("event", help="OWNER ONLY: approve, deprecate, revoke or reject a package")
+    ev.add_argument("event", choices=["approved", "deprecated", "revoked", "rejected_review"])
+    ev.add_argument("ref")
+    ev.add_argument("--statement", required=True, help="why, in one sentence")
+    ev.set_defaults(func=_event)
     args = ap.parse_args(argv)
     return args.func(args)

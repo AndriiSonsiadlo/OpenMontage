@@ -1,0 +1,20 @@
+schema_version: "1"
+ref: goodseed:element:verse-overlay@1
+identity_change: false
+summary: The KJV scripture overlay. Lora italic lines on a soft dark shadow with no box, about 6 s, reference in Nunito amber caps, then the parable name as a closing reveal.
+design:
+  fonts: [Nunito 900, Lora italic 400/500]
+  colors: {text: "#FFF8EC", reference: "#FFB84D"}
+  style: soft
+  hold_seconds: 6
+media:
+  - {role: golden_frame, ref: "media://sha256:e47ade017c16f1508e50d24dd9ae59d917990c0d3d36f063bc999f5f53b5a3d5", mime: image/png, note: "pilot verse overlay, full"}
+kit_binding: {path: remotion-composer/src/roadhome2/RoadHome2.tsx, symbol: "verseStyle soft", commit: ef13597}
+rights:
+  source: owned
+  license: Original work by the channel owner, drawn in code by the GoodSeed kit
+  commercial_use: true
+provenance:
+  project_id: the-road-home
+  source: GoodSeed pilot, approved by the owner in Nov 2026
+  golden_set: research/m1 (frames rendered offline through the kit, M2)

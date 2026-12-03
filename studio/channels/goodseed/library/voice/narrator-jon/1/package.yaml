@@ -1,0 +1,22 @@
+schema_version: "1"
+ref: goodseed:voice:narrator-jon@1
+identity_change: false
+summary: Channel narrator. ElevenLabs Jon, warm and grounded storyteller.
+design:
+  tags_allowed: ["[quietly]", "[warmly]", "[softly]", "[gently]"]
+media: []
+voice:
+  provider: elevenlabs
+  voice_id: MFZUKuGQUsGJPQjTS4wC
+  model: eleven_v3
+  settings: {stability: 0.5, similarity_boost: 0.8, style: 0.25}
+  consent_and_license: ElevenLabs voice library voice. NEEDS VERIFICATION by the owner against the current ElevenLabs terms for their plan
+rights:
+  source: licensed
+  license: ElevenLabs terms for the owner's plan (NEEDS VERIFICATION)
+  commercial_use: true
+  restrictions: Check the plan's commercial-use terms before approving this package and before each release
+provenance:
+  project_id: the-road-home
+  source: GoodSeed pilot, approved by the owner in Nov 2026
+  golden_set: research/m1 (frames rendered offline through the kit, M2)

@@ -1,0 +1,47 @@
+# GoodSeed channel. Values come from the pilot ("The Road Home") style pack
+# and the owner's decisions of 2026-12-01.
+# Budgets and ceilings are placeholders until the doc 09 numbers are confirmed.
+# defaults is empty until the owner approves the library candidates
+# (see studio/channels/goodseed/library and research/STATUS.md).
+schema_version: "1"
+id: goodseed
+display_name: GoodSeed Stories
+status: pilot
+language: en
+audience:
+  designation: general          # owner decision 2026-12-01: not Made for Kids
+  description: All-ages family storytelling from the Bible; not child-directed packaging
+  per_release_check: true
+ai_disclosure_default: none_stylized
+playbook: goodseed
+kit:
+  path: remotion-composer/src/channels/goodseed
+docs:
+  bible: bible.md
+  director_notes: director-notes.md
+  learnings: learnings.md
+formats:
+  short:
+    aspect: "9:16"
+    max_seconds: 60
+    workflows: [animation]
+    budget_envelope_usd: 6.00
+    derivable_from: [long]
+  long:
+    aspect: "16:9"
+    max_seconds: 600
+    workflows: [animation]
+    budget_envelope_usd: 25.00
+defaults: {}
+generation_routes:
+  - {route_id: elevenlabs_tts.eleven_v3, ceiling_usd_per_call: 1.00, requires_binding: true}
+  - {route_id: elevenlabs_soundtrack.music, ceiling_usd_per_call: 1.00, requires_binding: false}
+qa:
+  checks: [integrity_no_texture_clipping, integrity_limb_anatomy, caption_safe_area, loudness, black_frozen_frames, duration]
+  preview: {scale: 0.5, contact_sheet_fps: 2}
+publish:
+  target_alias: yt-goodseed
+  expected_channel_id: null      # filled during manual enrollment
+  default_category: "Film & Animation"
+  playlists: []
+  default_visibility_on_upload: private

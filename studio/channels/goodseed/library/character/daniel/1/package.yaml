@@ -1,0 +1,23 @@
+schema_version: "1"
+ref: goodseed:character:daniel@1
+identity_change: false
+summary: The younger son in "The Road Home". Young man with messy brown hair and an amber hoodie; has worn and robe variants for the story's arc.
+design:
+  id: daniel
+  display_name: Daniel
+  role: lead
+  body_type: adult
+  palette: {skin: "#ffdcbc", top: "#e6a823", pants: "#34507e", shoes: "#f4f1ea", hair: "#4b2d1f"}
+  wardrobe_variants: [DANIEL, DANIEL_WORN, DANIEL_ROBE]
+  forbidden_changes: [hair color, amber hoodie in default look, bean-head proportions]
+media:
+  - {role: golden_frame, ref: "media://sha256:b06a5c12e19a96eed9d9dc4cab1ffbf0f12301efd0a1e0cc91ee8a4fef618a1c", mime: image/png, note: "pilot shot sh05b, middle frame"}
+kit_binding: {path: remotion-composer/src/channels/goodseed/kit/cast.ts, symbol: DANIEL, commit: ef13597}
+rights:
+  source: owned
+  license: Original work by the channel owner, drawn in code by the GoodSeed kit
+  commercial_use: true
+provenance:
+  project_id: the-road-home
+  source: GoodSeed pilot, approved by the owner in Nov 2026
+  golden_set: research/m1 (frames rendered offline through the kit, M2)
