@@ -10,11 +10,11 @@ This is a thin wrapper. It adds one step to the stock edit stage: a preview the 
    - Render from the episode's git worktree at its pinned kit commit, not from the main checkout (see the episode lock).
    - Save it as `renders/preview_edit.mp4` in the project folder.
 3. Make a contact sheet at `qa.preview.contact_sheet_fps` (usually 2 frames per second). Check it against the channel's integrity rules in `director-notes.md`: no clipping, clean limbs, feet on surfaces.
-4. Record the preview's sha256 in the edit checkpoint's `metadata.preview_digest`. Write the checkpoint as `awaiting_human`.
+4. Write the edit checkpoint as `awaiting_human` with `metadata.preview_path` (`renders/preview_edit.mp4`) and `metadata.preview_digest` (the preview's sha256). Then add `metadata.preview_inputs_digest` = `lib.checkpoint.preview_inputs_digest(pipeline_dir, project_id)` and write it again. This fingerprint covers the edit decisions and every asset file the preview used.
 5. Show the owner the preview and the contact sheet, then stop. This stage needs the owner's approval.
 
 ## Rules
 
-- The compose stage must not start unless the approved edit checkpoint has a `preview_digest`, and that digest matches the preview file on disk.
+- Compose and the final render refuse to run unless the edit is approved, the preview file is unchanged, and no keyframe, asset or edit decision changed since approval. If anything changed, render a new preview and ask the owner again.
 - If anything changes after approval (edit decisions, assets, kit commit), make a new preview and ask again.
 - Take the project's stage lease before writing, and pass `session_id` and `lease_id` on every checkpoint write (see `lib/project_lock.py`).
