@@ -114,3 +114,35 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Owner rejected draft 1 (empty hillside, lamb too small, not like The Road Home). Short first; long video later, reusing the Short's work.
 - ChatGPT does not reliably know the "Rick's clips" channel and said so; general lessons used instead (show the problem in the first seconds, hold the payoff).
 - Agreed plan: 16 shots, 58.5 s, a unique transition at each cut; four search places (olive grove, stream, thorn bushes, gorge) plus a fenced fold, a ledge, a night trail home and a courtyard with neighbours; silence before the bleat; Luke 15:5-6 (KJV). Full table: out/m6-short.md.
+
+## LuckyPick r1 (2026-12-06): new channel strategy
+- Request: research/_consult/luckypick-r1-request.md; answer: out/luckypick-r1.md ($0.31).
+- Agreed: no ms jitter or random layout to "pass verification"; content-led length (5.0 / 6.5 s); fixed board; cell 5 = Lucky's workshop; no fake social-post header; no brand packshots or AI wrapper copies; own sound bed with trend tracks added in the app; 1 Short per day for the first 30.
+- ChatGPT stricter than Claude: 0 s of uncleared film/TV clips (Claude had proposed short, transformed clips). Claude accepted this and added the meme-pose parody by Lucky as the middle path. The owner decides (README decision 1).
+
+## LuckyPick mascot (2026-12-06)
+- Sent: three gpt-image-2 concepts (gumball machine, fortune cookie, sugar die) as one image. Answer: out/luckypick-mascot.md ($0.18).
+- ChatGPT picked B, the fortune cookie, and named it "Slipkin". It flagged that A looks like Benson from Regular Show and that B's slip read as a tongue. Claude agreed and fixed the master (the slip now comes out of the lower crease).
+- Profile image: ChatGPT's prompt, 2 high-quality versions; v2 chosen. Both clipped in the round crop, so Claude shrank v2 to 860 px on a matching background with no new generation. Checked at 98 px.
+- Image spend: $0.159 concepts + $0.053 master fix + $0.422 profiles = $0.63.
+
+## LuckyPick profile round 3 (2026-12-06)
+- Owner: the slip goes back in the mouth (owner beats ChatGPT's crease fix); film and TV clips are allowed; emojis are allowed in YouTube text.
+- ChatGPT ($0.11): mouth slip in the avatar, test a plum badge against a teal badge, teal expected to win; About draft (no emojis). Claude agreed on teal after the 98 px check on light and dark UI. Claude added emojis to the About text and named the real mechanics.
+- Images: gpt-image-2.5-sunburst edit x2, high, about $0.13 by token usage.
+
+## LuckyPick banner + About round 4 (2026-12-06)
+- ChatGPT ($0.09): banner prompt with Slipkin's head and the title in the safe area. It agreed with Claude: name only tools that are really used (CapCut only once the owner does a final pass in it), leaving AI out of the About is fine, and the About alone does not decide YPP.
+- The banner model ignored the coordinates (the group was 1.8x too big). Fix: one edit for a clean background and one edit for the transparent logo group, composed in code into the safe area. 4 banner images, about $0.27.
+- Owner override (2026-12-06): keep Adobe and CapCut in the About text, don't name Remotion or AI. To keep it true, the owner does an Adobe touch-up and a CapCut final pass per Short (README "Your hands-on steps").
+- Banner round 2: the background was edited to put snacks in the desktop strip (2 variants, about $0.13); v2 chosen.
+
+## LuckyPick pilot 1 (2026-12-06)
+- r5 plan ($0.15): ACTUAL SIZE gag on #8, cartoon wafers, "ME WITH 8:" shown only at impact, 168 frames. Claude agreed.
+- r6 review of the v1 render ($0.12): 5 fixes (a reaction that starts neutral, a visible crumb, the grid clear of the rail, Slipkin clear of his label, the caption at (466,1195)). All applied in v2; the reaction is swapped to a GIPHY State Farm "Zoom In" clip that leans in after the stamp. The maker's mark on the reaction was dropped (the masthead logo stays on every frame).
+
+## LuckyPick pilot 1 v3 (2026-12-06)
+- r7 ($0.23): 6.0 s / 180 frames, two memes (5 celebrates, then a cut to #8 at f75), the stamp on the f120 downbeat, music and SFX prompts, the jitter table. Applied, except Kling: the fal balance is 0 and Sora isn't on this key, so the spin is real Three.js 3D with photo textures. ChatGPT accepted this in r8.
+- r8 ($0.07): ready; the only blocker is the reaction clips' rights, a risk the owner accepted. Its "hold 0/1 static" suggestion was declined because the owner asked for the flip.
+- r9 ($0.07, v4: original meme audio, Kevin MacLeod music, Slipkin poses, no "#"): ready. Its "hold 0/1 static" suggestion was declined again because the owner asked for the flip. The rights note covers a risk the owner already accepted.
+- r10 ($0.07, v5: Slipkin as a photoreal puppet rig, Dwight extended, SpinMaze-style copy): ready. The static-0/1 blocker was declined a third time on the owner's request. Used its title option 1 and its description, restyled into SpinMaze's structure.

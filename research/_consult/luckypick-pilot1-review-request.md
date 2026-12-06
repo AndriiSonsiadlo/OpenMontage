@@ -1,0 +1,7 @@
+# LuckyPick pilot 1: review the first render (round 6)
+
+Attached: three frames of the 5.6 s render (1080x1920), left to right: frame 0 (0.0 s), 1.5 s (just after the stamp), 3.5 s (hold).
+Built exactly to your round-5 plan: rule "LIKE COUNT'S LAST DIGIT / = YOUR WAFER", 3x3 cream cells on the teal board, 0/1..9 tabs, cell 5 gold rays with Slipkin and "PICK ANY", cell 8 Lucky Lab wafer at 1.3x, gold outline flash on 8 at 1.3-1.6 s, Slipkin dips toward 8, ACTUAL SIZE red double-border stamp lands at 1.67 s with a board shake and a crumb puff, the wafer springs down to about 58 px and stays tiny. Bottom panel: GIPHY "Reading Comments Can't Find It" (a man in a blue shirt pulls a laptop up to his face and squints; frozen on its first frame until the stamp, then loops). Caption "ME WITH 8:" pops in on the impact frame. Small "@LuckyPickMemes" maker's mark with the avatar at top-right of the reaction panel. Sound: whoosh on the dip, stamp thud, small shrink blip; the owner adds a trending track in CapCut.
+Measured: no black frames; integrated loudness -25 LUFS (SFX only).
+
+Questions: list the top fixes in priority order (max 6), each with an exact change (px, frames, colours). Say whether it is ready to publish after those fixes. Check readability on a phone with the Shorts UI on top (right rail, bottom title), the crumb visibility, Slipkin's readability in cell 5, the caption, and whether the reaction clip connects to the joke.
