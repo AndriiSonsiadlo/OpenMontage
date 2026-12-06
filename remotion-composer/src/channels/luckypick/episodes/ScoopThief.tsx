@@ -243,7 +243,7 @@ export const ScoopThief: React.FC = () => {
         <Audio src={staticFile(`${I}sfx_boing.wav`)} volume={0.55} />
       </Sequence>
       <Sequence from={180}>
-        <Audio src={staticFile(`${I}sfx_hiccup.wav`)} volume={0.75} />
+        <Audio src={staticFile(`${I}sfx_hiccup.wav`)} volume={0.3} />
       </Sequence>
     </AbsoluteFill>
   );
