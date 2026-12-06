@@ -1,0 +1,53 @@
+# LuckyPick channel playbook. Rules this format cannot hold are in
+# studio/channels/luckypick/director-notes.md.
+identity:
+  name: luckypick
+  category: custom
+  mood: fast, cheeky, deadpan
+  pace: fast
+  best_for: 5-second snack "pick your number" meme Shorts with a mascot payoff
+visual_language:
+  color_palette:
+    primary: ['#FFC83D', '#1FA463']
+    accent: ['#FF4D6D', '#2B59FF']
+    background: '#FFFFFF'
+    text: '#111111'
+    muted: '#8A8A8A'
+  composition: vertical 9:16; fixed 3x3 item board on top (to about y=1130), reaction panel below with one bold caption
+  texture: clean studio cutouts of food on a flat branded board; mascot Slipkin drawn in code; bold white captions with black outline
+typography:
+  headings:
+    font: Montserrat
+    weight: 900
+  body:
+    font: Montserrat
+    weight: 700
+  weight_matrix:
+    title: 900
+    heading: 900
+    body: 700
+    caption: 900
+motion:
+  animation_style: board fixed and readable on frame 0; one item-motion family per video (spin, float, wobble); Slipkin acts in cell 5 and the reaction panel
+  pacing_rules:
+    max_scene_hold_seconds: 6.5
+    min_scene_hold_seconds: 1
+    transition_duration_seconds: 0.1
+  transitions:
+  - cut
+audio:
+  voice_style: none
+  music_mood: short own loop bed; trend tracks added in the Shorts app only
+  music_volume: 0.35
+  sfx_style: one crunch or foil sting on the reveal
+asset_generation:
+  image_prompt_prefix: 'photorealistic studio product photo, one unwrapped item, pure white background, soft even light, no packaging, no brand, no text, '
+  consistency_anchors:
+  - Fixed board layout; cell 5 is Slipkin's workshop
+  - No brand packshots or AI copies of wrappers
+quality_rules:
+- Board readable on frame 0
+- 5.0 or 6.5 s loop with an invisible seam
+- Captions inside the Shorts safe area
+- Same reaction never in two uploads in a row
+- Master at -14 LUFS integrated, true peak -1.5 dBTP

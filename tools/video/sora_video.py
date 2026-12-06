@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import base64
-import mimetypes
 import os
 import time
 from pathlib import Path
@@ -174,7 +172,8 @@ class SoraVideo(BaseTool):
             reference = Path(str(reference_path))
             if not reference.exists():
                 return ToolResult(success=False, error=f"Input reference not found: {reference}")
-            payload["input_reference"] = {"image_url": self._file_to_data_uri(reference)}
+            # The SDK uploads input_reference as a multipart file; a dict is rejected (openai 3.63).
+            payload["input_reference"] = reference
 
         client = OpenAI()
         try:
@@ -269,14 +268,6 @@ class SoraVideo(BaseTool):
             return value if isinstance(value, str) else None
         value = getattr(video, "id", None)
         return value if isinstance(value, str) else None
-
-    @staticmethod
-    def _file_to_data_uri(path: Path) -> str:
-        mime_type, _ = mimetypes.guess_type(path.name)
-        if not mime_type:
-            mime_type = "application/octet-stream"
-        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-        return f"data:{mime_type};base64,{encoded}"
 
     @staticmethod
     def _write_download(content: Any, output_path: Path) -> None:

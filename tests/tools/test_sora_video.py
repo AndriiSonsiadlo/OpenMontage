@@ -121,3 +121,32 @@ def test_sora_video_executes_with_current_create_and_poll_sdk_surface(monkeypatc
     assert calls["payload"]["model"] == "sora-2"
     assert calls["payload"]["seconds"] == "4"
     assert calls["download"] == ("video_test", "video")
+
+
+def test_sora_video_sends_reference_image_as_file(monkeypatch, tmp_path):
+    from tools.video.sora_video import SoraVideo
+
+    calls = {}
+
+    class FakeVideos:
+        def create_and_poll(self, **payload):
+            calls["payload"] = payload
+            raise RuntimeError("stop after payload")
+
+    class FakeOpenAI:
+        def __init__(self):
+            self.videos = FakeVideos()
+
+    fake_openai = types.ModuleType("openai")
+    fake_openai.__version__ = "2.44.0"
+    fake_openai.OpenAI = FakeOpenAI
+    monkeypatch.setitem(sys.modules, "openai", fake_openai)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
+
+    ref = tmp_path / "ref.png"
+    ref.write_bytes(b"png")
+    SoraVideo().execute(
+        {"prompt": "spin", "operation": "image_to_video", "size": "1280x720", "seconds": "4",
+         "input_reference_path": str(ref), "output_path": str(tmp_path / "o.mp4")}
+    )
+    assert calls["payload"]["input_reference"] == ref

@@ -22,6 +22,7 @@ import { GoodSeedAvatar } from "./roadhome2/Avatar";
 import { LostSheepCast } from "./channels/goodseed/review/LostSheepCast";
 import { HillsideTest, HillsideMotion } from "./channels/goodseed/review/HillsideTest";
 import { KitSmoke, KIT_SMOKE_FRAMES } from "./channels/goodseed/smoke/KitSmoke";
+import { WaferLastDigit, WAFER_FRAMES } from "./channels/luckypick/episodes/WaferLastDigit";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
 // ---------------------------------------------------------------------------
@@ -143,6 +144,7 @@ const calculateMetadata: CalculateMetadataFunction<ExplainerProps> = async ({
 export const Root: React.FC = () => {
   return (
     <>
+      <Composition id="LuckyPickWafer" component={WaferLastDigit} durationInFrames={WAFER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GoodSeedKitSmoke" component={KitSmoke} durationInFrames={KIT_SMOKE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
       <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />

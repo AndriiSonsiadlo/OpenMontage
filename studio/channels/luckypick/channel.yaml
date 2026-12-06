@@ -1,0 +1,37 @@
+# LuckyPick Memes channel. Set up 2026-12-06 from the reference-channel study
+# (research/luckypick/analysis.md) and the ChatGPT review (research/_consult/out/luckypick-r1.md).
+# Status: pilot. Open owner decisions are listed in README.md ("Decisions waiting for you").
+schema_version: "1"
+id: luckypick
+display_name: LuckyPick Memes
+status: pilot
+language: en
+audience:
+  designation: general          # owner 2026-12-06: not Made for Kids; still assess every release honestly
+  description: Teens and adults who like snack and meme humour; not child-directed packaging
+  per_release_check: true
+ai_disclosure_default: none_stylized
+playbook: luckypick
+kit:
+  path: remotion-composer/src/channels/luckypick
+docs:
+  bible: bible.md
+  director_notes: director-notes.md
+  learnings: learnings.md
+formats:
+  short:
+    aspect: "9:16"
+    max_seconds: 60             # real target is 5-6.5 s, see director-notes.md
+    workflows: [animation]
+    budget_envelope_usd: 1.00
+defaults: {}
+generation_routes: []           # image routes for item art get added once the owner picks a provider
+qa:
+  checks: [caption_safe_area, loudness, black_frozen_frames, duration]
+  preview: {scale: 0.5, contact_sheet_fps: 4}
+publish:
+  target_alias: yt-luckypick
+  expected_channel_id: null
+  default_category: "Comedy"
+  playlists: []
+  default_visibility_on_upload: private

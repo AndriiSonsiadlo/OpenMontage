@@ -61,3 +61,7 @@ export const loadPlayfair = (style: "normal" | "italic", weights: string[]) => (
 // serves Lora italic 400 and 500). SIL OFL 1.1, licences in ../fonts.
 export const loadNunito = (weights: string[]) => ({ fontFamily: register("Nunito", nunito900Url, "normal", weights) });
 export const loadLoraItalic = (weights: string[]) => ({ fontFamily: register("Lora", loraItalicUrl, "italic", weights) });
+
+// LuckyPick kit font: Lilita One latin (Google Fonts, SIL OFL 1.1, licence in ../fonts).
+import lilitaOneUrl from "../fonts/LilitaOne-latin.woff2";
+export const loadLilitaOne = () => ({ fontFamily: register("Lilita One", lilitaOneUrl, "normal", ["400"]) });
