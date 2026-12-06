@@ -129,11 +129,12 @@ const slipkinPose = (f: number): RigPose => {
   return p;
 };
 
-// The 0/1 tab flips about once a second; the sixth flip lands on the loop seam (195 = 0).
-const SWAPS = [33, 65, 98, 130, 163];
+// The 0/1 tab flips about once a second; six flips keep "1" on both sides of the loop seam,
+// and none lands on frame 0 (the board must be readable there).
+const SWAPS = [16, 49, 81, 114, 146, 179];
 const zeroOne = (f: number) => {
   const n = SWAPS.filter((s) => f >= s).length;
-  const near = [0, ...SWAPS, END].map((s) => Math.abs(f - s)).reduce((a, b) => Math.min(a, b), 99);
+  const near = SWAPS.map((s) => Math.abs(f - s)).reduce((a, b) => Math.min(a, b), 99);
   return { digit: n % 2 ? "0" : "1", squash: near <= 2 ? [1, 0.6, 0.15][near] : 0 };
 };
 
