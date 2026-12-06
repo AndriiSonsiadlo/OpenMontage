@@ -20,7 +20,7 @@ export type SpinItem = {
 // changes, so a texture arriving after the first draw would leave the box black.
 const LOADER = new THREE.TextureLoader();
 const cache = new Map<string, THREE.Texture>();
-const loadAll = (srcs: string[]) =>
+export const loadAll = (srcs: string[]) =>
   Promise.all(
     srcs.filter((s) => !cache.has(s)).map(
       (src) =>
@@ -39,7 +39,7 @@ const loadAll = (srcs: string[]) =>
         ),
     ),
   );
-const tex = (src: string) => cache.get(src)!;
+export const tex = (src: string) => cache.get(src)!;
 
 const L = 210, HGT = 62, D = 66; // bar size in px at scale 1
 

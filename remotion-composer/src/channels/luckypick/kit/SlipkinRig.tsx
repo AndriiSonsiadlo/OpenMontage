@@ -27,6 +27,10 @@ export type RigPose = {
   magnifier: number; // 0 hidden .. 1 in the right hand
   magAngle: number; // deg
   clover: number; // extra clover swing, deg
+  slipReach?: number; // px the paper slip unrolls sideways to the right (0 = normal tongue)
+  slipAngle?: number; // deg, rotates the unrolled slip around the mouth (negative = up)
+  cheek?: number; // 0..1 right cheek bulge (a stolen scoop)
+  curl?: number; // 0..1 caramel curl poking out of the mouth
 };
 
 const R = "luckypick/rig/";
@@ -137,11 +141,27 @@ const Face: React.FC<{ p: RigPose }> = ({ p }) => {
       {p.mouth === "flat" && (
         <path d={`M ${mouth[0] - 10} ${mouth[1] + 1} L ${mouth[0] + 10} ${mouth[1] - 1}`} stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
       )}
-      {/* the paper slip, always out of the mouth (owner rule) */}
+      {/* the paper slip, always out of the mouth (owner rule); unrolls sideways when slipReach > 0 */}
+      {(p.slipReach ?? 0) > 1 ? (
+        <g transform={`rotate(${(p.slipAngle ?? 0) - p.tilt} ${mouth[0]} ${slipTop})`}>
+          <path
+            d={`M ${mouth[0] - 6} ${slipTop - 2} L ${mouth[0] + 6 + p.slipReach!} ${slipTop - 6} L ${mouth[0] + 6 + p.slipReach!} ${slipTop + 11} L ${mouth[0] - 6} ${slipTop + 15} Z`}
+            fill="#F7F2E6" stroke={INK} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke"
+          />
+          <ellipse cx={mouth[0] + 6 + p.slipReach!} cy={slipTop + 2.5} rx={5} ry={9.5} fill="#EDE4D0" stroke={INK} strokeWidth={3} />
+        </g>
+      ) : (
       <g transform={`rotate(5 ${mouth[0]} ${slipTop})`}>
         <rect x={mouth[0] - 8} y={slipTop} width={16} height={21} rx={1.5} fill="#F7F2E6" stroke="#CFC3A8" strokeWidth={1} />
         <line x1={mouth[0] - 8} y1={slipTop + 12} x2={mouth[0] + 8} y2={slipTop + 12} stroke="#E2D8C2" strokeWidth={1} />
       </g>
+      )}
+      {(p.curl ?? 0) > 0.02 && (
+        <path
+          d={`M ${mouth[0] + 8} ${mouth[1] - 2} q ${14 * p.curl!} ${-4 * p.curl!} ${18 * p.curl!} ${-16 * p.curl!} q ${3 * p.curl!} ${-10 * p.curl!} ${-7 * p.curl!} ${-9 * p.curl!}`}
+          stroke="#B8670F" strokeWidth={9} fill="none" strokeLinecap="round"
+        />
+      )}
     </svg>
   );
 };
@@ -253,6 +273,23 @@ export const SlipkinRig: React.FC<{ p: RigPose; x: number; ground: number; scale
         }}
       >
         <Img src={staticFile(`${R}body.png`)} style={{ position: "absolute", left: 0, top: 0, width: BW, height: BH, filter: "drop-shadow(0 2px 2px rgba(60,30,0,0.35))" }} />
+        {(p.cheek ?? 0) > 0.01 && (
+          <div
+            style={{
+              position: "absolute",
+              left: BW * 0.74 - 24,
+              top: BH * 0.6 - 24,
+              width: 48,
+              height: 48,
+              borderRadius: "50%",
+              overflow: "hidden",
+              transform: `scale(${1 + 0.85 * p.cheek!})`,
+              boxShadow: `0 ${3 * p.cheek!}px ${5 * p.cheek!}px rgba(80,40,0,${0.35 * p.cheek!})`,
+            }}
+          >
+            <Img src={staticFile(`${R}body.png`)} style={{ position: "absolute", left: -(BW * 0.74 - 24), top: -(BH * 0.6 - 24), width: BW, height: BH }} />
+          </div>
+        )}
         <Face p={p} />
       </div>
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>

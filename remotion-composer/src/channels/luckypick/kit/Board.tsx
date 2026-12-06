@@ -46,18 +46,32 @@ export const outlined = (px: number): React.CSSProperties => ({
   textShadow: `0 ${Math.round(px * 0.06)}px 0 ${C.ink}`,
 });
 
+// Per-Short layout (owner, 2026-12-06): each Short authors small differences (split height, row
+// spacing, per-cell offsets) so boards are not pixel-identical. Defaults are Short 1's values.
+export type Layout = {
+  boardBottom: number;
+  cols: number[];
+  rows: number[];
+  cellH: number;
+  jitter: typeof JITTER;
+};
+export const DEFAULT_LAYOUT: Layout = { boardBottom: BOARD_BOTTOM, cols: COLS, rows: ROWS, cellH: CELL_H, jitter: JITTER };
+
 // Cell index 0..8 in reading order; digit labels "0/1", "2" ... "9".
-export const cellCenter = (i: number) => ({ x: COLS[i % 3] + JITTER[i].dx, y: ROWS[Math.floor(i / 3)] + JITTER[i].dy });
-export const cellXY = (i: number) => {
-  const c = cellCenter(i);
-  return { x: c.x - CELL / 2, y: c.y - CELL_H / 2 };
+export const cellCenter = (i: number, L: Layout = DEFAULT_LAYOUT) => ({
+  x: L.cols[i % 3] + L.jitter[i].dx,
+  y: L.rows[Math.floor(i / 3)] + L.jitter[i].dy,
+});
+export const cellXY = (i: number, L: Layout = DEFAULT_LAYOUT) => {
+  const c = cellCenter(i, L);
+  return { x: c.x - CELL / 2, y: c.y - L.cellH / 2 };
 };
 export const DIGITS = ["0/1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
-export const BoardBackground: React.FC = () => (
+export const BoardBackground: React.FC<{ height?: number }> = ({ height = BOARD_BOTTOM }) => (
   <AbsoluteFill
     style={{
-      height: BOARD_BOTTOM,
+      height,
       background: `radial-gradient(ellipse 80% 70% at 50% 40%, ${C.teal}, ${C.tealDeep})`,
     }}
   />
@@ -91,13 +105,14 @@ export const ChannelBadge: React.FC = () => (
 );
 
 // Faint handle over the meme panel, against re-uploads (like CerealMemes' over-meme mark).
-export const MemeWatermark: React.FC<{ top: number }> = ({ top }) => (
+export const MemeWatermark: React.FC<{ top: number; left?: number }> = ({ top, left }) => (
   <div
     style={{
       position: "absolute",
       top,
-      width: W,
-      textAlign: "center",
+      left: left ?? 0,
+      width: left === undefined ? W : undefined,
+      textAlign: left === undefined ? "center" : "left",
       fontFamily: HEAD,
       fontSize: 64,
       color: "rgba(255,255,255,0.22)",
@@ -171,9 +186,10 @@ export const CellFrame: React.FC<{
   digit?: string; // overrides the default tab text (the 0/1 flip)
   squash?: number;
   dy?: number; // local recoil
+  layout?: Layout;
   children?: React.ReactNode;
-}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, children }) => {
-  const { x, y } = cellXY(i);
+}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
+  const { x, y } = cellXY(i, layout);
   return (
     <div
       style={{
@@ -181,7 +197,7 @@ export const CellFrame: React.FC<{
         left: x,
         top: y + dy,
         width: CELL,
-        height: CELL_H,
+        height: layout.cellH,
         borderRadius: 28,
         background: bg,
         boxShadow: `0 6px 0 ${C.ink}55, 0 0 0 ${outline * 10}px rgba(255,200,61,${outline}), inset 0 0 0 4px rgba(255,176,32,${rim})`,
