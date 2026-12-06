@@ -30,7 +30,8 @@ Sources: research/luckypick/analysis.md (data from 9 reference channels) and res
 - Write `0/1`, never `01`.
 - The bonus cell (often 5) has its own effect. Slipkin's cell and action change per Short (see above).
 - Item motion: every item spins (owner, 2026-12-06), each at a different phase so they never all turn edge-on at once.
-- Keep the layout fixed so returning viewers know where to look. Change the split height only when the content needs it (12-cell birthday board, a tall reaction).
+- Keep the grid order, masthead, digit tabs and caption style fixed so returning viewers know where to look.
+- Small per-Short layout differences (owner, 2026-12-06): every Short authors its own small changes against the last one: board/meme split height (a few dozen px), row spacing and cell height, caption bar height, watermark position, and a fresh per-cell offset table (kit `Layout` in Board.tsx). Values are written into the episode file, never random per frame or per render. Keep them small; this keeps boards from looking pixel-identical, and it does not change YPP review (see README).
 
 ## Reaction (bottom part)
 - Board ends at about y=1130; the reaction fills the rest.
@@ -42,7 +43,7 @@ Sources: research/luckypick/analysis.md (data from 9 reference channels) and res
 
 ## Timing
 - 150 frames (5.0 s) by default; 195 frames (6.5 s) when a second reaction earns the time; 12-cell boards may need more.
-- Duration follows the content. No random millisecond jitter or random layout shifts: they do not change what a reviewer sees, and they confuse viewers.
+- Duration follows the content. No random millisecond jitter, and no layout shifts inside a Short: layout changes are authored once per Short (see Board).
 - The loop seam has to be invisible: the last frame leads into frame 0's pose. Put the sound sting on the reveal, not on the seam.
 
 ## Items
