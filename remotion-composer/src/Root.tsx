@@ -24,6 +24,7 @@ import { HillsideTest, HillsideMotion } from "./channels/goodseed/review/Hillsid
 import { KitSmoke, KIT_SMOKE_FRAMES } from "./channels/goodseed/smoke/KitSmoke";
 import { WaferLastDigit, WAFER_FRAMES } from "./channels/luckypick/episodes/WaferLastDigit";
 import { ScoopThief, SCOOP_FRAMES } from "./channels/luckypick/episodes/ScoopThief";
+import { OneFry, FRY_FRAMES } from "./channels/luckypick/episodes/OneFry";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
 // ---------------------------------------------------------------------------
@@ -147,6 +148,7 @@ export const Root: React.FC = () => {
     <>
       <Composition id="LuckyPickWafer" component={WaferLastDigit} durationInFrames={WAFER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LuckyPickScoopThief" component={ScoopThief} durationInFrames={SCOOP_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickOneFry" component={OneFry} durationInFrames={FRY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GoodSeedKitSmoke" component={KitSmoke} durationInFrames={KIT_SMOKE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
       <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />

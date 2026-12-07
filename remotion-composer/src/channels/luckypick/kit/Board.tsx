@@ -187,8 +187,9 @@ export const CellFrame: React.FC<{
   squash?: number;
   dy?: number; // local recoil
   layout?: Layout;
+  labelSize?: number; // smaller type for long real flavour names
   children?: React.ReactNode;
-}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
+}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, labelSize = 34, children }) => {
   const { x, y } = cellXY(i, layout);
   return (
     <div
@@ -214,7 +215,7 @@ export const CellFrame: React.FC<{
           textAlign: "center",
           fontFamily: BODY,
           fontWeight: 900,
-          fontSize: 34,
+          fontSize: labelSize,
           color: C.ink,
           zIndex: 5,
         }}

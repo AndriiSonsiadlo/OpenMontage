@@ -157,3 +157,7 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Request: research/_consult/luckypick-batch5-request.md; reply: out/luckypick-batch5.md (gpt-6.2-astra, $0.20).
 - Agreed: one meme on four of five; doughnut hole-in-one, pizza fights back, pickle soda, one-fry portion, waving lime jelly.
 - Owner overrides: Short 7 keeps the like count's last digit (not battery); every board readable on frame 0 (soda label not turned away).
+
+## LuckyPick Short 6: one fry (2026-12-07)
+- r1 plan (lp6-plan, $0.08): AGREE WITH CHANGES. Taken: the machine's belt feeds the loaded boat out and an empty one in on "MORE?!" (Claude's retraction read as taking the prize away; hands stay off), a fixed "PORTION CAM: 9" inset instead of a board push-in, landing at f42 with a hold to f59, keep Bumble and 195 frames, no count or price on 9, feed SFX instead of a vacuum. Declined (owner rule): stationary boats; every item moves, so each boat swings on its spot.
+- r2 frame review (lp6-review, contact sheet v1): AGREE WITH CHANGES. Applied: cam push stops at the landing, quote subtitles under "ME WITH 9:" ("Please, sir..." / "...I want some more." / "MORE?!"), setup louder (now -18.5 LUFS) with the waltz ducked around the tik, gold highlight on 9 from f16, neighbour cell masked in the cam, fry kept left of x=900. Declined: moving the gold off cell 5 (channel signature; we added the 9 outline instead). Used its description structure and a variant of its title; cover at 1.73 s.
