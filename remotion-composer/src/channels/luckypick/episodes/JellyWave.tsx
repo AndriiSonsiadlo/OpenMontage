@@ -314,7 +314,7 @@ export const JellyWave: React.FC = () => {
         <Audio src={staticFile(`${J}sfx_settle.wav`)} volume={0.18} />
       </Sequence>
       <Sequence from={SEAT - 1} durationInFrames={END - SEAT + 1}>
-        <Audio src={staticFile(`${J}sfx_slap.wav`)} volume={0.55} />
+        <Audio src={staticFile(`${J}sfx_slap.wav`)} volume={(t) => interpolate(t, [0, 4, 8], [0.55, 0.55, 0], clamp)} />
       </Sequence>
     </AbsoluteFill>
   );
