@@ -1,0 +1,7 @@
+**Pizza — FIX.** At f96 the server grazes the first “B” in “BBQ Chicken.” Shift its path slightly left at label height; crossing the Hawaiian slice is fine. The hat clears the rule line, and nothing looks cut off. “Mine?” → “MINE!” reads muted as a tug-of-war, but f96 alone looks like Slipkin wants the *slice*. Make sure the hat is visibly off his head and attached to the cheese strand for a beat before it snaps back. No seam caption needed.
+
+**Fries — BLOCKER.** The Sea Salt tab reads **0**, not **1**, at f97. Fix the tab before upload. The pipe clears the labels, and I see no cut-off prop. “MORE?!” sets up the joke muted, but a still can’t distinguish suction from delivery. Check that the fry visibly reverses direction and disappears into the nozzle; that sells the punchline better than another caption.
+
+**Jell-O Jackpot — BLOCKER.** Strawberry’s tab reads **0 at f30 and 1 at f72**. Lock it to 1 throughout; only the boxes should spin. Otherwise this is the clearest muted payoff: LUCKY and UNLUCKY are both readable at the supplied phone-scale size, and “He chose poorly” lands with the outline on 9. No visible label collision or cut-off; the edge-on Berry Blue box reads as rotation.
+
+**Shared rule check:** The boards say “last digit,” but none explains a result ending in 0. If 0 means free choice, add “0 = pick any” to the rule line. The stills support the clearance checks above, not full-motion clearance or exact gold timing.
