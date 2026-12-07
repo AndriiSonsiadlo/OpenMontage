@@ -17,6 +17,7 @@ export type SpinItem = {
   dims?: [number, number, number]; // box width, height, depth in px at scale 1 (default: the 210x62x66 bar)
   back?: string; // back-face texture (default: side); real packages have a different back
   pitch?: number; // camera tilt in radians (default 0.42; boxes standing upright read better near 0.15)
+  angle?: number; // radians, overrides the turntable (episodes that drive the turn themselves, e.g. slot reels)
   hold?: number; // 0 = even turn; 0.5-1 = rest front-on, then one smooth full turn mid-period (stagger phases within the rest)
 };
 
@@ -58,7 +59,7 @@ const Bar: React.FC<{ it: SpinItem; frame: number; period: number; height: numbe
   // hold > 0: rest front-on (a slight sway) for the first and last hold*0.4 of the period, one smooth full turn between.
   const a = (it.hold ?? 0) * 0.4;
   const u = Math.min(1, Math.max(0, (t - a) / (1 - 2 * a)));
-  const angle = a > 0 ? (u * u * (3 - 2 * u)) * Math.PI * 2 + 0.12 * Math.sin(t * Math.PI * 4) : t * Math.PI * 2;
+  const angle = it.angle !== undefined ? it.angle : a > 0 ? (u * u * (3 - 2 * u)) * Math.PI * 2 + 0.12 * Math.sin(t * Math.PI * 4) : t * Math.PI * 2;
   const s = it.scale ?? 1;
   return (
     <group position={[it.x - 540, height / 2 - it.y, 0]} rotation={[0, 0, (-(it.tilt ?? 0) * Math.PI) / 180]} scale={[s, s, s]}>
