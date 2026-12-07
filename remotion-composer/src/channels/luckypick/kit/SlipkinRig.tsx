@@ -3,6 +3,7 @@
 // An episode passes a pose for the current frame; build poses with `mixPose` between keyframes.
 import React from "react";
 import { Easing, Img, interpolate, staticFile } from "remotion";
+import { HEAD } from "./Board";
 
 export type Glove = "open" | "fist" | "point";
 export type Mouth = "smile" | "grin" | "o" | "flat";
@@ -29,6 +30,9 @@ export type RigPose = {
   clover: number; // extra clover swing, deg
   slipReach?: number; // px the paper slip unrolls sideways to the right (0 = normal tongue)
   slipAngle?: number; // deg, rotates the unrolled slip around the mouth (negative = up)
+  slipText?: string; // mode B fortune slip: a larger paper card hangs from the mouth with this message
+  slipFlip?: number; // 0..1 the card turns edge-on (1 = edge-on, text hidden) while the message changes
+  slipColor?: string; // message ink (default dark ink)
   cheek?: number; // 0..1 right cheek bulge (a stolen scoop)
   curl?: number; // 0..1 caramel curl poking out of the mouth
   rgs?: number; // right glove scale (a wave that must read at phone size)
@@ -142,8 +146,18 @@ const Face: React.FC<{ p: RigPose }> = ({ p }) => {
       {p.mouth === "flat" && (
         <path d={`M ${mouth[0] - 10} ${mouth[1] + 1} L ${mouth[0] + 10} ${mouth[1] - 1}`} stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
       )}
-      {/* the paper slip, always out of the mouth (owner rule); unrolls sideways when slipReach > 0 */}
-      {(p.slipReach ?? 0) > 1 ? (
+      {/* the paper slip, always out of the mouth (owner rule); a message card in mode B, unrolls sideways when slipReach > 0 */}
+      {p.slipText ? (
+        <g transform={`rotate(${-p.tilt * 0.6} ${mouth[0]} ${slipTop})`}>
+          <g transform={`translate(${mouth[0]} 0) scale(${Math.max(0.04, 1 - (p.slipFlip ?? 0))} 1) translate(${-mouth[0]} 0)`}>
+            <rect x={mouth[0] - 62} y={slipTop + 2} width={124} height={44} rx={3} fill="#FBF7EC" stroke={INK} strokeWidth={3.5} />
+            <text x={mouth[0]} y={slipTop + 34} textAnchor="middle" fontFamily={HEAD} fontSize={p.slipText.length > 6 ? 26 : 30} fill={p.slipColor ?? INK} letterSpacing={1}>
+              {p.slipText}
+            </text>
+          </g>
+          <rect x={mouth[0] - 7} y={slipTop - 2} width={14} height={7} rx={2} fill="#F7F2E6" stroke="#CFC3A8" strokeWidth={1} />
+        </g>
+      ) : (p.slipReach ?? 0) > 1 ? (
         <g transform={`rotate(${(p.slipAngle ?? 0) - p.tilt} ${mouth[0]} ${slipTop})`}>
           <path
             d={`M ${mouth[0] - 6} ${slipTop - 2} L ${mouth[0] + 6 + p.slipReach!} ${slipTop - 6} L ${mouth[0] + 6 + p.slipReach!} ${slipTop + 11} L ${mouth[0] - 6} ${slipTop + 15} Z`}
