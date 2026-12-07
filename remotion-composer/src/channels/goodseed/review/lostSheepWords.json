@@ -1,0 +1,595 @@
+{
+ "s10": [
+  {
+   "text": "Rejoice",
+   "start": 0.213,
+   "end": 0.56
+  },
+  {
+   "text": "with",
+   "start": 0.608,
+   "end": 0.8
+  },
+  {
+   "text": "me;",
+   "start": 0.88,
+   "end": 1.2
+  },
+  {
+   "text": "for",
+   "start": 1.24,
+   "end": 1.36
+  },
+  {
+   "text": "I",
+   "start": 1.48,
+   "end": 1.6
+  },
+  {
+   "text": "have",
+   "start": 1.648,
+   "end": 1.84
+  },
+  {
+   "text": "found",
+   "start": 1.893,
+   "end": 2.16
+  },
+  {
+   "text": "my",
+   "start": 2.24,
+   "end": 2.4
+  },
+  {
+   "text": "sheep",
+   "start": 2.467,
+   "end": 2.8
+  },
+  {
+   "text": "which",
+   "start": 2.84,
+   "end": 3.04
+  },
+  {
+   "text": "was",
+   "start": 3.08,
+   "end": 3.2
+  },
+  {
+   "text": "lost.",
+   "start": 3.28,
+   "end": 3.68
+  }
+ ],
+ "s2": [
+  {
+   "text": "That",
+   "start": 0.0,
+   "end": 0.24
+  },
+  {
+   "text": "morning,",
+   "start": 0.29,
+   "end": 0.72
+  },
+  {
+   "text": "the",
+   "start": 0.74,
+   "end": 0.8
+  },
+  {
+   "text": "shepherd",
+   "start": 0.844,
+   "end": 1.2
+  },
+  {
+   "text": "had",
+   "start": 1.26,
+   "end": 1.44
+  },
+  {
+   "text": "a",
+   "start": 1.48,
+   "end": 1.52
+  },
+  {
+   "text": "hundred",
+   "start": 1.57,
+   "end": 1.92
+  },
+  {
+   "text": "sheep.",
+   "start": 1.973,
+   "end": 2.32
+  },
+  {
+   "text": "They",
+   "start": 2.416,
+   "end": 2.8
+  },
+  {
+   "text": "grazed",
+   "start": 2.864,
+   "end": 3.2
+  },
+  {
+   "text": "beside",
+   "start": 3.257,
+   "end": 3.6
+  },
+  {
+   "text": "the",
+   "start": 3.62,
+   "end": 3.68
+  },
+  {
+   "text": "stream.",
+   "start": 3.749,
+   "end": 4.52
+  },
+  {
+   "text": "A",
+   "start": 4.7,
+   "end": 4.88
+  },
+  {
+   "text": "blue",
+   "start": 4.928,
+   "end": 5.12
+  },
+  {
+   "text": "butterfly",
+   "start": 5.176,
+   "end": 5.68
+  },
+  {
+   "text": "floated",
+   "start": 5.73,
+   "end": 6.08
+  },
+  {
+   "text": "by,",
+   "start": 6.187,
+   "end": 6.48
+  },
+  {
+   "text": "and",
+   "start": 6.52,
+   "end": 6.64
+  },
+  {
+   "text": "one",
+   "start": 6.74,
+   "end": 7.04
+  },
+  {
+   "text": "little",
+   "start": 7.086,
+   "end": 7.36
+  },
+  {
+   "text": "lamb",
+   "start": 7.44,
+   "end": 7.76
+  },
+  {
+   "text": "followed",
+   "start": 7.804,
+   "end": 8.16
+  },
+  {
+   "text": "it...",
+   "start": 8.213,
+   "end": 8.88
+  },
+  {
+   "text": "farther",
+   "start": 8.94,
+   "end": 9.36
+  },
+  {
+   "text": "and",
+   "start": 9.42,
+   "end": 9.6
+  },
+  {
+   "text": "farther",
+   "start": 9.67,
+   "end": 10.16
+  },
+  {
+   "text": "from",
+   "start": 10.208,
+   "end": 10.4
+  },
+  {
+   "text": "the",
+   "start": 10.42,
+   "end": 10.48
+  },
+  {
+   "text": "flock.",
+   "start": 10.56,
+   "end": 11.52
+  },
+  {
+   "text": "Ninety-eight.",
+   "start": 12.21,
+   "end": 13.44
+  }
+ ],
+ "s3": [
+  {
+   "text": "Ninety-nine...",
+   "start": 0.21,
+   "end": 1.76
+  },
+  {
+   "text": "He",
+   "start": 1.813,
+   "end": 1.92
+  },
+  {
+   "text": "waited",
+   "start": 1.977,
+   "end": 2.32
+  },
+  {
+   "text": "for",
+   "start": 2.4,
+   "end": 2.64
+  },
+  {
+   "text": "one",
+   "start": 2.7,
+   "end": 2.88
+  },
+  {
+   "text": "more.",
+   "start": 2.96,
+   "end": 3.36
+  },
+  {
+   "text": "One",
+   "start": 4.965,
+   "end": 5.04
+  },
+  {
+   "text": "short.",
+   "start": 5.133,
+   "end": 6.4
+  }
+ ],
+ "s4": [
+  {
+   "text": "Through",
+   "start": 0.0,
+   "end": 0.16
+  },
+  {
+   "text": "the",
+   "start": 0.2,
+   "end": 0.32
+  },
+  {
+   "text": "pines",
+   "start": 0.36,
+   "end": 0.88
+  },
+  {
+   "text": "and",
+   "start": 0.94,
+   "end": 1.12
+  },
+  {
+   "text": "over",
+   "start": 1.168,
+   "end": 1.36
+  },
+  {
+   "text": "the",
+   "start": 1.4,
+   "end": 1.52
+  },
+  {
+   "text": "sand",
+   "start": 1.6,
+   "end": 1.92
+  },
+  {
+   "text": "he",
+   "start": 1.973,
+   "end": 2.08
+  },
+  {
+   "text": "went.",
+   "start": 2.144,
+   "end": 2.48
+  },
+  {
+   "text": "By",
+   "start": 2.693,
+   "end": 3.12
+  },
+  {
+   "text": "the",
+   "start": 3.16,
+   "end": 3.28
+  },
+  {
+   "text": "lake,",
+   "start": 3.36,
+   "end": 3.92
+  },
+  {
+   "text": "all",
+   "start": 4.0,
+   "end": 4.24
+  },
+  {
+   "text": "he",
+   "start": 4.293,
+   "end": 4.4
+  },
+  {
+   "text": "heard",
+   "start": 4.453,
+   "end": 4.72
+  },
+  {
+   "text": "was",
+   "start": 4.8,
+   "end": 5.04
+  },
+  {
+   "text": "rain.",
+   "start": 5.136,
+   "end": 5.52
+  }
+ ],
+ "s5": [
+  {
+   "text": "There",
+   "start": 0.267,
+   "end": 0.32
+  },
+  {
+   "text": "was",
+   "start": 0.44,
+   "end": 0.8
+  },
+  {
+   "text": "his",
+   "start": 0.84,
+   "end": 0.96
+  },
+  {
+   "text": "lamb.",
+   "start": 1.056,
+   "end": 2.08
+  }
+ ],
+ "s7": [
+  {
+   "text": "And",
+   "start": 0.145,
+   "end": 0.16
+  },
+  {
+   "text": "when",
+   "start": 0.208,
+   "end": 0.4
+  },
+  {
+   "text": "he",
+   "start": 0.453,
+   "end": 0.56
+  },
+  {
+   "text": "hath",
+   "start": 0.592,
+   "end": 0.72
+  },
+  {
+   "text": "found",
+   "start": 0.787,
+   "end": 1.12
+  },
+  {
+   "text": "it,",
+   "start": 1.147,
+   "end": 1.44
+  },
+  {
+   "text": "he",
+   "start": 1.493,
+   "end": 1.6
+  },
+  {
+   "text": "layeth",
+   "start": 1.66,
+   "end": 2.0
+  },
+  {
+   "text": "it",
+   "start": 2.053,
+   "end": 2.16
+  },
+  {
+   "text": "on",
+   "start": 2.213,
+   "end": 2.32
+  },
+  {
+   "text": "his",
+   "start": 2.38,
+   "end": 2.56
+  },
+  {
+   "text": "shoulders,",
+   "start": 2.608,
+   "end": 3.2
+  },
+  {
+   "text": "rejoicing.",
+   "start": 3.264,
+   "end": 3.92
+  }
+ ],
+ "s8": [
+  {
+   "text": "And",
+   "start": 0.0,
+   "end": 0.16
+  },
+  {
+   "text": "when",
+   "start": 0.192,
+   "end": 0.32
+  },
+  {
+   "text": "he",
+   "start": 0.373,
+   "end": 0.48
+  },
+  {
+   "text": "cometh",
+   "start": 0.52,
+   "end": 0.8
+  },
+  {
+   "text": "home,",
+   "start": 0.864,
+   "end": 1.36
+  }
+ ],
+ "s9": [
+  {
+   "text": "he",
+   "start": 0.0,
+   "end": 0.08
+  },
+  {
+   "text": "calleth",
+   "start": 0.133,
+   "end": 0.48
+  },
+  {
+   "text": "together",
+   "start": 0.524,
+   "end": 0.88
+  },
+  {
+   "text": "his",
+   "start": 0.92,
+   "end": 1.04
+  },
+  {
+   "text": "friends",
+   "start": 1.11,
+   "end": 1.6
+  },
+  {
+   "text": "and",
+   "start": 1.68,
+   "end": 1.92
+  },
+  {
+   "text": "neighbours,",
+   "start": 1.964,
+   "end": 2.56
+  },
+  {
+   "text": "saying",
+   "start": 2.606,
+   "end": 2.88
+  },
+  {
+   "text": "unto",
+   "start": 2.928,
+   "end": 3.12
+  },
+  {
+   "text": "them,",
+   "start": 3.152,
+   "end": 3.44
+  }
+ ],
+ "s3b": [
+  {
+   "text": "So",
+   "start": 0.147,
+   "end": 0.16
+  },
+  {
+   "text": "he",
+   "start": 0.267,
+   "end": 0.48
+  },
+  {
+   "text": "left",
+   "start": 0.544,
+   "end": 0.8
+  },
+  {
+   "text": "the",
+   "start": 0.84,
+   "end": 0.96
+  },
+  {
+   "text": "ninety",
+   "start": 1.029,
+   "end": 1.44
+  },
+  {
+   "text": "and",
+   "start": 1.48,
+   "end": 1.6
+  },
+  {
+   "text": "nine...",
+   "start": 1.68,
+   "end": 2.8
+  },
+  {
+   "text": "and",
+   "start": 2.82,
+   "end": 2.88
+  },
+  {
+   "text": "went",
+   "start": 2.944,
+   "end": 3.2
+  },
+  {
+   "text": "after",
+   "start": 3.267,
+   "end": 3.6
+  },
+  {
+   "text": "the",
+   "start": 3.72,
+   "end": 4.08
+  },
+  {
+   "text": "one",
+   "start": 4.18,
+   "end": 4.48
+  },
+  {
+   "text": "which",
+   "start": 4.533,
+   "end": 4.8
+  },
+  {
+   "text": "was",
+   "start": 4.84,
+   "end": 4.96
+  },
+  {
+   "text": "lost.",
+   "start": 5.072,
+   "end": 5.6
+  }
+ ]
+}

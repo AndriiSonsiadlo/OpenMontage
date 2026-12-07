@@ -1,0 +1,109 @@
+[
+ {
+  "id": "thunder1",
+  "at": 0.0,
+  "vol": 0.9
+ },
+ {
+  "id": "growl1",
+  "at": 0.15,
+  "vol": 1.0
+ },
+ {
+  "id": "bleat1",
+  "at": 1.3,
+  "vol": 0.9
+ },
+ {
+  "id": "birds",
+  "at": 2.3,
+  "vol": 0.45
+ },
+ {
+  "id": "shimmer",
+  "at": 7.6,
+  "vol": 0.35
+ },
+ {
+  "id": "sheep",
+  "at": 14.6,
+  "vol": 0.4
+ },
+ {
+  "id": "gate",
+  "at": 24.6,
+  "vol": 0.8
+ },
+ {
+  "id": "lantern",
+  "at": 25.3,
+  "vol": 0.7
+ },
+ {
+  "id": "crickets",
+  "at": 27.5,
+  "vol": 0.4
+ },
+ {
+  "id": "wind",
+  "at": 30.6,
+  "vol": 0.6
+ },
+ {
+  "id": "heron",
+  "at": 35.3,
+  "vol": 0.5
+ },
+ {
+  "id": "thunder2",
+  "at": 38.6,
+  "vol": 0.85
+ },
+ {
+  "id": "hooves",
+  "at": 39.4,
+  "vol": 0.6
+ },
+ {
+  "id": "rain",
+  "at": 37.4,
+  "vol": 0.35
+ },
+ {
+  "id": "bleat2",
+  "at": 43.4,
+  "vol": 0.9
+ },
+ {
+  "id": "chime",
+  "at": 48.57,
+  "vol": 0.4
+ },
+ {
+  "id": "bell",
+  "at": 53.87,
+  "vol": 0.45
+ },
+ {
+  "id": "crowd",
+  "at": 59.27,
+  "vol": 0.45
+ },
+ {
+  "id": "cheer",
+  "at": 64.47,
+  "vol": 0.55
+ },
+ {
+  "id": "rain2",
+  "file": "rain",
+  "at": 41.2,
+  "vol": 0.3
+ },
+ {
+  "id": "rain3",
+  "file": "rain",
+  "at": 46.27,
+  "vol": 0.25
+ }
+]

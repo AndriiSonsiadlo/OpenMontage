@@ -19,8 +19,11 @@ import { RoadHome, RH_DURATION, RH_FPS } from "./roadhome/RoadHome";
 import { CastTest } from "./roadhome2/CastTest";
 import { RoadHome2, RH2_DURATION, RH2_FPS } from "./roadhome2/RoadHome2";
 import { GoodSeedAvatar } from "./roadhome2/Avatar";
-import { LostSheepCast } from "./channels/goodseed/review/LostSheepCast";
+import { LostSheepShort, LostSheepThumb, SHORT_FRAMES } from "./channels/goodseed/review/LostSheepShort";
+import { LostSheepCast, LostSheepCast2, LostSheepCast3 } from "./channels/goodseed/review/LostSheepCast";
 import { HillsideTest, HillsideMotion } from "./channels/goodseed/review/HillsideTest";
+import { LostSheepV2, V2_FRAMES } from "./channels/goodseed/review/LostSheepV2";
+import { LostSheepSample, SAMPLE_FRAMES } from "./channels/goodseed/review/LostSheepSample";
 import { KitSmoke, KIT_SMOKE_FRAMES } from "./channels/goodseed/smoke/KitSmoke";
 import { WaferLastDigit, WAFER_FRAMES } from "./channels/luckypick/episodes/WaferLastDigit";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
@@ -148,8 +151,14 @@ export const Root: React.FC = () => {
       <Composition id="GoodSeedKitSmoke" component={KitSmoke} durationInFrames={KIT_SMOKE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
       <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />
+      <Composition id="LostSheepSample" component={LostSheepSample} durationInFrames={SAMPLE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="HillsideMotion" component={HillsideMotion} durationInFrames={90} fps={30} width={1080} height={1920} />
       <Composition id="HillsideTest" component={HillsideTest} durationInFrames={8} fps={30} width={1080} height={1920} />
+      <Composition id="LostSheepCast2" component={LostSheepCast2} durationInFrames={1} fps={30} width={1920} height={1140} />
+      <Composition id="LostSheepThumb" component={LostSheepThumb} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ frame: 1680, zoom: 1.9 }} />
+      <Composition id="LostSheepV2" component={LostSheepV2} durationInFrames={V2_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LostSheepShort" component={LostSheepShort} durationInFrames={SHORT_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LostSheepCast3" component={LostSheepCast3} durationInFrames={1} fps={30} width={2880} height={570} />
       <Composition id="LostSheepCast" component={LostSheepCast} durationInFrames={1} fps={30} width={1920} height={1140} />
       <Composition id="CastTest" component={CastTest} durationInFrames={1} fps={30} width={1080} height={1100} />
       <Composition id="RoadHome" component={RoadHome} durationInFrames={RH_DURATION} fps={RH_FPS} width={1080} height={1920} defaultProps={{ musicSrc: null as string | null, musicDb: -8, duckDb: -20 }} />

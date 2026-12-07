@@ -7,7 +7,7 @@ import { drawPerson, Look } from "./cast";
 import { drawLamb } from "./animals";
 
 export let HOOVES: number[][] = [[118, 440], [482, 440]];
-export const drawCarry = (p: Pen, L: Look, o: { expr?: string; lambMood?: string; mode?: "stand" | "walk"; phase?: number; blink?: number; lambBlink?: number; dirty?: number } = {}) => {
+export const drawCarry = (p: Pen, L: Look, o: { expr?: string; lambMood?: string; mode?: "stand" | "walk"; phase?: number; blink?: number; lambBlink?: number; dirty?: number; lantern?: boolean } = {}) => {
   const g = p.g;
   // 1. the lamb first, BEHIND the shepherd: lying across both shoulders, wider than his head,
   //    its head out to screen right at shoulder height so both faces stay clear.
@@ -19,7 +19,7 @@ export const drawCarry = (p: Pen, L: Look, o: { expr?: string; lambMood?: string
   drawPerson(p, L, {
     expr: o.expr ?? "joy", mode: o.mode ?? "stand", phase: o.phase ?? 0, blink: o.blink ?? 0,
     armL: { e: [-0.5, 0.45], h: [-0.52, 0.02], front: true },
-    armR: { e: [0.5, 0.45], h: [0.52, 0.02], front: true },
+    armR: { e: [0.5, 0.45], h: [0.52, 0.02], front: true, prop: o.lantern ? "lantern" : undefined },
   });
   // 3. the lamb's front and back hooves, gathered in his hands
   // a stretch of lamb leg above each cupped hand and the hoof peeking below it, so the grip reads

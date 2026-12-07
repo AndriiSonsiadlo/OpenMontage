@@ -59,7 +59,9 @@ Object.assign(FACE, {
 // ---------------------------------------------------------------------------
 // Props held in a hand (drawn in front of the body)
 // ---------------------------------------------------------------------------
-export type PropK = "staff" | "envelope" | "glass" | "phone" | "plate" | "pan" | "fork" | "pitchfork" | "goblet" | "fiddle" | "bread" | "sponge" | null;
+export type PropK = "staff" | "envelope" | "glass" | "phone" | "plate" | "pan" | "fork" | "pitchfork" | "goblet" | "fiddle" | "bread" | "sponge" | "lantern" | null;
+/** where the last drawn prop sits in design units (the story places world light on the drawn lantern) */
+export const PROP_AT: Record<string, P2> = {};
 const drawProp = (p: Pen, k: PropK, [hx, hy]: P2, u: number, ow: number) => {
   switch (k) {
     case "staff": { // a shepherd's crook, taller than the man, hook at the top
@@ -67,6 +69,15 @@ const drawProp = (p: Pen, k: PropK, [hx, hy]: P2, u: number, ow: number) => {
       p.stroke([[hx + 4 * u, hy + 330 * u], [hx - 4 * u, hy - 300 * u]], 8 * u, "#8a5a32");
       const hook: P2[] = []; for (let i = 0; i <= 14; i++) { const t = Math.PI * (i / 14); hook.push([hx - 4 * u + 26 * u - Math.cos(t) * 26 * u, hy - 300 * u - Math.sin(t) * 30 * u]); }
       p.stroke(hook, 13 * u, INK); p.stroke(hook, 8 * u, "#8a5a32");
+      return;
+    }
+    case "lantern": { // an oil lantern hanging from the hand; its light is added in the world by the shot
+      PROP_AT.lantern = [hx, hy + 52 * u];
+      p.stroke([[hx, hy], [hx, hy + 26 * u]], 3 * u, INK);
+      p.poly([[hx - 16 * u, hy + 30 * u], [hx + 16 * u, hy + 30 * u], [hx + 9 * u, hy + 20 * u], [hx - 9 * u, hy + 20 * u]], "#4a3a2a", ow * 0.5);
+      p.poly(rrect(hx - 14 * u, hy + 30 * u, hx + 14 * u, hy + 72 * u, 4 * u), "#ffd27a", ow * 0.6);
+      p.ell(hx, hy + 52 * u, 7 * u, 12 * u, "#fff6d0", 0);
+      p.stroke([[hx - 15 * u, hy + 72 * u], [hx + 15 * u, hy + 72 * u]], 6 * u, "#4a3a2a");
       return;
     }
     case "envelope": {
@@ -208,13 +219,14 @@ export const drawPerson = (p: Pen, L: Look, o: PersonOpts = {}) => {
       }
     }
   } else {
-    const Lf = walk ? 34 : run ? (facing ? 150 : 95) : 0;
+    const Lf = walk ? (facing ? 40 : 34) : run ? (facing ? 150 : 95) : 0;
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
       const up = Math.max(0, Math.sin(two * (phase + ph))) * Lf;
       const kick = run ? Math.cos(two * (phase + ph)) * 26 * u : 0;
       const fwd = run && facing ? facing : 0;
-      const hx = 300 + side * 15 * u, fx = fwd ? 300 + side * 6 * u + fwd * kick * 2.6 : 300 + side * 22 * u + kick, fy = sole - 4 * u - up;
-      const k: P2 = fwd ? [(hx + fx) / 2 + fwd * up * 0.42, (hipY + fy) / 2 - up * 0.28] : [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.1];
+      const step = walk && facing ? Math.cos(two * (phase + ph)) * 9 * u * facing : 0; // a short stride; the legs stay apart and never cross
+      const hx = 300 + side * 15 * u, fx = fwd ? 300 + side * 6 * u + fwd * kick * 2.6 : 300 + side * 20 * u + kick + step, fy = sole - 4 * u - up;
+      const k: P2 = fwd ? [(hx + fx) / 2 + fwd * up * 0.42, (hipY + fy) / 2 - up * 0.28] : [(hx + fx) / 2 + side * (1.5 * u + up * 0.16) + (walk && facing ? facing * up * 0.5 : 0), (hipY + fy) / 2 - up * 0.18];
       p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
       const fs = back ? -1 : 1;
       footStroke(p, [fx - side * 3 * u * fs, fy], [fx + side * 13 * u * fs, fy + 0.5 * u], footW, L.shoes);
