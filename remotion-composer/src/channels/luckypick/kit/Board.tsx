@@ -54,6 +54,7 @@ export type Layout = {
   rows: number[];
   cellH: number;
   jitter: typeof JITTER;
+  cellW?: number; // defaults to CELL
 };
 export const DEFAULT_LAYOUT: Layout = { boardBottom: BOARD_BOTTOM, cols: COLS, rows: ROWS, cellH: CELL_H, jitter: JITTER };
 
@@ -64,7 +65,7 @@ export const cellCenter = (i: number, L: Layout = DEFAULT_LAYOUT) => ({
 });
 export const cellXY = (i: number, L: Layout = DEFAULT_LAYOUT) => {
   const c = cellCenter(i, L);
-  return { x: c.x - CELL / 2, y: c.y - L.cellH / 2 };
+  return { x: c.x - (L.cellW ?? CELL) / 2, y: c.y - L.cellH / 2 };
 };
 export const DIGITS = ["0/1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
@@ -105,7 +106,7 @@ export const ChannelBadge: React.FC = () => (
 );
 
 // Faint handle over the meme panel, against re-uploads (like CerealMemes' over-meme mark).
-export const MemeWatermark: React.FC<{ top: number; left?: number }> = ({ top, left }) => (
+export const MemeWatermark: React.FC<{ top: number; left?: number; size?: number }> = ({ top, left, size = 64 }) => (
   <div
     style={{
       position: "absolute",
@@ -114,7 +115,7 @@ export const MemeWatermark: React.FC<{ top: number; left?: number }> = ({ top, l
       width: left === undefined ? W : undefined,
       textAlign: left === undefined ? "center" : "left",
       fontFamily: HEAD,
-      fontSize: 64,
+      fontSize: size,
       color: "rgba(255,255,255,0.22)",
       WebkitTextStroke: "2px rgba(0,0,0,0.12)",
       letterSpacing: 2,
@@ -190,13 +191,14 @@ export const CellFrame: React.FC<{
   children?: React.ReactNode;
 }> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
   const { x, y } = cellXY(i, layout);
+  const cw = layout.cellW ?? CELL;
   return (
     <div
       style={{
         position: "absolute",
         left: x,
         top: y + dy,
-        width: CELL,
+        width: cw,
         height: layout.cellH,
         borderRadius: 28,
         background: bg,
@@ -210,7 +212,7 @@ export const CellFrame: React.FC<{
         style={{
           position: "absolute",
           bottom: 12,
-          width: CELL,
+          width: cw,
           textAlign: "center",
           fontFamily: BODY,
           fontWeight: 900,
