@@ -1,0 +1,11 @@
+**BLOCKER — all five:** The rule asks for the last digit, but the boards don’t visibly assign all ten digits. The first badge reads **0** on doughnut and fries, **1** on pizza and jelly, and is unreadable on soda. If 0 and 1 share the first cell, widen that badge to a `0/1` pill on every board. Viewers shouldn’t need the pinned comment to find their pick.
+
+**Layout — OK in these frames:** No obvious label leaves its cell, no seam caption cuts off a label, and the headers have visible top clearance. **UNSURE** about frame 0, motion clearance and Shorts UI overlays from mid-Short stills; check each opening muted on a phone.
+
+- **Doughnut — FIX:** “WHEN THE LIKES SAY 0/1” can mean *zero or one total likes*. Use **“WHEN THE COUNT ENDS IN 0 OR 1:”**. At the 4/5 corner the ball looks tight against both cards; the stated dimensions leave only 4 px per side when centered. Check the shadow as well as the ball.
+- **Pizza — FIX:** Hat, server and Slipkin stay inside cell 7; the Four Cheese label is clear. For muted viewers, put **“Mine!”** on the first gull call if it isn’t already captioned. “EVERYONE WITH 7:” sets up the joke but doesn’t deliver the punchline alone.
+- **Soda — FIX:** “Pickle Soda” is readable, but the lit bottle is hard to identify in this pose. Check that its logo-forward hold reads at phone size before the turn. Keep the light change on the reaction cut: it directs the eye to 2 without sound.
+- **Fries — FIX:** Boat 9 fits, and “I want some more” works muted. Make **9**, not the solid-yellow 5, the strongest highlight from frame 0; that directs attention before the single fry lands. Caption Bumble’s **“MORE?!”** at the swap.
+- **Jelly — OK** after the badge fix. The green hand, highlighted 5, “Lime” label and seam caption all point to the same payoff without relying on package fine print.
+
+**Upload order — AGREE WITH CHANGES:** Use **pizza → doughnut → soda → fries → jelly**. Soda opens with “8 GANG,” but its second caption repeats pizza’s `[person] WITH [digit]` form. Doughnut separates those two; fries separates soda from jelly’s “ME WITH 5.”

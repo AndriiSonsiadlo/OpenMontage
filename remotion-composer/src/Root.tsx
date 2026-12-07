@@ -26,6 +26,13 @@ import { LostSheepV2, V2_FRAMES } from "./channels/goodseed/review/LostSheepV2";
 import { LostSheepSample, SAMPLE_FRAMES } from "./channels/goodseed/review/LostSheepSample";
 import { KitSmoke, KIT_SMOKE_FRAMES } from "./channels/goodseed/smoke/KitSmoke";
 import { WaferLastDigit, WAFER_FRAMES } from "./channels/luckypick/episodes/WaferLastDigit";
+import { ScoopThief, SCOOP_FRAMES } from "./channels/luckypick/episodes/ScoopThief";
+import { DonutHoleInOne, DONUT_FRAMES } from "./channels/luckypick/episodes/DonutHoleInOne";
+import { PizzaPullsBack, PIZZA_FRAMES } from "./channels/luckypick/episodes/PizzaPullsBack";
+import { SodaPickleLight, SODA_FRAMES } from "./channels/luckypick/episodes/SodaPickleLight";
+import { OneFry, FRY_FRAMES } from "./channels/luckypick/episodes/OneFry";
+import { JellyWave, JELLY_FRAMES } from "./channels/luckypick/episodes/JellyWave";
+import { JelloJackpot, JELLO_FRAMES } from "./channels/luckypick/episodes/JelloJackpot";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
 // ---------------------------------------------------------------------------
@@ -159,6 +166,13 @@ export const Root: React.FC = () => {
       <Composition id="LostSheepV2" component={LostSheepV2} durationInFrames={V2_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LostSheepShort" component={LostSheepShort} durationInFrames={SHORT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LostSheepCast3" component={LostSheepCast3} durationInFrames={1} fps={30} width={2880} height={570} />
+      <Composition id="LuckyPickScoopThief" component={ScoopThief} durationInFrames={SCOOP_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickDonutHoleInOne" component={DonutHoleInOne} durationInFrames={DONUT_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickPizzaPullsBack" component={PizzaPullsBack} durationInFrames={PIZZA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickSodaPickle" component={SodaPickleLight} durationInFrames={SODA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickOneFry" component={OneFry} durationInFrames={FRY_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickJellyWave" component={JellyWave} durationInFrames={JELLY_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickJelloJackpot" component={JelloJackpot} durationInFrames={JELLO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LostSheepCast" component={LostSheepCast} durationInFrames={1} fps={30} width={1920} height={1140} />
       <Composition id="CastTest" component={CastTest} durationInFrames={1} fps={30} width={1080} height={1100} />
       <Composition id="RoadHome" component={RoadHome} durationInFrames={RH_DURATION} fps={RH_FPS} width={1080} height={1920} defaultProps={{ musicSrc: null as string | null, musicDb: -8, duckDb: -20 }} />

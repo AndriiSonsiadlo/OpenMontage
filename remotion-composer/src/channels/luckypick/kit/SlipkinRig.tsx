@@ -3,6 +3,7 @@
 // An episode passes a pose for the current frame; build poses with `mixPose` between keyframes.
 import React from "react";
 import { Easing, Img, interpolate, staticFile } from "remotion";
+import { HEAD } from "./Board";
 
 export type Glove = "open" | "fist" | "point";
 export type Mouth = "smile" | "grin" | "o" | "flat";
@@ -27,6 +28,15 @@ export type RigPose = {
   magnifier: number; // 0 hidden .. 1 in the right hand
   magAngle: number; // deg
   clover: number; // extra clover swing, deg
+  slipReach?: number; // px the paper slip unrolls sideways to the right (0 = normal tongue)
+  slipAngle?: number; // deg, rotates the unrolled slip around the mouth (negative = up)
+  slipText?: string; // mode B fortune slip: a larger paper card hangs from the mouth with this message
+  slipFlip?: number; // 0..1 the card turns edge-on (1 = edge-on, text hidden) while the message changes
+  slipColor?: string; // message ink (default dark ink)
+  cheek?: number; // 0..1 right cheek bulge (a stolen scoop)
+  curl?: number; // 0..1 caramel curl poking out of the mouth
+  stick?: { src: string; angle: number; len: number; w: number; hand?: "l" | "r" }; // a held prop (putter, stirrer) hanging from between the hands (or one hand); angle deg, 0 = straight down, + = end swings right
+  rgs?: number; // right glove scale (a wave that must read at phone size)
 };
 
 const R = "luckypick/rig/";
@@ -56,6 +66,13 @@ export const poseAt = (f: number, keys: [number, RigPose][], blend = 6): RigPose
     else if (f > at - blend) p = mixPose(p, next, (f - (at - blend)) / blend);
   }
   return p;
+};
+
+// Page position of a hand for a rig drawn at (x, ground, scale), so an episode can attach a prop (a chain knob) to it.
+export const rigHand = (p: RigPose, side: "l" | "r", x: number, ground: number, scale = 1): [number, number] => {
+  const bodyY = -LEG - p.hop - (BH / 2) * p.squash;
+  const h = side === "l" ? p.lh : p.rh;
+  return [x + h[0] * scale, ground + (bodyY + h[1]) * scale];
 };
 
 const rot = (x: number, y: number, deg: number): [number, number] => {
@@ -137,16 +154,43 @@ const Face: React.FC<{ p: RigPose }> = ({ p }) => {
       {p.mouth === "flat" && (
         <path d={`M ${mouth[0] - 10} ${mouth[1] + 1} L ${mouth[0] + 10} ${mouth[1] - 1}`} stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
       )}
-      {/* the paper slip, always out of the mouth (owner rule) */}
+      {/* the paper slip, always out of the mouth (owner rule); a message card in mode B, unrolls sideways when slipReach > 0 */}
+      {p.slipText ? (
+        <g transform={`rotate(${-p.tilt * 0.6} ${mouth[0]} ${slipTop})`}>
+          <g transform={`translate(${mouth[0]} 0) scale(${Math.max(0.04, 1 - (p.slipFlip ?? 0))} 1) translate(${-mouth[0]} 0)`}>
+            {/* readable on a phone: about 170x56 rig px; keep the gloves off it (text is never covered) */}
+            <rect x={mouth[0] - 86} y={slipTop + 2} width={172} height={56} rx={4} fill="#FBF7EC" stroke={INK} strokeWidth={4} />
+            <text x={mouth[0]} y={slipTop + 45} textAnchor="middle" fontFamily={HEAD} fontSize={p.slipText.length > 6 ? 38 : 44} fill={p.slipColor ?? INK} letterSpacing={0.5}>
+              {p.slipText}
+            </text>
+          </g>
+          <rect x={mouth[0] - 7} y={slipTop - 2} width={14} height={7} rx={2} fill="#F7F2E6" stroke="#CFC3A8" strokeWidth={1} />
+        </g>
+      ) : (p.slipReach ?? 0) > 1 ? (
+        <g transform={`rotate(${(p.slipAngle ?? 0) - p.tilt} ${mouth[0]} ${slipTop})`}>
+          <path
+            d={`M ${mouth[0] - 6} ${slipTop - 2} L ${mouth[0] + 6 + p.slipReach!} ${slipTop - 6} L ${mouth[0] + 6 + p.slipReach!} ${slipTop + 11} L ${mouth[0] - 6} ${slipTop + 15} Z`}
+            fill="#F7F2E6" stroke={INK} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke"
+          />
+          <ellipse cx={mouth[0] + 6 + p.slipReach!} cy={slipTop + 2.5} rx={5} ry={9.5} fill="#EDE4D0" stroke={INK} strokeWidth={3} />
+        </g>
+      ) : (
       <g transform={`rotate(5 ${mouth[0]} ${slipTop})`}>
         <rect x={mouth[0] - 8} y={slipTop} width={16} height={21} rx={1.5} fill="#F7F2E6" stroke="#CFC3A8" strokeWidth={1} />
         <line x1={mouth[0] - 8} y1={slipTop + 12} x2={mouth[0] + 8} y2={slipTop + 12} stroke="#E2D8C2" strokeWidth={1} />
       </g>
+      )}
+      {(p.curl ?? 0) > 0.02 && (
+        <path
+          d={`M ${mouth[0] + 8} ${mouth[1] - 2} q ${14 * p.curl!} ${-4 * p.curl!} ${18 * p.curl!} ${-16 * p.curl!} q ${3 * p.curl!} ${-10 * p.curl!} ${-7 * p.curl!} ${-9 * p.curl!}`}
+          stroke="#B8670F" strokeWidth={9} fill="none" strokeLinecap="round"
+        />
+      )}
     </svg>
   );
 };
 
-const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mirror: boolean }> = ({ at, kind, rotate, mirror }) => (
+const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mirror: boolean; scale?: number }> = ({ at, kind, rotate, mirror, scale = 1 }) => (
   <Img
     src={staticFile(`${R}glove_${kind}.png`)}
     style={{
@@ -156,7 +200,7 @@ const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mi
       width: 44,
       height: 46,
       objectFit: "contain",
-      transform: `rotate(${rotate}deg) scaleX(${mirror ? -1 : 1})`,
+      transform: `rotate(${rotate}deg) scale(${mirror ? -scale : scale}, ${scale})`,
     }}
   />
 );
@@ -253,6 +297,23 @@ export const SlipkinRig: React.FC<{ p: RigPose; x: number; ground: number; scale
         }}
       >
         <Img src={staticFile(`${R}body.png`)} style={{ position: "absolute", left: 0, top: 0, width: BW, height: BH, filter: "drop-shadow(0 2px 2px rgba(60,30,0,0.35))" }} />
+        {(p.cheek ?? 0) > 0.01 && (
+          <div
+            style={{
+              position: "absolute",
+              left: BW * 0.74 - 24,
+              top: BH * 0.6 - 24,
+              width: 48,
+              height: 48,
+              borderRadius: "50%",
+              overflow: "hidden",
+              transform: `scale(${1 + 0.85 * p.cheek!})`,
+              boxShadow: `0 ${3 * p.cheek!}px ${5 * p.cheek!}px rgba(80,40,0,${0.35 * p.cheek!})`,
+            }}
+          >
+            <Img src={staticFile(`${R}body.png`)} style={{ position: "absolute", left: -(BW * 0.74 - 24), top: -(BH * 0.6 - 24), width: BW, height: BH }} />
+          </div>
+        )}
         <Face p={p} />
       </div>
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -274,8 +335,26 @@ export const SlipkinRig: React.FC<{ p: RigPose; x: number; ground: number; scale
           }}
         />
       )}
+      {p.stick && (() => {
+        const at = p.stick.hand === "l" ? S(lh) : p.stick.hand === "r" ? S(rh) : [(S(lh)[0] + S(rh)[0]) / 2, (S(lh)[1] + S(rh)[1]) / 2];
+        return (
+        <Img
+          src={staticFile(p.stick.src)}
+          style={{
+            position: "absolute",
+            left: at[0] - p.stick.w / 2,
+            top: at[1] - 10,
+            width: p.stick.w,
+            height: p.stick.len,
+            transformOrigin: `50% 10px`,
+            transform: `rotate(${-p.stick.angle}deg)`,
+            filter: "drop-shadow(1.5px 0 0 #6b4320) drop-shadow(-1.5px 0 0 #6b4320)",
+          }}
+        />
+        );
+      })()}
       <GloveImg at={S(lh)} kind={p.lg} rotate={p.lgr} mirror />
-      <GloveImg at={S(rh)} kind={p.rg} rotate={p.rgr} mirror={false} />
+      <GloveImg at={S(rh)} kind={p.rg} rotate={p.rgr} mirror={false} scale={p.rgs ?? 1} />
     </div>
   );
 };
