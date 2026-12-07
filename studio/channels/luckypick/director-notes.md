@@ -1,43 +1,62 @@
 # LuckyPick: notes for every production stage
 
+Rules v2 (owner notes 2026-12-07, ChatGPT round `research/_consult/out/luckypick-rules-v2.md`) replace older lines wherever they conflict. Owner notes beat ChatGPT.
+
 ## How every Short is made (owner, 2026-12-06)
 - Deliver a publish-ready Short with no owner input: music, SFX, captions, effects and the upload copy are all ours. CapCut and Adobe appear only in the channel About text; never leave work "for CapCut".
 - Consult ChatGPT (research/_consult/consult.py, gpt-6.2-astra, system file luckypick-system.md) WITHOUT being asked: once for the plan (beat sheet, board, memes, music and SFX prompts) and once to review key frames of the render (consult.py --image). Owner notes override ChatGPT. Log each round in research/_consult/agreement-ledger.md.
-- Items are photoreal, never cartoon. They spin: real 3D turntable (kit/SpinItems.tsx, photo textures on lit 3D bars, 90-frame turn, a different phase per cell). Generated image-to-video (Kling via fal) is the upgrade path when the fal balance is topped up.
+- Items are photoreal, never cartoon, and turn around themselves in real 3D (see Items). Generated image-to-video (Kling via fal) is the upgrade path when the fal balance is topped up.
 - The 0/1 tab alternates 1 and 0 with a quick squash flip once a second (owner asked for it, kept over ChatGPT's "hold it static").
 - One outcome per viewer (owner, 2026-12-07): the rule must give each viewer exactly one cell (last like digit, birthday month), because the Short's gag meme lands on one cell. Pick-several rules split the joke; don't use them.
-- Vary every aspect from Short to Short (owner, 2026-12-07): rule wording, food family, gag cell, Slipkin's cell, action and props, memes, music, layout values. Choose them deliberately for quality and views; never the same choice twice in a row.
-- Two memes per Short: first "PEOPLE WHO PICKED 5:" (celebration), hard cut to "ME WITH #N:" for the gag cell.
-- Grid centred, with small per-cell offsets in spacing, size and angle (JITTER in kit/Board.tsx) so it doesn't look machine-made.
+- Vary every aspect from Short to Short (owner, 2026-12-07): rule wording, food family, gag cell, Slipkin's mode, cell, action and props, memes, caption wording, music, gutter size. Choose them deliberately for quality and views; never the same choice twice in a row.
+- One or two memes per Short. One meme when it lands harder (owner, 2026-12-07). Change the caption exactly when the featured digit changes.
 - Audio (owner, 2026-12-06): keep the memes' ORIGINAL audio (dialogue, reactions); find meme clips that have it (YouTube uploads, the official studio clip channels) rather than silent GIFs. Add music under them only if needed, quiet under dialogue. No generated music. Licence credits never go in the description (owner, 2026-12-06), so use only music that needs no attribution: Pixabay Music (pixabay_music tool) or YouTube Audio Library tracks marked "no attribution required". Never use CC BY tracks such as Kevin MacLeod's. Log the track in the rights log. Classic meme tracks are welcome. Generated SFX (ElevenLabs) are fine. Master -15 LUFS +/-1, exact length.
 - No "#" sign in on-screen text: write "ME WITH 8:", not "ME WITH #8:" (owner, 2026-12-06).
 - Hashtags (owner, 2026-12-06), as SpinMaze does: one at the end of the title (#shortsfunny), and a hashtag line at the very end of the description: #luckypickmemes plus 4-5 genre tags (#pickone #thisorthat #wouldyourather #foodmemes #relatablememes, swapping in tags for the product family).
 - Slipkin is a photoreal 3D-style character (a real-looking fortune cookie with cartoon eyes, tube limbs, white gloves, red sneakers, clover, and the paper slip out of his mouth), animated continuously, never by swapping still images (owner, 2026-12-06). Default method: the puppet rig `remotion-composer/src/channels/luckypick/kit/SlipkinRig.tsx` (photoreal parts in `public/luckypick/rig/`, SVG face and limbs, poses blended by `poseAt`). Upgrade path: AI image-to-video clips of the photoreal still (`~/studio-data/channels/luckypick/photoreal/`) once fal is topped up or Google video has a paid quota; Veo on the Gemini API is retired.
-- Mascot placement and action change every Short, chosen by us, never asked of the owner (owner, 2026-12-06): he is not always in cell 5 or the bonus cell. He can sit in any cell, enter or cross cells, and interact with the items, the way SpinMaze's mascot pumps an Oreo bigger or fishes in its own cell: inflate, bite, inspect, stamp, swap, steal, measure, fish or hide in an item. New props and parts are generated as transparent photoreal sprites in the rig's style. Don't repeat the same action in two uploads in a row.
 - Watermark (owner, 2026-12-06): profile-style header at the top of the board (avatar, "LuckyPick Memes", the drawn red YouTube mark and @LuckyPickMemes; kit ChannelBadge), plus a faint @LuckyPickMemes over the meme panel (kit MemeWatermark). The "@" is required; this is not the banned "#".
 - Titles and descriptions follow SpinMaze's structure, written for each Short (owner, 2026-12-06):
   - Title: a curiosity hook or challenge question in Title Case, plus 1-2 emojis. Examples: "How Big Is Too Big For An Oreo?", "Will You Get Green Apple Lay's Or Booger Doritos?"
   - Like and subscribe ask (owner, 2026-12-06): the description ends with the same signature line every time, word for word, from `brand/youtube-cta.md`; the hashtag line comes after it.
   - Description (owner, 2026-12-06): our own wording, never copied phrases from SpinMaze or others. Name the actual flavours and products and the Short's twist, ask viewers which one they got, and invite a comment or tag. Use emojis. Mention no numbers or digits; the music credit is the only exception.
+- Deliverables go in <project>/deliverables/: final mp4, cover.png, upload.md (title, description, hashtags, pinned comment, rights log). Template: see Publish below.
 
-- Items may also be generated as animated clips (image-to-video turntables, then cropped into the cells) when that looks better than the 3D bars; Veo is available now, and Kling once fal is topped up. Test one item before generating a set.
-- Deliverables go in <project>/deliverables/: final mp4, cover.png, upload.md (title, description, hashtags, rights log).
-
-Sources: research/luckypick/analysis.md (data from 9 reference channels) and research/_consult/out/luckypick-r1.md (ChatGPT review).
+Sources: research/luckypick/analysis.md (data from 9 reference channels), research/_consult/out/luckypick-r1.md and luckypick-rules-v2.md (ChatGPT reviews).
 
 ## Board (top part)
 - 1080x1920, 30 fps. The board is complete and readable on frame 0: no intro animation.
-- Masthead with the LuckyPick logo, then the rule in plain words, e.g. `LAST LIKE DIGIT = YOUR WAFER`.
-- 3x3 grid in x=72-900, y=265-1105 (starting values; tune on a real phone with the Shorts UI on top). Digits about 56 px on a fixed high-contrast tab; labels about 42 px, two words at most.
-- Write `0/1`, never `01`.
-- The bonus cell (often 5) has its own effect. Slipkin's cell and action change per Short (see above).
-- Item motion: every item spins (owner, 2026-12-06), each at a different phase so they never all turn edge-on at once.
-- Keep the grid order, masthead, digit tabs and caption style fixed so returning viewers know where to look.
-- Small per-Short layout differences (owner, 2026-12-06): every Short authors its own small changes against the last one: board/meme split height (a few dozen px), row spacing and cell height, caption bar height, watermark position, and a fresh per-cell offset table (kit `Layout` in Board.tsx). Values are written into the episode file, never random per frame or per render. Keep them small; this keeps boards from looking pixel-identical, and it does not change YPP review (see README).
+- Safe top (owner, 2026-12-07): the Shorts app covers the top of the video on phones, so nothing important sits above y=90. Layout, as SpinMaze does it (measured: their header at y=90-200):
+  - Channel header (kit ChannelBadge): y=96-196.
+  - Rule line: one line at y=214-284, type auto-fitted to the width (kit Masthead). Two lines only when the rule cannot fit at 44 px; then the grid moves down to match.
+  - Grid: y=306-1164 by default (three 270 px rows, 24 px gaps; kit `gridLayout()`).
+  - Seam between board and meme: y=1190 (`BOARD_BOTTOM`). The meme panel is y=1190-1920 (730 px), or 658 px under a caption bar.
+- Symmetric grid (owner, 2026-12-07): every gap between cells is the same, and the left and right margins are equal. No per-cell offsets, sizes or angles (the old JITTER table is zero and must stay zero). Default cells 300x270 with 24 px gutters (66 px margins). Per-Short variety is allowed only as a uniform change to the whole grid: gutter 14-30 px, cell size, corner radius. Use the kit's `gridLayout({ gutter, cellW, cellH, top })`, never hand-placed cell centres.
+- Rule line (owner, 2026-12-07): short, with an equals sign, readable at a glance. Templates (rotate, never the same one twice in a row):
+  - `LIKE'S LAST DIGIT = YOUR SODA` (as SpinMaze writes it; owner's preferred form)
+  - `LAST LIKE DIGIT = YOUR WAFER`
+  - `READ THE LIKES. LAST DIGIT = YOUR SLICE`
+  - `LIKES: LAST DIGIT = YOUR JELLY`
+  - Never a plain sentence such as "YOUR SODA IS THE DIGIT THE LIKES END IN".
+- Write `0/1`, never `01`. Digits about 44 px on a fixed high-contrast tab.
+- Labels (owner, 2026-12-07): text never leaves its cell. Each label fits inside the cell with 12 px clearance on both sides, stroke included. Kit `CellFrame` fits it automatically: 34 px on one line, down to 28 px, then two balanced lines, then 24 px. Reserve the label area before placing the item.
+- No overlaps or cut-offs (owner, 2026-12-07): no item, prop, line, rope, Slipkin limb or text may cover another cell's item or label, or be cut by the frame or a panel edge. A prop may cross a cell edge only into the gutter. Stage Slipkin's whole action inside his cell or the target cell (for example, lift a slice straight up inside its own cell, not on a long line across the board). Check the moving bounds on every frame (prop tips, rotated corners), not just key frames.
+- The bonus cell (often 5) has its own effect.
+- Keep the grid order, header, digit tabs and caption style fixed so returning viewers know where to look.
+
+## Slipkin modes (owner, 2026-12-07)
+Pick the mode for the joke, never by quota, and don't use the same mode three Shorts in a row. In every mode his action causes the payoff.
+- **A. Own cell.** Slipkin takes a cell (the centre or any other) instead of an item. That digit gets a message on his slip or a sign, such as `CHOOSE ANY` or `PICK FOR A FRIEND`. The meme for that digit must pay it off.
+- **B. Fortune slip.** Slipkin owns a cell, and the paper slip in his mouth shows a message that flips between `LUCKY` and `UNLUCKY` (or similar pairs), then stops on one and holds it for at least 0.8 s. The result is fixed in the edit (our choice per Short), and the meme matches it.
+- **C. Visitor.** No cell of his own: he sits inside the board and acts on items (inflate, bite, inspect, stamp, swap, steal, measure, fish, hide). Stage the action in the target cell.
+- His placement, action and props change every Short, chosen by us, never asked of the owner. New props are transparent photoreal sprites in the rig's style.
 
 ## Reaction (bottom part)
-- Board ends at about y=1130; the reaction fills the rest.
-- One caption for one visible action, bold white with black outline, e.g. `PEOPLE WHO GOT 8:`. Keep it out of the right-side button rail and the bottom title area.
+- Always a meme clip (owner, 2026-12-07): no board close-ups, "cams" or other non-meme panels down here, from frame 0 to the last frame. A close-up happens inside the board: the item grows inside its own cell for at most 0.7 s, or Slipkin holds it up, never over neighbouring cells.
+- Caption (owner, 2026-12-07), two styles, chosen per Short:
+  - **Seam caption:** no bar; the caption sits on the seam between board and meme (centred on y=1190), 64-72 px white with black stroke (kit `SeamCaption`). Check on a still that the stroke clears the bottom-row labels.
+  - **Bar caption:** a slim dark bar (kit `CaptionBar`, 72 px tall at y=1190) when the meme top is too busy for white text.
+- Caption wording (owner, 2026-12-07): always names the digit, so the joke reads muted, but not always "ME WITH". Rotate, never the same form twice in a row: `ME WITH 8:` (solo reaction), `PEOPLE WHO GOT 8:`, `EVERYONE WITH 7:` (a crowd or flock), `WHEN THE LIKES SAY 8:`, `8 GANG RIGHT NOW:`, `MY FRIEND WITH 2:`. Fit the viewpoint to the clip.
+- Keep the caption out of the right-side button rail and the bottom title area.
 - The top and the bottom tell one joke (the prize falls from the board into Slipkin's hands, and so on).
 - Reaction source: GIPHY, imgflip or 9gag clips (owner decision 2026-12-06). Film and TV clips are allowed, raw or cropped and styled (owner 2026-12-06). Moving clips only, no text burned in, stills only when one really looks great.
 - Never use the same reaction twice in a row. Log each one (URL, site, original source if known) in the episode's asset log.
@@ -45,19 +64,26 @@ Sources: research/luckypick/analysis.md (data from 9 reference channels) and res
 
 ## Timing
 - 150 frames (5.0 s) by default; 195 frames (6.5 s) when a second reaction earns the time; 12-cell boards may need more.
-- Duration follows the content. No random millisecond jitter, and no layout shifts inside a Short: layout changes are authored once per Short (see Board).
+- Duration follows the content. No random millisecond jitter and no layout shifts inside a Short.
 - The loop seam has to be invisible: the last frame leads into frame 0's pose. Put the sound sting on the reveal, not on the seam.
 
-## Items
-- Photoreal items (owner, 2026-12-06), unbranded unless the owner says otherwise, with the real flavour name in plain text.
-- Do not use brand or retailer packshots, and do not let AI make near-copies of wrappers.
-- One or two joke items per board at most, branded as LuckyPick joke products.
+## Items (owner, 2026-12-07)
+- **Packaged products are real, world-known products in their original packages**, with their real logos and labels, so a viewer knows each one at a glance (for example a board of Jell-O boxes in nine flavours, nine Kit Kat flavours in their wrappers, nine sodas in their real cans or bottles). One product family per board, popular and well known. Never fake a product by recolouring one generic bottle or box and adding a plain label.
+- Package art source, in order: (1) generated with gpt-image (`openai_image`, gpt-image-2.5-sunburst) from the product name, as a front-on flat face for 3D textures or a three-quarter view for 2D float; tested on Jell-O Lime (2026-12-07), the logo and flavour read at 200 px; (2) a real product photo. Check the result at cell size (about 200 px) before generating a set; regenerate any package with garbled lettering. Owner accepted the trademark-appearance risk, as SpinMaze does.
+- Odd or gag flavours: use a real oddball product first (for example Lester's Fixins Pickle Soda by Rocket Fizz) before inventing one. An invented joke item is a LuckyPick joke product ("Lucky Lab: ..."), never shown as a real brand's product; at most one or two per board.
+- Prepared food (pizza slices, doughnuts, fries) stays photoreal food with the real flavour name; use a known chain only when the whole board is that chain.
+- Motion: items turn around themselves as real 3D objects with the right silhouette: boxes and bars on kit `SpinBoard` (per-item `dims` and front/back/side textures), cans and bottles as lathe bodies with a label wrap. The front label faces the camera for at least 0.6 s of each turn, and each cell has a different phase so they never all turn edge-on at once. A flat 2D image never fakes a turn (no rotateY on a PNG): a 2D item floats (+/-8 px over 2-3 s) or wobbles (+/-4 deg).
 
 ## Sound
 - Own sound bed and stings (crunch, foil rip) on a separate stem, so the episode works without a trend sound.
 - Trending tracks are added by hand in the Shorts app before publishing, only when the account has them available.
 
+## Publish: upload.md template
+Sections, in this order: `## Title`, `## Description` (ends with the CTA line, then the hashtag line), `## Pinned comment`, `## Asset rights log`.
+- Pinned comment (owner, 2026-12-07): one line the owner posts and pins right after publishing. A board-specific question that makes people reply with their digit and outcome ("What did your likes give you? Anyone brave enough to drink the pickle soda?"). Emojis allowed; no links, no "#", never a request to like.
+
 ## Every episode
 - Write a one-sentence premise and payoff before choosing any assets.
 - Keep the asset-rights log: where every item image, reaction and sound came from, and its licence.
 - Mute check: watch it with no sound on a phone. If you cannot say what the ending was, rewrite it.
+- Layout check before delivery: every label inside its cell, no overlap or cut-off on any frame, header below y=90, grid gaps equal.

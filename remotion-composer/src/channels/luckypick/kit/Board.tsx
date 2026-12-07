@@ -6,24 +6,25 @@ import { loadLilitaOne, loadNunito } from "../../../lib/localFonts";
 
 export const W = 1080;
 export const H = 1920;
-export const BOARD_BOTTOM = 1130; // board ends here; the reaction panel fills the rest
-export const CELL = 290; // cell width
-export const CELL_H = 282; // cell height
-// Centred grid (owner, 2026-12-06): column and row centres.
-export const COLS = [226, 540, 854];
-export const ROWS = [383, 680, 977];
-// Hand-arranged feel: small per-cell offsets (ChatGPT round 7 table; sums to zero).
-export const JITTER: { dx: number; dy: number; s: number; r: number }[] = [
-  { dx: -3, dy: -2, s: 1.0, r: -1.6 },
-  { dx: 2, dy: 3, s: 0.97, r: 1.1 },
-  { dx: 3, dy: 1, s: 1.02, r: -0.7 },
-  { dx: 1, dy: 2, s: 1.02, r: 0.7 },
-  { dx: -1, dy: -1, s: 1.0, r: -1.1 },
-  { dx: -2, dy: -3, s: 0.98, r: 1.8 },
-  { dx: -1, dy: -1, s: 0.97, r: -1.7 },
-  { dx: 1, dy: 2, s: 1.01, r: 1.3 },
-  { dx: 0, dy: -1, s: 1.0, r: -0.4 },
-];
+// Rules v2 (owner, 2026-12-07; director-notes "Board"): symmetric grid, every gap equal, safe top.
+// A Short may change only the whole grid (gutter, cell size, top) through gridLayout(), never single cells.
+export type GridSpec = { gutter?: number; cellW?: number; cellH?: number; top?: number; seamGap?: number };
+export const gridGeometry = ({ gutter = 24, cellW = 300, cellH = 270, top = 306, seamGap = 26 }: GridSpec = {}) => {
+  const margin = (1080 - 3 * cellW - 2 * gutter) / 2;
+  const cols = [0, 1, 2].map((c) => margin + cellW / 2 + c * (cellW + gutter));
+  const rows = [0, 1, 2].map((r) => top + cellH / 2 + r * (cellH + gutter));
+  const gridBottom = top + 3 * cellH + 2 * gutter;
+  return { cols, rows, cellW, cellH, gutter, margin, gridBottom, boardBottom: gridBottom + seamGap };
+};
+const G0 = gridGeometry();
+export const BOARD_BOTTOM = G0.boardBottom; // the seam: board above, meme below
+export const CELL = G0.cellW; // cell width
+export const CELL_H = G0.cellH; // cell height
+export const COLS = G0.cols;
+export const ROWS = G0.rows;
+// Kept for old episodes; must stay all zero (owner 2026-12-07: no per-cell offsets, sizes or angles).
+const ZERO = { dx: 0, dy: 0, s: 1, r: 0 };
+export const JITTER: { dx: number; dy: number; s: number; r: number }[] = Array.from({ length: 12 }, () => ZERO);
 
 export const HEAD = loadLilitaOne().fontFamily;
 export const BODY = loadNunito(["900"]).fontFamily;
@@ -46,8 +47,7 @@ export const outlined = (px: number): React.CSSProperties => ({
   textShadow: `0 ${Math.round(px * 0.06)}px 0 ${C.ink}`,
 });
 
-// Per-Short layout (owner, 2026-12-06): each Short authors small differences (split height, row
-// spacing, per-cell offsets) so boards are not pixel-identical. Defaults are Short 1's values.
+// Per-Short layout: build it with gridLayout(); jitter stays all zero.
 export type Layout = {
   boardBottom: number;
   cols: number[];
@@ -56,7 +56,11 @@ export type Layout = {
   jitter: typeof JITTER;
   cellW?: number; // defaults to CELL
 };
-export const DEFAULT_LAYOUT: Layout = { boardBottom: BOARD_BOTTOM, cols: COLS, rows: ROWS, cellH: CELL_H, jitter: JITTER };
+export const gridLayout = (spec: GridSpec = {}): Layout => {
+  const g = gridGeometry(spec);
+  return { boardBottom: g.boardBottom, cols: g.cols, rows: g.rows, cellH: g.cellH, cellW: g.cellW, jitter: JITTER };
+};
+export const DEFAULT_LAYOUT: Layout = gridLayout();
 
 // Cell index 0..8 in reading order; digit labels "0/1", "2" ... "9".
 export const cellCenter = (i: number, L: Layout = DEFAULT_LAYOUT) => ({
@@ -90,7 +94,7 @@ const YouTubeMark: React.FC<{ h: number }> = ({ h }) => (
 
 // Profile-style channel header (like a post header): avatar, name, YouTube mark and handle.
 export const ChannelBadge: React.FC = () => (
-  <div style={{ position: "absolute", top: 14, width: W, display: "flex", justifyContent: "center", alignItems: "center", gap: 16 }}>
+  <div style={{ position: "absolute", top: 98, width: W, display: "flex", justifyContent: "center", alignItems: "center", gap: 16 }}>
     <Img
       src={staticFile("luckypick/brand/avatar.png")}
       style={{ width: 86, height: 86, borderRadius: 43, border: `4px solid ${C.ivory}`, boxShadow: `0 4px 0 ${C.ink}88` }}
@@ -127,27 +131,36 @@ export const MemeWatermark: React.FC<{ top: number; left?: number; size?: number
   </div>
 );
 
-export const Masthead: React.FC<{ rule: [string, string] }> = ({ rule }) => (
-  <>
-    <ChannelBadge />
-    <div
-      style={{
-        position: "absolute",
-        top: 116,
-        width: W,
-        textAlign: "center",
-        fontFamily: HEAD,
-        fontSize: 54,
-        lineHeight: "58px",
-        ...outlined(54),
-      }}
-    >
-      {rule[0]}
-      <br />
-      <span style={{ color: C.gold }}>{rule[1]}</span>
-    </div>
-  </>
-);
+// Width of a text run in px (fonts are loaded before any frame renders).
+let measureCtx: CanvasRenderingContext2D | null = null;
+export const textWidth = (text: string, font: string) => {
+  if (typeof document === "undefined") return text.length * 0.6 * parseFloat(font.split("px")[0].split(" ").pop()!);
+  measureCtx ??= document.createElement("canvas").getContext("2d")!;
+  measureCtx.font = font;
+  return measureCtx.measureText(text).width;
+};
+// Largest size from max down to min (step 1) at which text fits maxW; min if nothing fits.
+export const fitSize = (text: string, family: string, weight: number | string, maxW: number, max: number, min: number) => {
+  for (let px = max; px > min; px--) if (textWidth(text, `${weight} ${px}px ${family}`) <= maxW) return px;
+  return min;
+};
+
+// Rule line (owner 2026-12-07): short, with "=", one line at y=214-284, fitted to the width.
+// The part from "=" on is gold.
+export const Masthead: React.FC<{ rule: string | [string, string]; top?: number }> = ({ rule, top = 212 }) => {
+  if (Array.isArray(rule)) rule = rule.join(" "); // old two-line rules become one fitted line
+  const px = fitSize(rule, HEAD, 400, W - 2 * 48, 62, 40);
+  const eq = rule.indexOf("=");
+  return (
+    <>
+      <ChannelBadge />
+      <div style={{ position: "absolute", top: top + (72 - px * 1.1) / 2, width: W, textAlign: "center", fontFamily: HEAD, fontSize: px, lineHeight: `${Math.round(px * 1.1)}px`, whiteSpace: "nowrap", ...outlined(px) }}>
+        {eq < 0 ? rule : rule.slice(0, eq)}
+        {eq >= 0 && <span style={{ color: C.gold }}>{rule.slice(eq)}</span>}
+      </div>
+    </>
+  );
+};
 
 // squash: 0..1 vertical squeeze for the 0/1 flip (1 = flat).
 export const DigitTab: React.FC<{ digit: string; squash?: number }> = ({ digit, squash = 0 }) => (
@@ -178,6 +191,23 @@ export const DigitTab: React.FC<{ digit: string; squash?: number }> = ({ digit, 
   </div>
 );
 
+// Label that never leaves its cell (owner 2026-12-07): 12 px clearance each side; max size down to 28 px
+// on one line, then two balanced lines, then down to 24 px.
+const fitLabel = (label: string, maxW: number, max: number) => {
+  const font = (px: number) => `900 ${px}px ${BODY}`;
+  const one = fitSize(label, BODY, 900, maxW, max, 27);
+  if (one > 27 || !label.includes(" ")) return { px: one > 27 ? one : fitSize(label, BODY, 900, maxW, 27, 18), lines: [label] };
+  const words = label.split(" ");
+  let best: string[] = [label], bestW = Infinity;
+  for (let k = 1; k < words.length; k++) {
+    const a = words.slice(0, k).join(" "), b = words.slice(k).join(" ");
+    const w = Math.max(textWidth(a, font(max)), textWidth(b, font(max)));
+    if (w < bestW) (bestW = w), (best = [a, b]);
+  }
+  const px = Math.min(...best.map((t) => fitSize(t, BODY, 900, maxW, Math.min(max, 30), 22)));
+  return { px, lines: best };
+};
+
 export const CellFrame: React.FC<{
   i: number;
   label: string;
@@ -188,10 +218,15 @@ export const CellFrame: React.FC<{
   squash?: number;
   dy?: number; // local recoil
   layout?: Layout;
+  labelDx?: number; // nudge the label sideways (it still stays inside the cell)
+  labelBg?: string; // optional plate behind the label, for items that turn under it
+  labelSize?: number; // max label size (auto-fitted down from here)
   children?: React.ReactNode;
-}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
+}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, labelDx = 0, labelBg, labelSize = 34, children }) => {
   const { x, y } = cellXY(i, layout);
   const cw = layout.cellW ?? CELL;
+  const pad = 12 + Math.abs(labelDx) + (labelBg ? 14 : 0);
+  const fit = fitLabel(label, cw - 2 * pad, labelSize);
   return (
     <div
       style={{
@@ -211,17 +246,22 @@ export const CellFrame: React.FC<{
       <div
         style={{
           position: "absolute",
-          bottom: 12,
+          bottom: fit.lines.length > 1 ? 8 : 12,
+          left: labelDx,
           width: cw,
           textAlign: "center",
           fontFamily: BODY,
           fontWeight: 900,
-          fontSize: 34,
+          fontSize: fit.px,
+          lineHeight: `${Math.round(fit.px * 1.08)}px`,
           color: C.ink,
+          whiteSpace: "nowrap",
           zIndex: 5,
         }}
       >
-        {label}
+        {fit.lines.map((t, k) => (
+          <div key={k}>{labelBg ? <span style={{ background: labelBg, borderRadius: 16, padding: "0 14px" }}>{t}</span> : t}</div>
+        ))}
       </div>
     </div>
   );
@@ -326,5 +366,65 @@ export const MakerMark: React.FC = () => (
   >
     <Img src={staticFile("luckypick/brand/avatar.png")} style={{ width: 54, height: 54, borderRadius: 27 }} />
     <span style={{ fontFamily: HEAD, fontSize: 30, ...outlined(30) }}>@LuckyPickMemes</span>
+  </div>
+);
+
+// Seam caption (owner 2026-12-07): no bar, the caption sits on the seam between board and meme,
+// centred on y, fitted to the width.
+export const SeamCaption: React.FC<{ text: string; y?: number; size?: number; scale?: number; opacity?: number }> = ({
+  text,
+  y = BOARD_BOTTOM,
+  size = 70,
+  scale = 1,
+  opacity = 1,
+}) => {
+  const px = fitSize(text, HEAD, 400, W - 2 * 60, size, 48);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: y - px * 0.42, // mostly on the meme, so the stroke clears the bottom-row labels
+        width: W,
+        textAlign: "center",
+        fontFamily: HEAD,
+        fontSize: px,
+        lineHeight: `${Math.round(px * 1.2)}px`,
+        color: "white",
+        WebkitTextStroke: `${Math.round(px * 0.17)}px #17120F`,
+        paintOrder: "stroke fill",
+        whiteSpace: "nowrap",
+        transform: `scale(${scale})`,
+        opacity,
+        zIndex: 12,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+// Slim dark caption bar between the board and the meme, for busy meme tops.
+export const CaptionBar: React.FC<{ text: string; top?: number; height?: number; size?: number }> = ({ text, top = BOARD_BOTTOM, height = 72, size = 56 }) => (
+  <div
+    style={{
+      position: "absolute",
+      top,
+      left: 0,
+      width: W,
+      height,
+      background: "rgba(23,18,15,0.88)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: HEAD,
+      fontSize: fitSize(text, HEAD, 400, W - 120, size, 40),
+      color: "white",
+      WebkitTextStroke: "6px #17120F",
+      paintOrder: "stroke fill",
+      whiteSpace: "nowrap",
+      zIndex: 10,
+    }}
+  >
+    {text}
   </div>
 );
