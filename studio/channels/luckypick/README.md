@@ -53,7 +53,7 @@ To apply for YPP on Shorts you need 1,000 subscribers and 10M valid public Short
 3. **Pilot Short 1:** `/studio-intake`, then "new luckypick short: last like digit = your wafer". Shorts run on the `luckypick-short` pipeline (idea, assets, compose, publish; `pipeline_defs/luckypick-short.yaml`). I run every stage without stopping; you only give the go-public check on the private upload.
 4. **Shorts 2-12:** one per day, rotating three series across four food families. Log runtime, series, reaction type and hook for each.
 5. **Review at 24 h, 72 h, 7 days and 28 days.** Retire or change a series only after 3 comparable Shorts. Add each lesson to `learnings.md` once you approve it.
-6. **Grow:** move to 2 per day only after two series repeat their results and a week of approved Shorts is ready in reserve.
+6. **Grow:** one Short per day while the channel is new (ChatGPT round luckypick-engagement, 2026-12-07). Trial 2 per day only when two series each beat the channel median on both "stayed to watch" and average percentage viewed over 72 hours, and 14 approved Shorts are banked. Never schedule two Shorts on the same food back to back.
 
 ## What you get for every Short
 
