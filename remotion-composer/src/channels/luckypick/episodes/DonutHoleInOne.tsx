@@ -6,7 +6,7 @@
 // frame 149 leads into frame 0 (ball teed, putter grounded). No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
-import { BoardBackground, C, CellFrame, COLS, HEAD, Layout, Masthead, MemeWatermark, W, cellCenter } from "../kit/Board";
+import { BoardBackground, C, CellFrame, Masthead, MemeWatermark, SeamCaption, W, cellCenter, gridGeometry, gridLayout } from "../kit/Board";
 import { BALL_R, Ball, DONUT_LEAN, DONUT_R, Donut, DonutBoard } from "../kit/DonutItems";
 import { BASE_POSE, RigPose, SlipkinRig, mixPose, poseAt } from "../kit/SlipkinRig";
 
@@ -17,27 +17,13 @@ const RIM_END = 120; // ball tips off the rim into the hole
 const SEAT = 127; // seated on Carl's "hole"
 const WIPE = 137; // tissue enters at the top
 
-// Short 3's authored layout (ChatGPT lp3-plan, section E): board 24 px taller than Short 2, shorter cells.
-const L: Layout = {
-  boardBottom: 1128,
-  cols: COLS,
-  rows: [385, 672, 959],
-  cellH: 270,
-  jitter: [
-    { dx: 0, dy: 0, s: 1.0, r: 0 },
-    { dx: 3, dy: -2, s: 0.994, r: 1.5 },
-    { dx: -3, dy: 2, s: 1.006, r: -1.5 },
-    { dx: -4, dy: 1, s: 0.992, r: -2.0 },
-    { dx: 4, dy: -1, s: 1.008, r: 2.0 },
-    { dx: -2, dy: -2, s: 1.004, r: -1.0 },
-    { dx: 2, dy: 2, s: 0.996, r: 1.0 },
-    { dx: 1, dy: 0, s: 1.0, r: 0.5 },
-    { dx: -1, dy: 0, s: 1.0, r: -0.5 },
-  ],
-};
-const CAP_TOP = 1136;
-const CAP_H = 100;
-const REACT_TOP = CAP_TOP + CAP_H;
+// Rules v2 (owner 2026-12-07): symmetric grid; a 30 px gutter is the putt's lane up the board.
+const GRID = { gutter: 30, cellH: 264 };
+const L = gridLayout(GRID);
+const GG = gridGeometry(GRID);
+const ROWS = GG.rows;
+const LANE_X = GG.cols[0] + GG.cellW / 2 + GG.gutter / 2; // centre of the gutter between columns 1 and 2
+const REACT_TOP = L.boardBottom;
 
 const D = "luckypick/donut/";
 // hole = measured hole radius / outer radius of each photo (crop script in the project's artifacts).
@@ -68,7 +54,7 @@ const g0 = cellCenter(0, L);
 const GC = { x: g0.x, y: g0.y + ITEM_DY };
 const RHO = ((1 + 0.2) / 2) * DONUT_R; // ring centre-line radius
 const TUBE_TOP = ((DONUT_R * (1 - 0.2)) / 2) * 0.78; // tube half-thickness after flattening
-const BALL_S = 1;
+const BALL_S = 0.8; // the ball fits the 30 px lane closely, clear of items and labels
 const BR = BALL_R * BALL_S;
 const sinL = Math.sin(DONUT_LEAN), cosL = Math.cos(DONUT_LEAN);
 const onGlazed = (lx: number, ly: number, lz: number) => ({
@@ -85,7 +71,8 @@ const seated = onGlazed(0, 0, SEATED_H);
 
 // ---- the putt: one path sampled into points with arc length ----
 type PP = { x: number; y: number; z: number; sh: number };
-const TEE = { x: 404, y: 1040 - BR };
+const RIG_GROUND = ROWS[2] + 66; // feet stay above the cell-8 label
+const TEE = { x: LANE_X + 26, y: RIG_GROUND - BR };
 const bez = (p0: number[], p1: number[], p2: number[], p3: number[], n: number) =>
   Array.from({ length: n }, (_, i) => {
     const t = (i + 1) / n, u = 1 - t;
@@ -96,9 +83,10 @@ const floorIn = onGlazed((DONUT_R + BR * 0.7) * Math.cos((RIM_IN * Math.PI) / 18
 const PATH: PP[] = (() => {
   const pts: PP[] = [{ ...TEE, z: 300, sh: 1 }];
   const floor = (xy: number[]) => pts.push({ x: xy[0], y: xy[1], z: 300, sh: 1 });
-  bez([TEE.x, TEE.y], [388, TEE.y], [385, 990], [385, 945], 40).forEach(floor);
-  for (let i = 1; i <= 60; i++) floor([385, lerp(940, 600, i / 60)]);
-  bez([385, 600], [385, 540], [floorIn.x + 18, floorIn.y + 30], [floorIn.x, floorIn.y], 40).forEach(floor);
+  bez([TEE.x, TEE.y], [LANE_X + 3, TEE.y], [LANE_X, ROWS[2] + 31], [LANE_X, ROWS[2] - 14], 40).forEach(floor);
+  // up the lane past the 0/1 label, then a flat turn into the cell above that label
+  for (let i = 1; i <= 60; i++) floor([LANE_X, lerp(ROWS[2] - 19, floorIn.y + 34, i / 60)]);
+  bez([LANE_X, floorIn.y + 34], [LANE_X, floorIn.y + 4], [floorIn.x + 30, floorIn.y], [floorIn.x, floorIn.y], 40).forEach(floor);
   const r0 = rimAt(RIM_IN);
   for (let i = 1; i <= 8; i++) {
     const t = ease(i / 8); // climb the rim
@@ -154,9 +142,8 @@ const ballAt = (f: number): Ball | null => {
 };
 
 // ---- Slipkin in cell 8, with the stirrer putter ----
-const S = 0.82;
-const RIG_X = 488;
-const RIG_GROUND = 1040;
+const S = 0.76;
+const RIG_X = GG.cols[1] - 52;
 const HEAD_AT = { x: RIG_X - 4, y: RIG_GROUND - (34 + 70) * S };
 const STICK = { src: `${D}stirrer.png`, len: 76, w: 12 };
 const grip = (a: number) => ({ ...STICK, angle: a });
@@ -242,15 +229,14 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   const p = slipkinPose(f, ball);
   const items: Donut[] = CELLS.map((c, i) => {
     const ctr = cellCenter(i, L);
-    const j = L.jitter[i];
-    return {
+        return {
       x: ctr.x + (i === 7 ? CIN_DX : 0),
       y: ctr.y + ITEM_DY + (i === 7 ? -10 : 0),
       photo: `${D}${c.tex}.jpg`,
       ring: c.ring,
       hole: c.hole,
-      scale: i === 0 ? G_S : BASE_S * j.s * (i === 7 ? CIN_S / BASE_S : 1),
-      tilt: j.r,
+      scale: i === 0 ? G_S : i === 7 ? CIN_S : BASE_S,
+      tilt: 0,
       phase: PHASE[i],
     };
   });
@@ -259,9 +245,9 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
       <BoardBackground height={L.boardBottom} />
       <Img
         src={staticFile(`${D}box.jpg`)}
-        style={{ position: "absolute", left: 8, top: 234, width: W - 16, height: L.boardBottom - 234 - 2, objectFit: "fill", borderRadius: 10, boxShadow: `0 10px 24px rgba(0,0,0,0.35)` }}
+        style={{ position: "absolute", left: 8, top: 294, width: W - 16, height: L.boardBottom - 294 - 4, objectFit: "fill", borderRadius: 10, boxShadow: `0 10px 24px rgba(0,0,0,0.35)` }}
       />
-      <Masthead rule={["LAST LIKE DIGIT", "= YOUR DOUGHNUT"]} />
+      <Masthead rule="LIKE'S LAST DIGIT = YOUR DOUGHNUT" />
       {CELLS.map((c, i) => (
         <CellFrame
           key={i}
@@ -271,7 +257,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
           bg={i === 4 ? C.gold : "#F7EEDB"}
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
-          labelDx={i === 7 ? 40 : 0}
+          labelDx={0}
         />
       ))}
       <DonutBoard items={items} balls={ball ? [ball] : []} ballPhoto={`${D}glazed.jpg`} height={L.boardBottom} period={75} />
@@ -282,30 +268,6 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
     </AbsoluteFill>
   );
 };
-
-const Caption: React.FC<{ text: string }> = ({ text }) => (
-  <div
-    style={{
-      position: "absolute",
-      top: CAP_TOP,
-      left: 0,
-      width: W,
-      height: CAP_H,
-      background: "rgba(23,18,15,0.86)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontFamily: HEAD,
-      fontSize: 66,
-      color: "white",
-      WebkitTextStroke: "6px #17120F",
-      paintOrder: "stroke fill",
-      zIndex: 10,
-    }}
-  >
-    {text}
-  </div>
-);
 
 // "Jazz Lounge" by The_Mountain (Pixabay Content License, no attribution needed), ducked under Carl's whisper and call.
 const musicVol = (f: number) => interpolate(f, [0, 66, 78, 138, 146, 149], [0.14, 0.14, 0.05, 0.05, 0.12, 0.14], clamp);
@@ -325,9 +287,8 @@ export const DonutHoleInOne: React.FC = () => {
         </Sequence>
       )}
       <Board f={f} />
-      <MemeWatermark top={1258} left={40} />
-      <div style={{ position: "absolute", top: L.boardBottom, width: W, height: CAP_TOP - L.boardBottom, background: C.ink, zIndex: 9 }} />
-      <Caption text="ME WITH 0/1:" />
+      <MemeWatermark top={REACT_TOP + 70} left={40} />
+      <SeamCaption text="WHEN THE LIKES SAY 0/1:" y={L.boardBottom} />
       {f >= WIPE && (
         <Img
           src={staticFile(`${D}tissue.png`)}
