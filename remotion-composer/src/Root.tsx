@@ -27,6 +27,7 @@ import { ScoopThief, SCOOP_FRAMES } from "./channels/luckypick/episodes/ScoopThi
 import { DonutHoleInOne, DONUT_FRAMES } from "./channels/luckypick/episodes/DonutHoleInOne";
 import { PizzaPullsBack, PIZZA_FRAMES } from "./channels/luckypick/episodes/PizzaPullsBack";
 import { SodaPickleLight, SODA_FRAMES } from "./channels/luckypick/episodes/SodaPickleLight";
+import { OneFry, FRY_FRAMES } from "./channels/luckypick/episodes/OneFry";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
 // ---------------------------------------------------------------------------
@@ -153,6 +154,7 @@ export const Root: React.FC = () => {
       <Composition id="LuckyPickDonutHoleInOne" component={DonutHoleInOne} durationInFrames={DONUT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LuckyPickPizzaPullsBack" component={PizzaPullsBack} durationInFrames={PIZZA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="LuckyPickSodaPickle" component={SodaPickleLight} durationInFrames={SODA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="LuckyPickOneFry" component={OneFry} durationInFrames={FRY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GoodSeedKitSmoke" component={KitSmoke} durationInFrames={KIT_SMOKE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RoadHome2" component={RoadHome2} durationInFrames={RH2_DURATION} fps={RH2_FPS} width={1080} height={1920} defaultProps={{ verseStyle: "soft" as "panel" | "soft" }} />
       <Composition id="GoodSeedAvatar" component={GoodSeedAvatar} durationInFrames={1} fps={30} width={800} height={800} defaultProps={{ variant: "sprout" as "sprout" | "book" | "road", circlePreview: false }} />
