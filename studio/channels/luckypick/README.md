@@ -8,7 +8,7 @@ Full study: `research/luckypick/analysis.md`. ChatGPT review: `research/_consult
 
 | File | What |
 |---|---|
-| `channel.yaml` | formats, pipeline, QA checks, publish settings |
+| `channel.yaml` | formats, pipeline (`luckypick-short`), QA checks, publish settings |
 | `bible.md` | promise, audience, tone, boundaries |
 | `director-notes.md` | production rules for every Short (layout, timing, items, sound) |
 | `learnings.md` | lessons from published Shorts (added only with your approval) |
@@ -50,7 +50,7 @@ To apply for YPP on Shorts you need 1,000 subscribers and 10M valid public Short
 
 1. **Template (once):** build the board kit in Remotion (`remotion-composer/src/channels/luckypick/`): masthead, grid, digit tabs, item-motion presets (spin, float, wobble), the cell-5 effect, the caption style and the loop seam. Every Short is a small data file (rule, 9 items, caption, Slipkin action) rendered by the same kit.
 2. **Slipkin (once):** pick a design, then build a small set of reusable actions (opens a bag, X-ray lever, meme poses).
-3. **Pilot Short 1:** `/studio-intake`, then "new luckypick short: last like digit = your wafer". You approve the premise, the board, then the render.
+3. **Pilot Short 1:** `/studio-intake`, then "new luckypick short: last like digit = your wafer". Shorts run on the `luckypick-short` pipeline (idea, assets, compose, publish; `pipeline_defs/luckypick-short.yaml`). I run every stage without stopping; you only give the go-public check on the private upload.
 4. **Shorts 2-12:** one per day, rotating three series across four food families. Log runtime, series, reaction type and hook for each.
 5. **Review at 24 h, 72 h, 7 days and 28 days.** Retire or change a series only after 3 comparable Shorts. Add each lesson to `learnings.md` once you approve it.
 6. **Grow:** move to 2 per day only after two series repeat their results and a week of approved Shorts is ready in reserve.
