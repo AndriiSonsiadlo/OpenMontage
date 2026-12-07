@@ -4,13 +4,13 @@
 // cheese strand (32-58), nearly gets it on his head (58-64), loses the tug-of-war (64-100): the blade slips
 // out from under the brim at 100, the intact strand snaps the hat back onto the slice (lands 110, on the
 // gulls' "Mine!"), he falls on his bottom, gets up and aims again, so frame 149 leads into frame 0.
-// Meme: Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio, one "Mine?" subtitle, no seam caption.
+// Meme: Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio, one "Mine?" caption on the rope shot, digit line "3'S HAT. 7 SAYS MINE!".
 // Rules v2.1 (owner 2026-12-07): v4 gag kept (Slipkin in cell 3 by BBQ Chicken steals his hat back from 7);
 // symmetric grid, safe top; labels sit under the strand, server and Slipkin; gold outline on 7 at the snap-back.
 // No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { CELL, CellFrame, HEAD, Masthead, MemeWatermark, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
+import { CELL, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { FlatSpin } from "../kit/FlatSpinItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 
@@ -342,10 +342,13 @@ export const PizzaPullsBack: React.FC = () => {
       <Shutter k={shutterAt(f)} />
       <Board f={f} />
       <MemeWatermark top={1496} left={48} />
-      {/* one subtitle for the muted read (owner: a single "Mine?") */}
-      <div style={{ position: "absolute", top: REACT_TOP + 40, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 64, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
-        {f < 75 ? "\u201CMine?\u201D" : "\u201CMINE!\u201D"}
-      </div>
+      <SeamCaption text="3'S HAT. 7 SAYS MINE!" y={L.boardBottom} />
+      {/* caption (transcription), one "Mine?" on the rope shot only (owner); the digit line carries the payoff */}
+      {f < 75 && (
+        <div style={{ position: "absolute", top: REACT_TOP + 96, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 60, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
+          {"\u201CMine?\u201D"}
+        </div>
+      )}
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />
       <Sequence from={10}>
         <Audio src={staticFile(`${I}sfx_telescope.wav`)} volume={0.55} />
