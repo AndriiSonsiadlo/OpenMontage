@@ -25,10 +25,15 @@ const Can: React.FC<{ it: CanItem; frame: number; period: number; height: number
     const t = tex(it.wrap);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
+    // Show the logo part of the wrap on the front half (real wraps put nutrition panels at the edges).
+    t.repeat.set(0.62, 1);
+    t.offset.set(0.19, 0);
     return new THREE.MeshStandardMaterial({ map: t, metalness: 0.35, roughness: 0.38 });
   }, [it.wrap]);
   // One full turn per period; theta starts at pi so the wrap's centre (the logo) faces the camera at angle 0.
-  const angle = (((frame + (it.phase ?? 0)) % period) / period) * Math.PI * 2;
+  // Eased: slow while the logo faces the camera, quick through the back (the board reads on any frame).
+  const t = (((frame + (it.phase ?? 0)) % period) + period) % period / period;
+  const angle = (t - (0.75 * Math.sin(t * Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
   const s = it.scale ?? 1;
   const body = HGT - 22;
   return (
