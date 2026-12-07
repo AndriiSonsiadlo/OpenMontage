@@ -6,11 +6,11 @@
 // down the brass pipe and exactly ONE truffle Parmesan fry drops into the huge boat (18-24, tiny tik),
 // while Oliver! (1968) asks "Please, sir... I want some more." (original audio, f0-88). Cut at 88 to Bumble's
 // "MORE?!": the dial springs back to 0 and the machine sucks the one fry back up the pipe (owner 2026-12-07).
-// Gold outline on 9 only when the fry lands (rules v2.1); no seam caption (the boat and "I want some more" link). Cut at 132
+// Gold outline on 9 only when the fry lands (rules v2.1); digit line "CAN 9 HAVE SECONDS?". Cut at 132
 // to Oliver's frightened face; frame 149 matches frame 0. No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { BoardBackground, C, CELL, CellFrame, HEAD, Masthead, MemeWatermark, W, cellXY, gridLayout } from "../kit/Board";
+import { BoardBackground, C, CELL, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellXY, gridLayout } from "../kit/Board";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 import { FloatItem } from "../kit/TurnItem";
 
@@ -313,7 +313,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
 
 // Our own subtitle for the muted read (the clip itself has no burned-in text).
 const Subtitle: React.FC<{ text: string }> = ({ text }) => (
-  <div style={{ position: "absolute", top: REACT_TOP + 66, left: 0, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 56, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
+  <div style={{ position: "absolute", top: REACT_TOP + 84, left: 0, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 56, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
     {text}
   </div>
 );
@@ -337,6 +337,7 @@ export const OneFry: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={1600} left={40} />
+      <SeamCaption text="CAN 9 HAVE SECONDS?" y={L.boardBottom} />
       {f < CUT3 && <Subtitle text={f < 36 ? "\u201CPlease, sir...\u201D" : f < CUT2 ? "\u201C...I want some more.\u201D" : "\u201CMORE?!\u201D"} />}
       <Audio src={staticFile(`${F}music.wav`)} volume={musicVol} />
       <Sequence from={2}>
