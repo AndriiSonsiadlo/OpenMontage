@@ -14,6 +14,9 @@ export type SpinItem = {
   scale?: number; // 1 = 210 px long bar
   tilt?: number; // in-plane rotation, degrees
   phase?: number; // frames into the turn at frame 0
+  dims?: [number, number, number]; // box width, height, depth in px at scale 1 (default: the 210x62x66 bar)
+  back?: string; // back-face texture (default: side); real packages have a different back
+  pitch?: number; // camera tilt in radians (default 0.42; boxes standing upright read better near 0.15)
 };
 
 // Textures load before the canvas mounts: @remotion/three only redraws on frame
@@ -46,17 +49,17 @@ const L = 210, HGT = 62, D = 66; // bar size in px at scale 1
 const Bar: React.FC<{ it: SpinItem; frame: number; period: number; height: number }> = ({ it, frame, period, height }) => {
   const mats = useMemo(() => {
     const m = (src: string) => new THREE.MeshStandardMaterial({ map: tex(src), roughness: 0.75, metalness: 0 });
-    const side = m(it.side), end = m(it.end), top = m(it.top);
+    const side = m(it.side), end = m(it.end), top = m(it.top), back = it.back ? m(it.back) : side;
     // BoxGeometry face order: +x, -x, +y, -y, +z, -z
-    return [end, end, top, top, side, side];
-  }, [it.side, it.end, it.top]);
+    return [end, end, top, top, side, back];
+  }, [it.side, it.end, it.top, it.back]);
   const angle = (((frame + (it.phase ?? 0)) % period) / period) * Math.PI * 2;
   const s = it.scale ?? 1;
   return (
     <group position={[it.x - 540, height / 2 - it.y, 0]} rotation={[0, 0, (-(it.tilt ?? 0) * Math.PI) / 180]} scale={[s, s, s]}>
-      <group rotation={[0.42, 0, 0]}>
+      <group rotation={[it.pitch ?? 0.42, 0, 0]}>
         <mesh rotation={[0, angle, 0]} material={mats}>
-          <boxGeometry args={[L, HGT, D]} />
+          <boxGeometry args={it.dims ?? [L, HGT, D]} />
         </mesh>
       </group>
     </group>
@@ -69,7 +72,7 @@ export const SpinBoard: React.FC<{ items: SpinItem[]; height: number; period?: n
   period = 90,
 }) => {
   const frame = useCurrentFrame();
-  const srcs = useMemo(() => [...new Set(items.flatMap((i) => [i.side, i.end, i.top]))], [items.map((i) => i.side).join()]);
+  const srcs = useMemo(() => [...new Set(items.flatMap((i) => [i.side, i.end, i.top, ...(i.back ? [i.back] : [])]))], [items.map((i) => i.side + i.back).join()]);
   const [ready, setReady] = useState(() => srcs.every((s) => cache.has(s)));
   const [handle] = useState(() => (ready ? null : delayRender("LuckyPick textures")));
   useEffect(() => {
