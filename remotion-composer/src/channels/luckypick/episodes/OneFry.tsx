@@ -284,7 +284,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
           layout={L}
           label={b.label}
           bg={i === 4 ? C.gold : C.cell}
-          outline={i === 8 ? interpolate(f, [18, 24, 138, 148], [0, 0.9, 0.9, 0], clamp) : 0}
+          outline={i === 8 ? 0.9 : 0} // 9 is the gag cell: highlighted from frame 0 (ChatGPT review)
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
         >
