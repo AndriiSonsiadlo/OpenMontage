@@ -61,4 +61,4 @@ A folder `~/studio-data/projects/<id>/deliverables/` with the final video (music
 
 ## Sending me ideas
 
-Any of these is enough: "board: 9 Oreo flavours, joke item = Lucky Lab Air Oreo, caption: PEOPLE WHO GOT 0/1:, Slipkin X-rays #6". I'll turn it into a premise and payoff, draft the board and show it to you before rendering.
+Any of these is enough: "board: 9 Oreo flavours, joke item = Lucky Lab Air Oreo, digit line: PEOPLE WHO GOT 0 OR 1:, Slipkin X-rays #6". I'll turn it into a premise and payoff, draft the board and show it to you before rendering.

@@ -56,7 +56,7 @@ Pick the mode for the joke, never by quota, and don't use the same mode three Sh
 ## Reaction (bottom part)
 - Always a meme clip (owner, 2026-12-07): no board close-ups, "cams" or other non-meme panels down here, from frame 0 to the last frame. A close-up happens inside the board: the item grows inside its own cell for at most 0.7 s, or Slipkin holds it up, never over neighbouring cells.
 - On-screen text terms (owner, 2026-12-07; ChatGPT round luckypick-textlines):
-  - **Digit line**: the text above the meme that names the cell number(s) and ties their result to the meme (`PEOPLE WHO GOT 9:`, `3'S HAT. 7 SAYS MINE!`). **Required on every Short**, on every frame, in one of two styles:
+  - **Digit line**: the text above the meme that names the cell number(s) and ties their result to the meme (`PEOPLE WHO GOT 9:`, `ME WITH 3:`). **Required on every Short**, on every frame, in one of two styles:
     - **Seam style** (default): no bar; the line sits on the seam between board and meme (centred on y=1190), 64-72 px white with black stroke (kit `SeamCaption`). Check on a still that the stroke clears the bottom-row labels.
     - **Bar style**: a slim dark bar (kit `CaptionBar`, 72 px tall at y=1190) when the meme top is too busy for white text.
   - Digit line wording (owner, 2026-12-07, round 4): **default forms only**, as SpinMaze and MemeFortune write them. No custom sentences, no jokes, no questions, never a description of the meme. Pick the form whose viewpoint fits the clip (a winner celebrating, a loser crying, others watching):
