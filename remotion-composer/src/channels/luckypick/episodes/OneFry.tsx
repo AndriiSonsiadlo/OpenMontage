@@ -6,7 +6,7 @@
 // down the brass pipe and exactly ONE truffle Parmesan fry drops into the huge boat (18-24, tiny tik),
 // while Oliver! (1968) asks "Please, sir... I want some more." (original audio, f0-88). Cut at 88 to Bumble's
 // "MORE?!": the dial springs back to 0 and the machine sucks the one fry back up the pipe (owner 2026-12-07).
-// Gold outline on 9 only when the fry lands (rules v2.1); digit line "CAN 9 HAVE SECONDS?". Cut at 132
+// Gold outline on 9 only when the fry lands (rules v2.1); digit line "ME WITH 9:" (Oliver), "EVERYONE EXCEPT 9:" (Bumble). Cut at 132
 // to Oliver's frightened face; frame 149 matches frame 0. No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
@@ -337,7 +337,7 @@ export const OneFry: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={1600} left={40} />
-      <SeamCaption text="CAN 9 HAVE SECONDS?" y={L.boardBottom} />
+      <SeamCaption text={f >= CUT2 && f < CUT3 ? "EVERYONE EXCEPT 9:" : "ME WITH 9:"} y={L.boardBottom} size={70} digitColor="#FFE08A" dy={-6} />
       {f < CUT3 && <Subtitle text={f < 36 ? "\u201CPlease, sir...\u201D" : f < CUT2 ? "\u201C...I want some more.\u201D" : "\u201CMORE?!\u201D"} />}
       <Audio src={staticFile(`${F}music.wav`)} volume={musicVol} />
       <Sequence from={2}>

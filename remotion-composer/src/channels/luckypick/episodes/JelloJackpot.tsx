@@ -4,7 +4,7 @@
 // (50-74). His slip shows AGAIN! and he pulls a second time (75-94); only 9 spins. Click (95, on the Grail Knight's
 // "poorly"): the bonus boxes retract, one Cherry remains, gold outline on 9 for 15 frames. He tucks AGAIN! away
 // (125-135) and resets, so 149 leads into 0. Every digit keeps its own box; 9 only loses a bonus it never had.
-// Digit line "9: SHOULD'VE CASHED OUT" at the seam; caption "He chose poorly." below the Knight's chin.
+// Digit line "PEOPLE WHO DIDN'T GET 9:" at the seam; caption "He chose poorly." below the Knight's chin.
 import React from "react";
 import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { BoardBackground, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
@@ -201,7 +201,7 @@ export const JelloJackpot: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={REACT_TOP + 600} left={48} />
-      <SeamCaption text="9: SHOULD'VE CASHED OUT" y={L.boardBottom} />
+      <SeamCaption text="PEOPLE WHO DIDN'T GET 9:" y={L.boardBottom} font="nunito" size={66} dy={4} />
       {/* caption (transcription) below the Knight's chin, never on his face */}
       {f >= LINE + 4 && f < 142 && (
         <div style={{ position: "absolute", top: REACT_TOP + 300, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 62, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>

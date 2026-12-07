@@ -371,22 +371,31 @@ export const MakerMark: React.FC = () => (
 
 // Seam caption (owner 2026-12-07): no bar, the caption sits on the seam between board and meme,
 // centred on y, fitted to the width.
-export const SeamCaption: React.FC<{ text: string; y?: number; size?: number; scale?: number; opacity?: number }> = ({
-  text,
-  y = BOARD_BOTTOM,
-  size = 70,
-  scale = 1,
-  opacity = 1,
-}) => {
-  const px = fitSize(text, HEAD, 400, W - 2 * 60, size, 48);
+// Digit line on the seam (rules: default forms only, e.g. "PEOPLE WHO GOT 8:"). Per-Short look: font, size,
+// digit colour and a small vertical nudge vary from Short to Short like a human editor's (director-notes, digit line).
+export const SeamCaption: React.FC<{
+  text: string;
+  y?: number;
+  size?: number;
+  scale?: number;
+  opacity?: number;
+  font?: "lilita" | "nunito";
+  digitColor?: string; // colours the digits and "OR"-separated digit groups (SpinMaze style); default all white
+  dy?: number; // px, nudge within the seam band (-14..+14)
+}> = ({ text, y = BOARD_BOTTOM, size = 70, scale = 1, opacity = 1, font = "lilita", digitColor, dy = 0 }) => {
+  const family = font === "nunito" ? BODY : HEAD;
+  const weight = font === "nunito" ? 900 : 400;
+  const px = fitSize(text, family, weight, W - 2 * 60, size, 48);
+  const parts = digitColor ? text.split(/(\d(?:\/\d)?)/) : [text];
   return (
     <div
       style={{
         position: "absolute",
-        top: y - px * 0.42, // mostly on the meme, so the stroke clears the bottom-row labels
+        top: y - px * 0.42 + dy, // mostly on the meme, so the stroke clears the bottom-row labels
         width: W,
         textAlign: "center",
-        fontFamily: HEAD,
+        fontFamily: family,
+        fontWeight: weight,
         fontSize: px,
         lineHeight: `${Math.round(px * 1.2)}px`,
         color: "white",
@@ -398,7 +407,7 @@ export const SeamCaption: React.FC<{ text: string; y?: number; size?: number; sc
         zIndex: 12,
       }}
     >
-      {text}
+      {parts.map((t, i) => (/^\d/.test(t) && digitColor ? <span key={i} style={{ color: digitColor }}>{t}</span> : <React.Fragment key={i}>{t}</React.Fragment>))}
     </div>
   );
 };

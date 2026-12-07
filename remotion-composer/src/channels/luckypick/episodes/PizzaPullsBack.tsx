@@ -4,7 +4,7 @@
 // cheese strand (32-58), nearly gets it on his head (58-64), loses the tug-of-war (64-100): the blade slips
 // out from under the brim at 100, the intact strand snaps the hat back onto the slice (lands 110, on the
 // gulls' "Mine!"), he falls on his bottom, gets up and aims again, so frame 149 leads into frame 0.
-// Meme: Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio, one "Mine?" caption on the rope shot, digit line "3'S HAT. 7 SAYS MINE!".
+// Meme: Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio, caption "Mine!" on the rope shot; digit line "ME WITH 3:" (rope) then "PEOPLE WHO GOT 7:" (sail).
 // Rules v2.1 (owner 2026-12-07): v4 gag kept (Slipkin in cell 3 by BBQ Chicken steals his hat back from 7);
 // symmetric grid, safe top; labels sit under the strand, server and Slipkin; gold outline on 7 at the snap-back.
 // No "#" in on-screen text (owner, 2026-12-06).
@@ -342,11 +342,11 @@ export const PizzaPullsBack: React.FC = () => {
       <Shutter k={shutterAt(f)} />
       <Board f={f} />
       <MemeWatermark top={1496} left={48} />
-      <SeamCaption text="3'S HAT. 7 SAYS MINE!" y={L.boardBottom} />
-      {/* caption (transcription), one "Mine?" on the rope shot only (owner); the digit line carries the payoff */}
+      <SeamCaption text={f < 75 ? "ME WITH 3:" : "PEOPLE WHO GOT 7:"} y={L.boardBottom} size={72} dy={6} />
+      {/* caption (transcription), "Mine!" on the rope shot only (owner) */}
       {f < 75 && (
         <div style={{ position: "absolute", top: REACT_TOP + 96, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 60, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
-          {"\u201CMine?\u201D"}
+          {"\u201CMine!\u201D"}
         </div>
       )}
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />

@@ -289,7 +289,7 @@ export const DonutHoleInOne: React.FC = () => {
       )}
       <Board f={f} />
       <MemeWatermark top={REACT_TOP + 70} left={40} />
-      <SeamCaption text="WHEN THE LIKES END IN 0/1:" y={L.boardBottom} />
+      <SeamCaption text="PEOPLE WHO GOT 0 OR 1:" y={L.boardBottom} size={68} digitColor="#FFD23F" />
       {f >= WIPE && (
         <Img
           src={staticFile(`${D}tissue.png`)}

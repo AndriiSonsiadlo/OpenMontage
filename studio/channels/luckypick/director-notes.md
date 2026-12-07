@@ -59,13 +59,31 @@ Pick the mode for the joke, never by quota, and don't use the same mode three Sh
   - **Digit line**: the text above the meme that names the cell number(s) and ties their result to the meme (`PEOPLE WHO GOT 9:`, `3'S HAT. 7 SAYS MINE!`). **Required on every Short**, on every frame, in one of two styles:
     - **Seam style** (default): no bar; the line sits on the seam between board and meme (centred on y=1190), 64-72 px white with black stroke (kit `SeamCaption`). Check on a still that the stroke clears the bottom-row labels.
     - **Bar style**: a slim dark bar (kit `CaptionBar`, 72 px tall at y=1190) when the meme top is too busy for white text.
-  - Digit line wording: always names the digit(s), max about 26 characters, never the same form twice in a row in the upload order. A joke is better than a label (`CAN 9 HAVE SECONDS?`, `9: SHOULD'VE CASHED OUT`). Plain forms to rotate when no joke fits: `ME WITH 8:`, `PEOPLE WHO GOT 8:`, `EVERYONE WITH 7:`, `WHEN THE LIKES END IN 8:`, `8 GANG RIGHT NOW:`, `MY FRIEND WITH 2:`.
+  - Digit line wording (owner, 2026-12-07, round 4): **default forms only**, as SpinMaze and MemeFortune write them. No custom sentences, no jokes, no questions, never a description of the meme. Pick the form whose viewpoint fits the clip (a winner celebrating, a loser crying, others watching):
+    - `PEOPLE WHO GOT 8:` / `PEOPLE WHO GOT 0 OR 1:` / `PEOPLE WHO GOT 4 OR 6:` (the most used form on both reference channels)
+    - `PEOPLE WHO DIDN'T GET 5:` (others reacting to a digit's luck)
+    - `ME WITH 3:` (a solo reaction)
+    - `EVERYONE EXCEPT 9:` (everyone else reacting to 9)
+    - `MY FRIEND WITH 2:`, `8 GANG:`, `PEOPLE WHO GET 3:` (rarer variants)
+    - Two meme shots may have two digit lines, switching exactly on the cut (pizza: `ME WITH 3:` then `PEOPLE WHO GOT 7:`).
+  - Digit line look varies per Short, the way a human editor's would: font (kit `SeamCaption` `font` lilita or nunito), size 62-74 px, digits optionally coloured (`digitColor`, SpinMaze-style yellow), a small nudge (`dy`, within +-14 px). Never the same combination two Shorts in a row. This is for freshness only; it does not change how YouTube judges originality (see Originality below).
   - **Caption**: a timed, verbatim transcription of what the meme says ("Please, sir... I want some more."). It never replaces the digit line. **Default off**: add it only when a muted viewer would lose the setup or the punchline (a spoken line the face alone does not carry). One line at a time, never repeated words, our own text in quotes, 56-64 px. **Never on a face**: place it in clear space below the face (or above the head when the face is low), and below the digit line, never touching it.
 - Keep the caption out of the right-side button rail and the bottom title area.
 - The top and the bottom tell one joke (the prize falls from the board into Slipkin's hands, and so on).
 - Reaction source: GIPHY, imgflip or 9gag clips (owner decision 2026-12-06). Film and TV clips are allowed, raw or cropped and styled (owner 2026-12-06). Moving clips only, no text burned in, stills only when one really looks great.
 - Never use the same reaction twice in a row. Log each one (URL, site, original source if known) in the episode's asset log.
 - Slipkin appears in every Short, even when a GIF carries the reaction.
+
+- Proven reactions (top Shorts of SpinMaze 35M and MemeFortune 20M/18M/8.6M views, checked 2026-12-07; frames in ~/studio-data/channels/luckypick/refs/): short, loud, wordless or one-word emotional reactions that read without sound and fit a winner or a loser:
+  - winners: someone laughing hysterically at a desk (MemeFortune's most-used clip, on its 20M and 8.6M Shorts), Michael Scott laughing or cheering (The Office);
+  - losers: a woman sobbing over a box while security guards wait (two MemeFortune Shorts), a man screaming or sinking to the floor;
+  - absurd: the Globglogabgalab dancing in his library (`PEOPLE WHO DIDN'T GET 5:`), Arnold running in Jingle All the Way.
+  - A meme should land in about one second: a face and an emotion first, a famous line second. Prefer a clear reaction to a long film scene. Two reactions (a bad digit, then a good one) work too.
+  - The reference channels also put joke items on the board (a live cockroach, a dirty sock, prison food, an empty jar, a `TAKE 3 ANY` envelope); our equivalent is Slipkin's gag cell.
+
+## Originality (owner question, 2026-12-07)
+- YouTube judges "inauthentic" or "reused" content by whether each Short is meaningfully original and not a template with swapped parts. Cosmetic changes (font, size, position, colour, timing jitter) do not change that judgement and are not a way around it. What does count, and what every LuckyPick Short must have: a new Slipkin gag built for that board, a different meme chosen for the joke, new board items, and our own sound design.
+- Vary the look anyway (digit line style, gutter, rule wording, mode), because viewers get bored of identical Shorts.
 
 ## Timing
 - 150 frames (5.0 s) by default; 195 frames (6.5 s) when a second reaction earns the time; 12-cell boards may need more.

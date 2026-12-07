@@ -295,7 +295,7 @@ export const SodaPickleLight: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={1496} left={44} />
-      <SeamCaption text={f < CUT ? "8 GANG RIGHT NOW:" : "WHEN THE LIKES END IN 2:"} y={L.boardBottom} />
+      <SeamCaption text={f < CUT ? "ME WITH 8:" : "PEOPLE WHO GOT 2:"} y={L.boardBottom} font="nunito" size={64} />
       <Audio src={staticFile(`${S5}music.wav`)} volume={musicVol} />
       <Sequence from={17 + SH}>
         <Audio src={staticFile(`${S5}sfx_grab.wav`)} volume={0.25} />
