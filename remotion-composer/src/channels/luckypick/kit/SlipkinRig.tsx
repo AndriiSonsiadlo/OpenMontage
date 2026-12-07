@@ -149,8 +149,9 @@ const Face: React.FC<{ p: RigPose }> = ({ p }) => {
       {p.slipText ? (
         <g transform={`rotate(${-p.tilt * 0.6} ${mouth[0]} ${slipTop})`}>
           <g transform={`translate(${mouth[0]} 0) scale(${Math.max(0.04, 1 - (p.slipFlip ?? 0))} 1) translate(${-mouth[0]} 0)`}>
-            <rect x={mouth[0] - 62} y={slipTop + 2} width={124} height={44} rx={3} fill="#FBF7EC" stroke={INK} strokeWidth={3.5} />
-            <text x={mouth[0]} y={slipTop + 34} textAnchor="middle" fontFamily={HEAD} fontSize={p.slipText.length > 6 ? 26 : 30} fill={p.slipColor ?? INK} letterSpacing={1}>
+            {/* readable on a phone: about 170x56 rig px; keep the gloves off it (text is never covered) */}
+            <rect x={mouth[0] - 86} y={slipTop + 2} width={172} height={56} rx={4} fill="#FBF7EC" stroke={INK} strokeWidth={4} />
+            <text x={mouth[0]} y={slipTop + 45} textAnchor="middle" fontFamily={HEAD} fontSize={p.slipText.length > 6 ? 38 : 44} fill={p.slipColor ?? INK} letterSpacing={0.5}>
               {p.slipText}
             </text>
           </g>
