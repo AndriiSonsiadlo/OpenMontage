@@ -1,22 +1,22 @@
 // LuckyPick Short 4: "The pizza pulled back" (plan: research/_consult/out/lp4-plan.md).
-// Rules v2 (owner 2026-12-07): the whole gag stays inside cell 7, nothing crosses other slices or labels.
-// Frame 0: Slipkin stands hatless on the right of cell 7; his chef's hat sits in the cheese of the Four Cheese
-// slice on the left of the same cell. He telescopes a pizza server (10-28), hooks the brim (28), reels the hat home on a
+// Frame 0: Slipkin stands hatless in cell 3; his chef's hat sits in the cheese of the 7 Four Cheese slice.
+// He telescopes a pizza server across the board (10-28), hooks the brim (28), reels the hat home on a
 // cheese strand (32-58), nearly gets it on his head (58-64), loses the tug-of-war (64-100): the blade slips
 // out from under the brim at 100, the intact strand snaps the hat back onto the slice (lands 110, on the
 // gulls' "Mine!"), he falls on his bottom, gets up and aims again, so frame 149 leads into frame 0.
-// Meme: "EVERYONE WITH 7:" + Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio.
+// Meme: Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio, one "Mine?" subtitle, no seam caption.
+// Rules v2.1 (owner 2026-12-07): v4 gag kept (Slipkin in cell 3 by BBQ Chicken steals his hat back from 7);
+// symmetric grid, safe top; labels sit under the strand, server and Slipkin; gold outline on 7 at the snap-back.
 // No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { CELL, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
+import { CELL, CellFrame, HEAD, Masthead, MemeWatermark, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { FlatSpin } from "../kit/FlatSpinItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 
 export const PIZZA_FRAMES = 150; // 5.0 s, one full turn of every slice
 const END = PIZZA_FRAMES;
 
-// Rules v2: symmetric grid, a 20 px gutter for this Short.
 const L = gridLayout({ gutter: 20, cellH: 272 });
 const REACT_TOP = L.boardBottom;
 
@@ -25,7 +25,7 @@ const I = "luckypick/pizza/";
 const SLICES = [
   { src: "margherita", label: "Margherita", aspect: 323 / 315, cx: 0.493, cy: 0.637, start: -28, ax: 6, ay: -3 },
   { src: "pepperoni", label: "Pepperoni", aspect: 323 / 312, cx: 0.499, cy: 0.64, start: 126, ax: -8, ay: 4 },
-  { src: "bbq", label: "BBQ Chicken", aspect: 325 / 319, cx: 0.5, cy: 0.637, start: -72, ax: 0, ay: 0 },
+  { src: "bbq", label: "BBQ Chicken", aspect: 325 / 319, cx: 0.5, cy: 0.637, start: -72, ax: -66, ay: 6 },
   { src: "mushroom", label: "Mushroom Garlic", aspect: 338 / 319, cx: 0.497, cy: 0.617, start: 54, ax: 10, ay: -5 },
   { src: "hawaiian", label: "Hawaiian", aspect: 337 / 316, cx: 0.496, cy: 0.619, start: -144, ax: -3, ay: 2 },
   { src: "pesto", label: "Pesto Chicken", aspect: 337 / 321, cx: 0.499, cy: 0.619, start: 92, ax: 8, ay: -6 },
@@ -33,9 +33,8 @@ const SLICES = [
   { src: "hothoney", label: "Hot Honey", aspect: 317 / 318, cx: 0.499, cy: 0.631, start: 38, ax: 5, ay: -4 },
   { src: "veg", label: "Roasted Veg", aspect: 319 / 324, cx: 0.499, cy: 0.629, start: -54, ax: 4, ay: 4 },
 ];
-const SLICE_W = 164; // the turning tip stays above the label
-const SLICE_DY = -26; // pivots sit above the cell centre, clear of the label
-const K7 = 0.78; // the 7 slice is smaller, sharing its cell with Slipkin
+const SLICE_W = 190;
+const SLICE_DY = -14; // pivots sit a little above the cell centre, clear of the label
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.inOut(Easing.cubic);
@@ -46,7 +45,7 @@ const mix = (a: P, b: P, t: number): P => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, 
 
 // Slice 7 (index 6) pivot; the tug drags it 18 px right and 16 px up, then it springs home.
 const c7 = cellCenter(6, L);
-const HOME7: P = { x: c7.x - 38, y: c7.y + 4 }; // hat clears the 7 tab, slice clears the label
+const HOME7: P = { x: c7.x, y: c7.y + SLICE_DY };
 const slide7 = (f: number): P => {
   let k = 0;
   if (f >= 64 && f < 100) k = ramp(f, 66, 84) + (f >= 84 ? 0.08 * Math.sin((f - 84) * 1.7) * ramp(f, 84, 96) : 0);
@@ -54,11 +53,11 @@ const slide7 = (f: number): P => {
   return { x: HOME7.x + 18 * k, y: HOME7.y - 16 * k };
 };
 
-// Slipkin in cell 7 (index 6), right side of the same cell.
-const S = 0.7;
-const c3 = cellXY(6, L);
-const RIG_X = c3.x + CELL - 58;
-const RIG_GROUND = c3.y + L.cellH - 58;
+// Slipkin in cell 3 (index 2), right side of the cell.
+const S = 0.82;
+const c3 = cellXY(2, L);
+const RIG_X = c3.x + CELL - 62;
+const RIG_GROUND = c3.y + L.cellH - 56;
 const bodyY = (p: RigPose) => RIG_GROUND - (34 + p.hop + 62 * p.squash) * S;
 const handPage = (p: RigPose, h: [number, number]): P => ({ x: RIG_X + h[0] * S, y: bodyY(p) + h[1] * S });
 
@@ -101,8 +100,8 @@ const slipkinPose = (f: number): RigPose => {
 
 // Server: base between the gloves, tip from the plan. Hat bottom sits on the blade while carried.
 const HOOK: P = { x: HOME7.x + 26, y: HOME7.y + 4 };
-const HOLD: P = { x: RIG_X - 30, y: RIG_GROUND - 136 }; // the hat stays inside cell 7 at the top of the tug
-const AIM_LEN = 56;
+const HOLD: P = { x: RIG_X - 26, y: RIG_GROUND - 126 }; // hat top stays below the rule line (y >= 296) at full stretch
+const AIM_LEN = 70;
 const BLADE = 84;
 const serverBase = (p: RigPose) => mix(handPage(p, p.lh), handPage(p, p.rh), 0.5);
 const serverTip = (f: number, p: RigPose): P => {
@@ -132,7 +131,7 @@ const serverTip = (f: number, p: RigPose): P => {
     return { x: HOLD.x + 12 * t, y: HOLD.y + 10 - 6 * t }; // pulled up and back
   }
   // blade cleared the brim: whip back, then collapse to the aim pose
-  const whip = { x: RIG_X + 34, y: RIG_GROUND - 200 };
+  const whip = { x: RIG_X + 34, y: RIG_GROUND - 150 };
   if (f < 112) {
     const from = { x: HOLD.x + 12, y: HOLD.y + 4 };
     return f < 104 ? mix(from, whip, ramp(f, 100, 104, Easing.out(Easing.quad))) : mix(whip, toward(AIM_LEN, { x: base.x - 60, y: base.y + 10 }), ramp(f, 104, 112));
@@ -141,8 +140,9 @@ const serverTip = (f: number, p: RigPose): P => {
   return mix(toward(AIM_LEN, { x: base.x - 60, y: base.y + 10 }), aimTip, ramp(f, 128, 142));
 };
 
-const HAT_W = 78;
+const HAT_W = 94;
 const HAT_H = HAT_W * (702 / 672);
+const HAT_FLOOR = 304 + HAT_H + 6; // lowest allowed bottom-centre y for a hat whose top is at y=304 (rotation margin)
 // Hat bottom-centre on the page, its rotation and squash; onSlice = parented to the 7 pivot.
 const hatState = (f: number, p: RigPose) => {
   const piv = slide7(f);
@@ -159,7 +159,8 @@ const hatState = (f: number, p: RigPose) => {
     // riding on the blade, 60 px back from the tip so the steel shows; during the tug it slides out to the tip
     const slip = f >= 72 ? 54 * ramp(f, 72, 98) : 0;
     const back = 60 - slip;
-    const on = { x: tip.x - dir.x * back, y: tip.y - dir.y * back - 4 };
+    // floor: the hat top never rises past y=304, clear of the rule line (rules v2: text is never covered)
+    const on = { x: tip.x - dir.x * back, y: Math.max(HAT_FLOOR, tip.y - dir.y * back - 4) };
     const rot = f < 40 ? -8 * ramp(f, 28, 34) : interpolate(f, [40, 58], [-8, 4], clamp) + (f >= 72 ? -6 * ramp(f, 72, 98) : 0);
     return { at: on, rot, sq: 1, onSlice: false };
   }
@@ -271,12 +272,13 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
           labelBg="rgba(255,246,230,0.92)"
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
+          outline={i === 6 ? interpolate(f, [109, 111, 122, 125], [0, 0.9, 0.9, 0], clamp) : 0}
         />
       ))}
       {SLICES.map((s, i) => {
         const c = cellCenter(i, L);
         const piv = i === 6 ? slide7(f) : { x: c.x + s.ax, y: c.y + SLICE_DY + s.ay };
-        const k = i === 6 ? K7 : 1;
+        const k = i === 2 ? 0.8 : 1;
         return (
           <FlatSpin
             key={s.src}
@@ -340,10 +342,9 @@ export const PizzaPullsBack: React.FC = () => {
       <Shutter k={shutterAt(f)} />
       <Board f={f} />
       <MemeWatermark top={1496} left={48} />
-      <SeamCaption text="EVERYONE WITH 7:" y={L.boardBottom} />
-      {/* our own subtitle for the muted read: the gulls' line (the clip cuts from the rope to the sail at 2.5 s) */}
-      <div style={{ position: "absolute", top: REACT_TOP + 70, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 60, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
-        {f < 75 ? "\u201CMine? Mine? Mine?\u201D" : "\u201CMINE!\u201D"}
+      {/* one subtitle for the muted read (owner: a single "Mine?") */}
+      <div style={{ position: "absolute", top: REACT_TOP + 40, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 64, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
+        {f < 75 ? "\u201CMine?\u201D" : "\u201CMINE!\u201D"}
       </div>
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />
       <Sequence from={10}>
