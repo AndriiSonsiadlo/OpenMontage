@@ -62,6 +62,13 @@ export const poseAt = (f: number, keys: [number, RigPose][], blend = 6): RigPose
   return p;
 };
 
+// Page position of a hand for a rig drawn at (x, ground, scale), so an episode can attach a prop (a chain knob) to it.
+export const rigHand = (p: RigPose, side: "l" | "r", x: number, ground: number, scale = 1): [number, number] => {
+  const bodyY = -LEG - p.hop - (BH / 2) * p.squash;
+  const h = side === "l" ? p.lh : p.rh;
+  return [x + h[0] * scale, ground + (bodyY + h[1]) * scale];
+};
+
 const rot = (x: number, y: number, deg: number): [number, number] => {
   const r = (deg * Math.PI) / 180;
   return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
