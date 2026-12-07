@@ -9,7 +9,7 @@
 // No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { CELL, CellFrame, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
+import { CELL, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { FlatSpin } from "../kit/FlatSpinItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 
@@ -259,7 +259,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ height: L.boardBottom, overflow: "hidden" }}>
       <Img src={staticFile(`${I}counter.jpg`)} style={{ position: "absolute", left: 0, top: -120, width: W, height: 1620, filter: "brightness(0.82) saturate(1.1) sepia(0.12)" }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,26,14,0.55) 0, rgba(42,26,14,0.15) 240px, rgba(42,26,14,0) 400px)" }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,26,14,0.82) 0, rgba(42,26,14,0.78) 210px, rgba(42,26,14,0.5) 290px, rgba(42,26,14,0) 330px)" }} />
       <Masthead rule="READ THE LIKES. LAST DIGIT = YOUR SLICE" />
       {SLICES.map((s, i) => (
         <CellFrame
@@ -341,6 +341,10 @@ export const PizzaPullsBack: React.FC = () => {
       <Board f={f} />
       <MemeWatermark top={1496} left={48} />
       <SeamCaption text="EVERYONE WITH 7:" y={L.boardBottom} />
+      {/* our own subtitle for the muted read: the gulls' line (the clip cuts from the rope to the sail at 2.5 s) */}
+      <div style={{ position: "absolute", top: REACT_TOP + 70, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 60, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
+        {f < 75 ? "\u201CMine? Mine? Mine?\u201D" : "\u201CMINE!\u201D"}
+      </div>
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />
       <Sequence from={10}>
         <Audio src={staticFile(`${I}sfx_telescope.wav`)} volume={0.55} />
