@@ -383,7 +383,7 @@ export const SeamCaption: React.FC<{ text: string; y?: number; size?: number; sc
     <div
       style={{
         position: "absolute",
-        top: y - px * 0.62,
+        top: y - px * 0.42, // mostly on the meme, so the stroke clears the bottom-row labels
         width: W,
         textAlign: "center",
         fontFamily: HEAD,
