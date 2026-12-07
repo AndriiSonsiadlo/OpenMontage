@@ -5,11 +5,12 @@
 // Slipkin, in cell 4, turns a brass portion dial to 1 (2-9) and cranks the machine (9-19); a lump travels
 // down the brass pipe and exactly ONE truffle Parmesan fry drops into the huge boat (18-24, tiny tik),
 // while Oliver! (1968) asks "Please, sir... I want some more." (original audio, f0-88). Cut at 88 to Bumble's
-// "MORE?!": the dial springs back to 0 and the belt feeds the loaded boat out and an empty one in. Cut at 132
+// "MORE?!": the dial springs back to 0 and the machine sucks the one fry back up the pipe (owner 2026-12-07).
+// Gold outline on 9 only when the fry lands (rules v2.1); no seam caption (the boat and "I want some more" link). Cut at 132
 // to Oliver's frightened face; frame 149 matches frame 0. No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { BoardBackground, C, CELL, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellXY, gridLayout } from "../kit/Board";
+import { BoardBackground, C, CELL, CellFrame, HEAD, Masthead, MemeWatermark, W, cellXY, gridLayout } from "../kit/Board";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 import { FloatItem } from "../kit/TurnItem";
 
@@ -17,7 +18,8 @@ export const FRY_FRAMES = 150; // 5.0 s
 const CUT2 = 88; // Oliver -> Bumble
 const CUT3 = 132; // Bumble -> Oliver's frightened face
 const LAND = 24;
-const FEED = 92; // belt advance on "MORE?!"
+const FEED = 92; // "MORE?!": the fry is sucked back up the pipe
+const SUCK = 7; // frames from the boat to the nozzle
 const SWING = FRY_FRAMES / 2; // two float cycles per loop
 
 // Rules v2: symmetric grid; a 28 px gutter carries the brass pipe.
@@ -83,7 +85,8 @@ const dialSquash = (f: number) => {
 };
 const crankAngle = (f: number) => interpolate(f, [9, 19], [0, 720], { ...clamp, easing: ease }) - 90;
 // Lump travelling along the pipe 0..1 (stub to nozzle) while cranking.
-const lumpT = (f: number) => (f < 11 || f > 19 ? null : interpolate(f, [11, 19], [0, 1]));
+const lumpT = (f: number) =>
+  f >= 11 && f <= 19 ? interpolate(f, [11, 19], [0, 1]) : f >= FEED + SUCK && f <= FEED + SUCK + 9 ? interpolate(f, [FEED + SUCK, FEED + SUCK + 9], [1, 0]) : null;
 // Fry: null = not there; otherwise position in cell 9 local px.
 const fryAt = (f: number): { x: number; y: number; r: number; s: number } | null => {
   if (f < 18) return null;
@@ -91,13 +94,16 @@ const fryAt = (f: number): { x: number; y: number; r: number; s: number } | null
     const t = Easing.in(Easing.quad)((f - 18) / (LAND - 18));
     return { x: FRY_REST.x, y: interpolate(t, [0, 1], [NOZ.y - c9.y + 6, FRY_REST.y]), r: interpolate(t, [0, 1], [-70, FRY_REST.r]), s: 1 };
   }
+  if (f >= FEED + SUCK) return null;
+  if (f >= FEED) {
+    // sucked straight up out of the boat into the nozzle, the drop played backwards and faster
+    const t = Easing.in(Easing.quad)((f - FEED) / SUCK);
+    return { x: FRY_REST.x, y: interpolate(t, [0, 1], [FRY_REST.y, NOZ.y - c9.y + 6]), r: interpolate(t, [0, 1], [FRY_REST.r, -70]), s: 1 };
+  }
   const k = f - LAND;
   const bounce = k < 6 ? Math.sin((k / 6) * Math.PI) * -7 : 0;
   return { x: FRY_REST.x, y: FRY_REST.y + bounce, r: FRY_REST.r, s: k < 2 ? [0.94, 0.97][k] : 1 };
 };
-// On "MORE?!" the loaded boat pops away and an identical empty one pops in (no slide over the label).
-const outScale = (f: number) => interpolate(f, [FEED, FEED + 3, FEED + 9], [1, 1.06, 0], clamp);
-const inScale = (f: number) => interpolate(f, [FEED + 11, FEED + 17, FEED + 20, FEED + 23], [0, 1.08, 0.97, 1], clamp);
 
 const IDLE: RigPose = { ...BASE_POSE, lh: [-58, 24], rh: [54, 26], lg: "open", rg: "open", feet: 16, look: [0.8, 0.2], mouth: "smile" };
 const PROUD: RigPose = { ...IDLE, happy: true, mouth: "grin", lh: [-60, -36], lg: "open", lgr: -30, tilt: -3 };
@@ -224,16 +230,15 @@ const Machine: React.FC<{ f: number }> = ({ f }) => {
 };
 
 const Cell9: React.FC<{ f: number }> = ({ f }) => {
-  const loaded = f < FEED + 10;
-  const k = loaded ? outScale(f) : inScale(f);
   const fry = fryAt(f);
+  const inBoat = f >= LAND && f < FEED;
   const sw = (sc: number, withFry: boolean) => {
     const a = Math.sin(((f + PHASE[8]) / SWING) * Math.PI * 2) * 2.5; // in-plane wobble, never a fake 3D turn
     return (
       <div style={{ position: "absolute", left: BIG.x - BIG.w / 2, top: BIG.y, width: BIG.w, transform: `translateY(-50%) scale(${sc})` }}>
         <div style={{ position: "relative", transform: `rotate(${a}deg)` }}>
           <Img src={staticFile(`${F}bigboat.png`)} style={{ display: "block", width: BIG.w }} />
-          {withFry && fry && f >= LAND && (
+          {withFry && fry && (
             <Img
               src={staticFile(`${F}fry.png`)}
               style={{
@@ -252,8 +257,8 @@ const Cell9: React.FC<{ f: number }> = ({ f }) => {
   };
   return (
     <div style={{ position: "absolute", inset: 0, borderRadius: 28, overflow: "hidden", zIndex: 2 }}>
-      {k > 0 && sw(k, loaded)}
-      {fry && f < LAND && (
+      {sw(1, inBoat)}
+      {fry && !inBoat && (
         <Img
           src={staticFile(`${F}fry.png`)}
           style={{
@@ -283,8 +288,8 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
           i={i}
           layout={L}
           label={b.label}
-          bg={i === 4 ? C.gold : C.cell}
-          outline={i === 8 ? 0.9 : 0} // 9 is the gag cell: highlighted from frame 0 (ChatGPT review)
+          bg={C.cell}
+          outline={i === 8 ? interpolate(f, [LAND, LAND + 2, LAND + 13, LAND + 16], [0, 0.9, 0.9, 0], clamp) : 0} // payoff only (rules v2.1)
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
         >
@@ -332,7 +337,6 @@ export const OneFry: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={1600} left={40} />
-      <SeamCaption text="PEOPLE WHO GOT 9:" y={L.boardBottom} />
       {f < CUT3 && <Subtitle text={f < 36 ? "\u201CPlease, sir...\u201D" : f < CUT2 ? "\u201C...I want some more.\u201D" : "\u201CMORE?!\u201D"} />}
       <Audio src={staticFile(`${F}music.wav`)} volume={musicVol} />
       <Sequence from={2}>
@@ -345,7 +349,7 @@ export const OneFry: React.FC = () => {
         <Audio src={staticFile(`${F}sfx_tik.wav`)} volume={0.9} />
       </Sequence>
       <Sequence from={FEED}>
-        <Audio src={staticFile(`${F}sfx_feed.wav`)} volume={0.5} />
+        <Audio src={staticFile(`${F}sfx_suck.wav`)} volume={0.6} />
       </Sequence>
     </AbsoluteFill>
   );
