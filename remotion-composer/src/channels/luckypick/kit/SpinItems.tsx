@@ -17,6 +17,7 @@ export type SpinItem = {
   dims?: [number, number, number]; // box width, height, depth in px at scale 1 (default: the 210x62x66 bar)
   back?: string; // back-face texture (default: side); real packages have a different back
   pitch?: number; // camera tilt in radians (default 0.42; boxes standing upright read better near 0.15)
+  hold?: number; // 0 = even turn; up to 0.8 = slow while the front faces the camera, quick through the back
 };
 
 // Textures load before the canvas mounts: @remotion/three only redraws on frame
@@ -53,7 +54,8 @@ const Bar: React.FC<{ it: SpinItem; frame: number; period: number; height: numbe
     // BoxGeometry face order: +x, -x, +y, -y, +z, -z
     return [end, end, top, top, side, back];
   }, [it.side, it.end, it.top, it.back]);
-  const angle = (((frame + (it.phase ?? 0)) % period) / period) * Math.PI * 2;
+  const t = ((((frame + (it.phase ?? 0)) % period) + period) % period) / period;
+  const angle = (t - ((it.hold ?? 0) * Math.sin(t * Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
   const s = it.scale ?? 1;
   return (
     <group position={[it.x - 540, height / 2 - it.y, 0]} rotation={[0, 0, (-(it.tilt ?? 0) * Math.PI) / 180]} scale={[s, s, s]}>
