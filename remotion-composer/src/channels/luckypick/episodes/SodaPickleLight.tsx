@@ -247,7 +247,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
       <Masthead rule="LIKES: LAST DIGIT = YOUR SODA" />
       {SODAS.map((s, i) => (
         <CellFrame key={i} i={i} layout={L} label={s.label} bg="transparent" digit={i === 0 ? z.digit : undefined} squash={i === 0 ? z.squash : 0}
-          outline={i === 7 ? interpolate(f, [0, 4, CUT - 2, CUT], [0.9, 0.9, 0.9, 0], clamp) : i === 1 ? interpolate(f, [CUT, CUT + 3, 176, 186], [0, 0.9, 0.9, 0], clamp) : 0}>
+          outline={i === 1 ? interpolate(f, [CUT, CUT + 2, CUT + 13, CUT + 16], [0, 0.9, 0.9, 0], clamp) : 0}>
           <Niche row={Math.floor(i / 3)} />
           {i === 1 && <LampPanel on={on} />}
         </CellFrame>
