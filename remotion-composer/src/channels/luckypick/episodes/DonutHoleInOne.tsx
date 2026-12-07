@@ -254,7 +254,8 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
           i={i}
           layout={L}
           label={c.label}
-          bg={i === 4 ? C.gold : "#F7EEDB"}
+          bg="#F7EEDB"
+          outline={i === 0 ? interpolate(f, [SEAT, SEAT + 2, SEAT + 13, SEAT + 16], [0, 0.9, 0.9, 0], clamp) : 0} // payoff only: the ball seats (rules v2.1)
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
           labelDx={0}
