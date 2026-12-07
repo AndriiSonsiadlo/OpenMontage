@@ -158,6 +158,10 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Agreed: one meme on four of five; doughnut hole-in-one, pizza fights back, pickle soda, one-fry portion, waving lime jelly.
 - Owner overrides: Short 7 keeps the like count's last digit (not battery); every board readable on frame 0 (soda label not turned away).
 
+## LuckyPick Short 3: doughnut hole in one (2026-12-07)
+- lp3-plan ($0.25): AGREE WITH CHANGES. Applied: its layout values and jitter table, the 0/1 flips at f8/46/83/121, the four SFX prompts, a curved putt up the 4/5 gutter (the straight 8 to 0/1 line hit cells, as it said), a short rim ride instead of an orbit, the seat on Carl's stressed "hole", and the bakery-tissue wipe that resets the board under cover (f137-149) with the Caddyshack preroll revealed above the tissue edge. Its title, description and hashtags were used, restyled with emojis (channel rule). Claude's changes: clip window 69.85 s so Carl's swing lands on Slipkin's contact (f8) and "hole" on the seat (f127); its suggestion to fold the meme watermark into the header was declined (owner rule: faint handle over the meme panel), moved to the panel's top-left instead.
+- lp3-review ($0.12, v1 contact sheet): AGREE WITH CHANGES. Applied all three: a dark socket behind the seated hole so it reads as "in", air between stirrer tip and ball at address closing on contact, and the 0/1 glyph never squashed below 75 % so a flipping 0 can't read as 8. Frame 0 passed; loop timing kept.
+- Images: gpt-image-2.5-sunburst x4 (doughnut sheet high, box, stirrer, tissue medium). SFX: ElevenLabs x5 (subscription).
 ## LuckyPick rules v2 (2026-12-07)
 - Request: research/_consult/luckypick-rules-v2-request.md (+ donut frame); answer: out/luckypick-rules-v2.md ($0.12).
 - Owner's eleven notes on Shorts 3-7: symmetric grid, a safe top for the phone UI, real branded packages, a pinned comment in upload.md, short "=" rule text, Slipkin modes, no non-meme bottom panels, real 3D turns, no overlaps, labels inside their cells, varied caption wording.
