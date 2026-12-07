@@ -157,3 +157,11 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Request: research/_consult/luckypick-batch5-request.md; reply: out/luckypick-batch5.md (gpt-6.2-astra, $0.20).
 - Agreed: one meme on four of five; doughnut hole-in-one, pizza fights back, pickle soda, one-fry portion, waving lime jelly.
 - Owner overrides: Short 7 keeps the like count's last digit (not battery); every board readable on frame 0 (soda label not turned away).
+
+## LuckyPick rules v2 (2026-12-07)
+- Request: research/_consult/luckypick-rules-v2-request.md (+ donut frame); answer: out/luckypick-rules-v2.md ($0.12).
+- Owner's eleven notes on Shorts 3-7: symmetric grid, a safe top for the phone UI, real branded packages, a pinned comment in upload.md, short "=" rule text, Slipkin modes, no non-meme bottom panels, real 3D turns, no overlaps, labels inside their cells, varied caption wording.
+- ChatGPT AGREE: drop JITTER, use equal gutters, put the pinned comment in upload.md, no rotateY on flat PNGs, check moving bounds on every frame. AGREE WITH CHANGES: header y=96-196, grid from y=312, seam caption about 64 px.
+- Owner beats ChatGPT on two points: (1) it advised photographing real packages and never AI-generating wrappers; the owner asked for recognisable real packages, so they are generated with gpt-image (tested on Jell-O Lime, legible at 200 px, $0.06). (2) It preferred "LIKES: LAST DIGIT = ..." and repeating one rule; the owner endorsed "LIKE'S LAST DIGIT = ..." and per-Short variety, so all forms rotate.
+- Claude's changes: cells are 300x270 instead of 300x260, so items stay big; the grid runs y=306-1164, the seam is at 1190 and the meme is 730 px tall. Lester's Fixins Pickle Soda verified as a real product (Rocket Fizz).
+- Noted, no action (risk already accepted by the owner): ChatGPT's reused-content warning about film-clip reactions, and its idea of original reaction performances.
