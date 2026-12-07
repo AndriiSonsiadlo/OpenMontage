@@ -7,7 +7,7 @@
 // Meme: Indiana Jones and the Last Crusade (1989), the Grail Knight "He chose poorly." on every frame, no seam
 // caption (the slip and the verdict make the link), one subtitle line.
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { BoardBackground, CellFrame, HEAD, Masthead, MemeWatermark, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 import { SpinBoard, SpinItem } from "../kit/SpinItems";
@@ -176,14 +176,23 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-const KNIGHT_RATE = 132 / 150; // the 4.4 s shot stretched over the loop
+// Lip sync: line.wav starts at src 128.1 s, the Knight shot at 129.0 s; hold his first frame for 27 frames, then 1x.
+const KNIGHT_IN = 27;
 const musicVol = (f: number) => interpolate(f, [0, 3, 40, 56, 140, 149], [0.1, 0.5, 0.5, 0.18, 0.18, 0.1], clamp);
 
 export const JelloJackpot: React.FC = () => {
   const f = useCurrentFrame();
+  const knight = { position: "absolute", left: 0, top: REACT_TOP, width: W, height: 1920 - REACT_TOP, objectFit: "cover" } as const;
   return (
     <AbsoluteFill style={{ background: "black" }}>
-      <OffthreadVideo src={staticFile(`${J}knight.mp4`)} playbackRate={KNIGHT_RATE} muted style={{ position: "absolute", left: 0, top: REACT_TOP, width: W, height: 1920 - REACT_TOP, objectFit: "cover" }} />
+      <Sequence durationInFrames={KNIGHT_IN}>
+        <Freeze frame={0}>
+          <OffthreadVideo src={staticFile(`${J}knight.mp4`)} muted style={knight} />
+        </Freeze>
+      </Sequence>
+      <Sequence from={KNIGHT_IN}>
+        <OffthreadVideo src={staticFile(`${J}knight.mp4`)} muted style={knight} />
+      </Sequence>
       <Board f={f} />
       <MemeWatermark top={REACT_TOP + 600} left={48} />
       <div style={{ position: "absolute", top: REACT_TOP + 44, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 64, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
