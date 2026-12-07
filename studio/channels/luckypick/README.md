@@ -17,7 +17,7 @@ Full study: `research/luckypick/analysis.md`. ChatGPT review: `research/_consult
 ## Rules to follow
 
 1. **Board readable on frame 0.** No intro. Rule line + 3x3 grid `0/1, 2, 3 | 4, 5, 6 | 7, 8, 9`.
-2. **Slipkin owns a payoff in every Short.** He is photoreal and fully animated. Three modes (owner, 2026-12-07): his own cell with a message such as CHOOSE ANY; a fortune slip in his mouth that stops on LUCKY or UNLUCKY; or a visitor acting on the items inside the board. His mode, cell, action and props change from Short to Short. I choose all of this, so you never have to specify it.
+2. **Slipkin owns a payoff in every Short.** He is photoreal and fully animated. Two modes (owner, 2026-12-07): his own cell with a message such as CHOOSE ANY, or a visitor acting on the items inside the board. The paper slip in his mouth may show a short joke message (AGAIN!, MINE, OOPS) in either mode; it is never a fortune for a digit. His mode, cell, action and props change from Short to Short. I choose all of this, so you never have to specify it.
 3. **The top and the bottom tell one joke.** The bottom reaction follows from what happens on the board.
 4. **5.0 s by default, 6.5 s when a second reaction earns it.** The length follows the content. No random jitter.
 5. **Fixed, symmetric layout with a safe top** (owner, 2026-12-07). The header sits at y=96-196 like SpinMaze's, so it stays visible under the phone's Shorts UI. All gaps between cells are equal; a Short may only change the whole grid (gutter, cell size). Rule text is short with an equals sign (`LIKE'S LAST DIGIT = YOUR SODA`). Labels and props never leave their cell or cover another item.
