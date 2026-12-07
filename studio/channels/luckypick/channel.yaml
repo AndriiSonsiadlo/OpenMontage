@@ -22,7 +22,7 @@ formats:
   short:
     aspect: "9:16"
     max_seconds: 60             # real target is 5-6.5 s, see director-notes.md
-    workflows: [animation]
+    workflows: [luckypick-short]
     budget_envelope_usd: 1.00
 defaults: {}
 generation_routes: []           # image routes for item art get added once the owner picks a provider

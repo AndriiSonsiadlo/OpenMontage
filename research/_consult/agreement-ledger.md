@@ -152,3 +152,8 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - Owner (2026-12-06): small authored layout differences per Short, to look hand-made. Recorded in director-notes. ChatGPT noted again that it does not change YPP review.
 - r2 frame review ($0.06, contact sheet v2): theft readable with the sound off. Applied: an outlined, thicker slip; contact held 99-103; a bigger cheek bulge from 110; the scoop return halfway at 185 and seated on 190. Partly declined: "remove the gold cell 5". The bonus cell is a channel signature, so it stays gold, but the rotating rays are gone so they no longer pull the eye. Noted but not changed: the Blueberry label right edge (~x 935) next to the Shorts rail. It sits at the same place as Short 1's labels, above the rail. Copy: its title plus 2 emojis, its description, and the cover at 3.25 s.
 - Owner (2026-12-07): back to the last-like-digit rule. One gag meme needs each viewer to own exactly one outcome. Vary every aspect per Short. r3 ($0.01): agreed. Its caption "EVERYONE EXCEPT 8:" and its title were used. Its masthead "LIKES: FINAL DIGIT" was declined in favour of Claude's clearer "LAST DIGIT OF THE LIKES / = YOUR SCOOP".
+
+## LuckyPick batch 5 slate (2026-12-07)
+- Request: research/_consult/luckypick-batch5-request.md; reply: out/luckypick-batch5.md (gpt-6.2-astra, $0.20).
+- Agreed: one meme on four of five; doughnut hole-in-one, pizza fights back, pickle soda, one-fry portion, waving lime jelly.
+- Owner overrides: Short 7 keeps the like count's last digit (not battery); every board readable on frame 0 (soda label not turned away).

@@ -39,7 +39,7 @@ Projects live in `$OPENMONTAGE_PROJECTS_DIR` (`~/studio-data/projects`). The com
 - When the stage is done: `python -m studio lease release ...`.
 
 ## 5. Run the pipeline
-- Follow AGENT_GUIDE.md Rule Zero with the channel's pipeline (`studio-animation` for GoodSeed).
+- Follow AGENT_GUIDE.md Rule Zero with the channel's pipeline (`studio-animation` for GoodSeed, `luckypick-short` for LuckyPick).
 - At proposal approval, pin the library:
   ```bash
   python -m studio lock resolve <project-dir> --channel <id> --format <fmt> <refs from channel defaults and any new approved packages>

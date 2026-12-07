@@ -1,0 +1,102 @@
+name: luckypick-short
+version: '1.0'
+description: >
+  LuckyPick Memes Short (5.0-6.5 s, 9:16): one single-outcome board, meme reactions and a Slipkin
+  payoff, rendered by the Remotion kit in remotion-composer/src/channels/luckypick/. Runs without the
+  owner until the private upload; the owner's only gate is "go public". Chosen with ChatGPT on
+  2026-12-07 (research/_consult/out/luckypick-workflow.md) because the stock animation pipeline's
+  research, script and scene-plan stages and its five gates did not fit a 5-second template Short.
+category: custom
+stability: beta
+default_checkpoint_policy: guided
+
+metadata:
+  delivery_promise_default: motion_led
+
+extensions:
+  custom_scripts: true
+  custom_playbooks: true
+  custom_skills: true
+  custom_tools: false
+
+required_skills:
+  - pipelines/luckypick-short/idea-director
+  - pipelines/luckypick-short/asset-director
+  - pipelines/luckypick-short/compose-director
+  - pipelines/luckypick-short/publish-director
+  - meta/checkpoint-protocol
+
+compatible_playbooks:
+  recommended:
+    - luckypick
+  also_works: []
+  custom_allowed: false
+
+stages:
+  - name: idea
+    skill: pipelines/luckypick-short/idea-director
+    produces:
+      - brief
+      - decision_log
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - One outcome per viewer; every digit 0-9 maps to exactly one cell
+      - Differs in substance from the previous Short and the last three, not only in food or wording
+      - Slipkin's action causes the payoff
+    success_criteria:
+      - Schema-valid brief; Short fields (rule, digit map, cells, action, novelty sentence) in brief.metadata
+      - ChatGPT plan consult run and logged in research/_consult/agreement-ledger.md
+
+  - name: assets
+    skill: pipelines/luckypick-short/asset-director
+    required_artifacts_in:
+      - brief
+    produces:
+      - asset_manifest
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Photoreal items, no brand packshots or AI wrapper copies
+      - Reactions are moving clips with original audio, not used in the previous upload
+      - Music needs no attribution
+    success_criteria:
+      - Schema-valid asset_manifest; every asset has license and original_url (or "generated")
+      - All referenced files exist on disk
+
+  - name: compose
+    skill: pipelines/luckypick-short/compose-director
+    required_artifacts_in:
+      - brief
+      - asset_manifest
+    produces:
+      - render_report
+      - final_review
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Board readable on frame 0; invisible loop seam
+      - Ending reads on a phone with the sound off
+    success_criteria:
+      - 9:16 1080x1920, 5.0-6.5 s (12-cell boards may run longer), -15 LUFS +/-1
+      - Channel QA checks pass (caption safe area, loudness, black or frozen frames, duration)
+      - ChatGPT key-frame review run, fixes applied, logged in the ledger
+
+  - name: publish
+    skill: pipelines/luckypick-short/publish-director
+    required_artifacts_in:
+      - render_report
+      - final_review
+    produces:
+      - publish_log
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - The owner's go-public check (rule works, products accurate, rights logged, mute read)
+    success_criteria:
+      - deliverables/ holds the final mp4, cover.png and upload.md (title, description, hashtags, rights log)
+      - Upload, if any, is private; going public waits for the owner
