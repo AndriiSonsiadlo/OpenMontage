@@ -1,7 +1,5 @@
 // LuckyPick Short 7: "Why did my lime jelly wave back?" (plan: research/_consult/out/lp7-plan.md).
-// Rules v2 (owner 2026-12-07): eight real Jell-O boxes turn in 3D around the served Lime jelly in cell 5;
-// symmetric grid, safe top, seam caption.
-// Like count's last digit picks one of nine Jell-O flavours. Slipkin stands IN cell 5 and peels a
+// Like count's last digit picks one of nine 3D fruit jellies. Slipkin stands IN cell 5 and peels a
 // frosted silicone hand mould off the Lime jelly (two tugs, a rolling peel, stuck at the fingertips).
 // f84 the mould pops off: the jelly hand recoils, then WAVES; Slipkin, frozen, waves back once; the
 // hand answers with a bigger wave; he jams the mould back on (seated f142) and is back at the f0 grip.
@@ -10,9 +8,8 @@
 // No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
-import { BoardBackground, CellFrame, Masthead, MemeWatermark, SeamCaption, W, cellCenter, gridLayout } from "../kit/Board";
-import { SpinBoard, SpinItem } from "../kit/SpinItems";
-import { JellyBoard, JellyHand } from "../kit/JellyItems";
+import { BoardBackground, C, CellFrame, HEAD, Layout, Masthead, MemeWatermark, W, cellCenter } from "../kit/Board";
+import { JellyBoard, JellyHand, JellyItem } from "../kit/JellyItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 
 export const JELLY_FRAMES = 150; // 5.0 s
@@ -20,25 +17,42 @@ const END = JELLY_FRAMES;
 const POP = 84;
 const SEAT = 142;
 
-// Rules v2: symmetric grid, an 18 px gutter for this Short.
-const L = gridLayout({ gutter: 18 });
-const REACT_TOP = L.boardBottom;
+// Short 7's authored layout: wider cells, shorter board than Short 2, offsets from ChatGPT's table.
+const L: Layout = {
+  boardBottom: 1094,
+  cols: [214, 540, 866],
+  rows: [381, 664, 947],
+  cellH: 274,
+  cellW: 300,
+  jitter: [
+    { dx: -4, dy: 2, s: 0.98, r: -2.0 },
+    { dx: 3, dy: -3, s: 1.02, r: 1.5 },
+    { dx: 1, dy: 1, s: 1.0, r: 0.5 },
+    { dx: 4, dy: 2, s: 1.01, r: 2.0 },
+    { dx: 0, dy: 0, s: 1.0, r: 0 },
+    { dx: -4, dy: -2, s: 0.99, r: -2.0 },
+    { dx: 2, dy: -3, s: 0.99, r: -1.5 },
+    { dx: -3, dy: 1, s: 1.02, r: 2.5 },
+    { dx: 1, dy: 2, s: 0.99, r: -1.0 },
+  ],
+};
+const CAP_TOP = 1100;
+const CAP_H = 84;
+const REACT_TOP = CAP_TOP + CAP_H;
 
 const J = "luckypick/jelly/";
 const FLAVOURS = [
-  { box: "strawberry", label: "Strawberry" },
-  { box: "orange", label: "Orange" },
-  { box: "blackcherry", label: "Black Cherry" },
-  { box: "peach", label: "Peach" },
-  { box: "lime", label: "Lime" }, // served: the jelly hand
-  { box: "berryblue", label: "Berry Blue" },
-  { box: "raspberry", label: "Raspberry" },
-  { box: "lemon", label: "Lemon" },
-  { box: "cherry", label: "Cherry" },
+  { tex: "strawberry", label: "Strawberry", period: 150 },
+  { tex: "mandarin", label: "Mandarin", period: 75 },
+  { tex: "blackcurrant", label: "Blackcurrant", period: 150 },
+  { tex: "mango", label: "Mango", period: 150 },
+  { tex: "lime", label: "Lime", period: 150 },
+  { tex: "peach", label: "Peach", period: 75 },
+  { tex: "raspberry", label: "Raspberry", period: 150 },
+  { tex: "pineapple", label: "Pineapple", period: 75 },
+  { tex: "sourcherry", label: "Sour Cherry", period: 75 },
 ];
-const JB = `${"luckypick/jelly/"}brands/`;
 const PHASE = [0, 41, 97, 23, 0, 12, 128, 60, 31];
-const BOX_PHASE = [0, -38, 22, -14, 0, 34, -26, 8, 40]; // every box starts front-on (frame 0 reads)
 const JELLY_S = 1.22;
 const SAUCER_DY = 50; // saucer line below the cell centre
 
@@ -199,6 +213,14 @@ const slipkinAt = (f: number) => {
   return { p, x, bun };
 };
 
+// ---- other jellies ----
+const OUTER = [0, 2, 6, 8];
+const jiggle = (i: number, f: number) => {
+  const d = OUTER.includes(i) ? 1 : 0;
+  const hit = f >= POP + d && f < 99 + d ? keys(f - d, [[POP, 0], [86, 0.025], [89, -0.013], [93, 0.006], [99, 0]]) : 0;
+  return { squash: hit + 0.006 * Math.sin((2 * Math.PI * (f + PHASE[i])) / 75), sway: 0.8 * Math.sin((2 * Math.PI * (f + 2 * PHASE[i])) / 75) };
+};
+
 // The 0/1 tab: six swaps, none on frame 0; "1" shows across the seam (ChatGPT round lp7-plan).
 const SWAPS = [15, 40, 65, 90, 115, 140];
 const zeroOne = (f: number) => {
@@ -213,21 +235,20 @@ const GAG = "radial-gradient(ellipse 70% 62% at 58% 55%, #FFE7A0 0%, #F2B640 55%
 const Board: React.FC<{ f: number }> = ({ f }) => {
   const z = zeroOne(f);
   const s = slipkinAt(f);
-  const boxes: SpinItem[] = FLAVOURS.flatMap((fl, i) => {
+  const items: JellyItem[] = FLAVOURS.flatMap((fl, i) => {
     if (i === 4) return [];
     const c = cellCenter(i, L);
-    const side = `${JB}${fl.box}-side.png`;
-    return [{ x: c.x, y: c.y - 22, side: `${JB}${fl.box}-front.jpg`, back: `${JB}${fl.box}-front.jpg`, end: side, top: side, dims: [186, 124, 44], pitch: 0.15, hold: 0.75, phase: BOX_PHASE[i] }];
+    const j = jiggle(i, f);
+    return [{ x: c.x, y: c.y + SAUCER_DY, tex: `${J}${fl.tex}.jpg`, scale: JELLY_S * L.jitter[i].s, tilt: L.jitter[i].r, phase: PHASE[i], period: fl.period, seed: i, ...j }];
   });
   return (
     <AbsoluteFill style={{ height: L.boardBottom }}>
       <BoardBackground height={L.boardBottom} />
-      <Masthead rule="LIKE'S LAST DIGIT = YOUR JELL-O" />
+      <Masthead rule={["LIKE COUNT: KEEP THE LAST DIGIT", "THAT'S YOUR JELLY"]} />
       {FLAVOURS.map((fl, i) => (
         <CellFrame key={i} i={i} layout={L} label={fl.label} bg={i === 4 ? GAG : COUNTER} digit={i === 0 ? z.digit : undefined} squash={i === 0 ? z.squash : 0} />
       ))}
-      <SpinBoard items={boxes} height={L.boardBottom} period={END} />
-      <JellyBoard items={[]} hand={handAt(f)} handSaucer={{ x: HX, y: HY - 4 }} height={L.boardBottom} />
+      <JellyBoard items={items} hand={handAt(f)} handSaucer={{ x: HX, y: HY - 4 }} height={L.boardBottom} />
       <div style={{ position: "absolute", inset: 0, zIndex: 4 }}>
         <Stretch f={f} />
         <SlipkinRig p={s.p} x={s.x} ground={RIG_GROUND} scale={S} frame={f} />
@@ -241,6 +262,18 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
     </AbsoluteFill>
   );
 };
+
+const Caption: React.FC<{ text: string }> = ({ text }) => (
+  <div
+    style={{
+      position: "absolute", top: CAP_TOP, left: 0, width: W, height: CAP_H, background: "rgba(23,18,15,0.86)",
+      display: "flex", alignItems: "center", justifyContent: "center", fontFamily: HEAD, fontSize: 60, color: "white",
+      WebkitTextStroke: "6px #17120F", paintOrder: "stroke fill", zIndex: 10,
+    }}
+  >
+    {text}
+  </div>
+);
 
 // "Toy Theme" by NastelBom (Pixabay 442638, no attribution needed); its tick at 16.285 s lands on f84.
 // The excerpt plays continuously from f142 through the seam to f84, then stops for Henry.
@@ -262,8 +295,9 @@ export const JellyWave: React.FC = () => {
         <OffthreadVideo src={staticFile(`${J}insert.mp4`)} style={video} />
       </Sequence>
       <Board f={f} />
-      <MemeWatermark top={REACT_TOP + 64} left={56} size={45} />
-      <SeamCaption text="ME WITH 5:" y={L.boardBottom} />
+      <MemeWatermark top={1236} left={56} size={45} />
+      <div style={{ position: "absolute", top: L.boardBottom, width: W, height: CAP_TOP - L.boardBottom, background: C.ink, zIndex: 9 }} />
+      <Caption text="ME WITH 5:" />
       <Sequence durationInFrames={95}>
         <Audio src={staticFile(`${J}music.wav`)} startFrom={8} volume={(t) => musicVol(t)} />
       </Sequence>
