@@ -256,7 +256,7 @@ export const CellFrame: React.FC<{
           lineHeight: `${Math.round(fit.px * 1.08)}px`,
           color: C.ink,
           whiteSpace: "nowrap",
-          zIndex: 5,
+          zIndex: 3, // owner 2026-12-07: text stays on a back layer; Slipkin and moving props (layer 4+) pass over it
         }}
       >
         {fit.lines.map((t, k) => (
