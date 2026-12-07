@@ -36,6 +36,7 @@ export type RigPose = {
   cheek?: number; // 0..1 right cheek bulge (a stolen scoop)
   curl?: number; // 0..1 caramel curl poking out of the mouth
   stick?: { src: string; angle: number; len: number; w: number; hand?: "l" | "r" }; // a held prop (putter, stirrer) hanging from between the hands (or one hand); angle deg, 0 = straight down, + = end swings right
+  rgs?: number; // right glove scale (a wave that must read at phone size)
 };
 
 const R = "luckypick/rig/";
@@ -189,7 +190,7 @@ const Face: React.FC<{ p: RigPose }> = ({ p }) => {
   );
 };
 
-const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mirror: boolean }> = ({ at, kind, rotate, mirror }) => (
+const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mirror: boolean; scale?: number }> = ({ at, kind, rotate, mirror, scale = 1 }) => (
   <Img
     src={staticFile(`${R}glove_${kind}.png`)}
     style={{
@@ -199,7 +200,7 @@ const GloveImg: React.FC<{ at: [number, number]; kind: Glove; rotate: number; mi
       width: 44,
       height: 46,
       objectFit: "contain",
-      transform: `rotate(${rotate}deg) scaleX(${mirror ? -1 : 1})`,
+      transform: `rotate(${rotate}deg) scale(${mirror ? -scale : scale}, ${scale})`,
     }}
   />
 );
@@ -353,7 +354,7 @@ export const SlipkinRig: React.FC<{ p: RigPose; x: number; ground: number; scale
         );
       })()}
       <GloveImg at={S(lh)} kind={p.lg} rotate={p.lgr} mirror />
-      <GloveImg at={S(rh)} kind={p.rg} rotate={p.rgr} mirror={false} />
+      <GloveImg at={S(rh)} kind={p.rg} rotate={p.rgr} mirror={false} scale={p.rgs ?? 1} />
     </div>
   );
 };
