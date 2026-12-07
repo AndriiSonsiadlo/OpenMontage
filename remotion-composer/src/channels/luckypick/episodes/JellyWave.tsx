@@ -149,7 +149,7 @@ const POSES: [number, RigPose][] = [
 const FROZEN = (f: number) => f >= 89 && f < 132;
 
 // Where the bunched mould is (page px), or null while it sits on the hand.
-const bunchedAt = (f: number, p: RigPose, x: number) => {
+const bunchedAt = (f: number, p: RigPose, x: number): { x: number; y: number; s: number; r: number; flat?: number } | null => {
   if (f < POP || f >= 136) return null;
   const b = bodyCentre(x, p);
   const lap = { x: b.x + 30, y: b.y + 40 };
