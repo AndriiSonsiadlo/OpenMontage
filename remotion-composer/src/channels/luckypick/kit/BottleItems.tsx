@@ -18,6 +18,7 @@ export type BottleItem = {
   murk?: number; // 0 clear .. 1 opaque liquid
   cap: string; // crown cap colour
   band: string; // label stripe colour
+  labelImg?: string; // real product label (flat print, staticFile path); replaces the plain stripe label
   scale?: number; // 1 = 196 px tall
   tilt?: number; // in-plane rest angle, deg
   phase?: number; // frames into the turn at frame 0
@@ -118,11 +119,12 @@ const Bottle: React.FC<{ it: BottleItem; i: number; frame: number; period: numbe
     // far wall of the liquid: what glows behind the floating thing when backlit
     const liquidBack = new THREE.MeshBasicMaterial({ color: it.liquid, transparent: true, depthWrite: false, side: THREE.BackSide });
     const cap = new THREE.MeshStandardMaterial({ color: it.cap, metalness: 0.85, roughness: 0.28 });
-    const label = new THREE.MeshStandardMaterial({ map: labelTexture(it.band), roughness: 0.9, side: THREE.DoubleSide });
+    const label = new THREE.MeshStandardMaterial({ map: it.labelImg ? tex(it.labelImg) : labelTexture(it.band), roughness: 0.7, side: THREE.DoubleSide });
+    if (it.labelImg) label.map!.colorSpace = THREE.SRGBColorSpace;
     const bubble = new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.1, transparent: true, opacity: 0.55, depthWrite: false });
     const pickle = it.inside ? new THREE.MeshStandardMaterial({ map: tex(it.inside), roughness: 0.45 }) : null;
     return { glass, liquid, liquidBack, cap, label, bubble, pickle, pickleGeo: it.inside ? pickleGeo() : null };
-  }, [it.liquid, it.cap, it.band, it.inside]);
+  }, [it.liquid, it.cap, it.band, it.inside, it.labelImg]);
   const murk = it.murk ?? 0.35;
   m.liquid.opacity = THREE.MathUtils.lerp(0.78 + 0.21 * murk, 0.22, lit);
   m.liquid.emissiveIntensity = 0.03 + 0.25 * lit;
@@ -151,8 +153,8 @@ const Bottle: React.FC<{ it: BottleItem; i: number; frame: number; period: numbe
               <sphereGeometry args={[b.s, 8, 6]} />
             </mesh>
           ))}
-          <mesh position={[0, 52, 0]} material={m.label}>
-            <cylinderGeometry args={[33.2 * WIDE, 33.2 * WIDE, 50, 40, 1, true, -1.15, 2.3]} />
+          <mesh position={[0, it.labelImg ? 56 : 52, 0]} material={m.label}>
+            <cylinderGeometry args={[33.2 * WIDE, 33.2 * WIDE, it.labelImg ? 64 : 50, 40, 1, true, -1.15, 2.3]} />
           </mesh>
           <mesh geometry={GLASS} material={m.glass} renderOrder={3} />
           <mesh geometry={GLASS} material={RIM} renderOrder={4} />
@@ -172,7 +174,7 @@ export const BottleBoard: React.FC<{ items: BottleItem[]; height: number; period
   backlight,
 }) => {
   const frame = useCurrentFrame();
-  const srcs = useMemo(() => [...new Set(items.flatMap((i) => (i.inside ? [i.inside] : [])))], []);
+  const srcs = useMemo(() => [...new Set(items.flatMap((i) => [...(i.inside ? [i.inside] : []), ...(i.labelImg ? [i.labelImg] : [])]))], []);
   const [ready, setReady] = useState(false);
   const [handle] = useState(() => delayRender("LuckyPick bottle textures"));
   useEffect(() => {

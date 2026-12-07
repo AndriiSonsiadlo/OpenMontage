@@ -1,5 +1,8 @@
-// LuckyPick Short 5: "Your soda is the digit the likes end in" (plan: research/_consult/out/lp5-plan.md).
-// Three soda-fountain shelves, nine 3D bottles. Slipkin stands in cell 6 under a brass pull chain whose
+// LuckyPick Short 5: pickle soda light (plan: research/_consult/out/lp5-plan.md).
+// Rules v2 (owner 2026-12-07): real products in real packages (eight 3D cans with their printed wraps, the real
+// Lester's Fixins Pickle Soda bottle in cell 2), symmetric grid, safe top, seam captions; the light clicks on
+// exactly at the cut from 8 (Burns) to 2 (Michael), so 2 never lights during 8's payoff.
+// Three soda-fountain shelves. Slipkin stands in cell 6 under a brass pull chain whose
 // cord runs along the gutters to the display light behind cell 2. He looks at 2 (7), reaches up and takes
 // the knob (11-20), takes the slack (29), yanks (31): click on 32, the light comes on and the whole pickle
 // inside the Dill Pickle bottle reads as a silhouette on 34. Hard cut on 40 from Mr. Burns "Mm-hmm.
@@ -9,54 +12,37 @@
 // Owner: the DILL PICKLE label reads from frame 0; the light reveals what is inside, not the name.
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { BoardBackground, C, CELL, CellFrame, COLS, HEAD, Layout, Masthead, MemeWatermark, W, cellCenter, cellXY } from "../kit/Board";
+import { BoardBackground, C, CELL, CellFrame, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
+import { CanBoard, CanItem } from "../kit/CanItems";
 import { BottleBoard, BottleItem } from "../kit/BottleItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt, rigHand } from "../kit/SlipkinRig";
 
 export const SODA_FRAMES = 195; // 6.5 s, one full turn of every bottle
 const END = SODA_FRAMES;
 const CUT = 40;
-const CLICK = 32;
+const CLICK = 40; // = CUT: the light and the reaction change together
+const SH = 8; // the grab and yank moved 8 frames later than v1
 
-// Short 5's authored layout (ChatGPT plan round, section E).
-const L: Layout = {
-  boardBottom: 1096,
-  cols: COLS,
-  rows: [370, 654, 938],
-  cellH: 272,
-  jitter: [
-    { dx: 3, dy: -2, s: 1.0, r: -1.0 },
-    { dx: 0, dy: -1, s: 1.0, r: 0.5 },
-    { dx: 4, dy: 2, s: 1.0, r: 1.0 },
-    { dx: 2, dy: 1, s: 1.0, r: -0.6 },
-    { dx: -2, dy: 1, s: 1.0, r: 0.7 },
-    { dx: -3, dy: 1, s: 1.0, r: -0.4 },
-    { dx: -5, dy: -2, s: 1.0, r: 0.8 },
-    { dx: -4, dy: 0, s: 1.0, r: -0.5 },
-    { dx: 2, dy: -1, s: 1.0, r: -0.5 },
-  ],
-};
-// Bottle scale per cell (ChatGPT table), kept off the cell cards so the cards stay square to the grid.
-const BSCALE = [1.01, 1.04, 0.99, 0.98, 1.0, 0.95, 0.99, 1.04, 1.0];
+// Rules v2: symmetric grid (default 24 px gutters).
+const L = gridLayout();
 const SHELF = [6, 8, 10]; // chrome shelf front depth per row, top to bottom (stepped)
 const SHELF_H = 56;
-const CAP_TOP = 1106;
-const CAP_H = 90;
-const REACT_TOP = CAP_TOP + CAP_H;
+const REACT_TOP = L.boardBottom;
 
 const S5 = "luckypick/soda/";
-const SODAS: { label: string; liquid: string; murk: number; cap: string; band: string }[] = [
-  { label: "Black Cherry", liquid: "#4A0612", murk: 0.7, cap: "#B3121F", band: "#5A0A18" },
-  { label: "Dill Pickle", liquid: "#6E8F22", murk: 1.0, cap: "#2F6B2A", band: "#4F7A23" },
-  { label: "Orange", liquid: "#F25C00", murk: 0.2, cap: "#E86A0C", band: "#F08A1C" },
-  { label: "Grape", liquid: "#4A1060", murk: 0.5, cap: "#6B2C8C", band: "#5C1E72" },
-  { label: "Ginger Beer", liquid: "#B0711E", murk: 0.6, cap: "#C9A227", band: "#9C6B2E" },
-  { label: "Lemon-Lime", liquid: "#C6E85A", murk: 0.05, cap: "#B9C4C9", band: "#7CC242" },
-  { label: "Strawberry", liquid: "#D0102A", murk: 0.25, cap: "#D11C3C", band: "#E0263A" },
-  { label: "Vanilla Cream", liquid: "#E2B878", murk: 0.5, cap: "#D8C9A3", band: "#C8A26A" },
-  { label: "Root Beer", liquid: "#2E1205", murk: 0.75, cap: "#7A4A22", band: "#5B2C12" },
+const B = `${"luckypick/soda/"}brands/`;
+const SODAS: { label: string; wrap: string }[] = [
+  { label: "Cherry Coke", wrap: "coke-cherry" },
+  { label: "Pickle Soda", wrap: "lesters-pickle" }, // Lester's Fixins (Rocket Fizz), a real glass bottle
+  { label: "Fanta Orange", wrap: "fanta-orange" },
+  { label: "Fanta Grape", wrap: "fanta-grape" },
+  { label: "Ginger Beer", wrap: "bundaberg-ginger" },
+  { label: "Sprite", wrap: "sprite" },
+  { label: "Fanta Strawberry", wrap: "fanta-strawberry" },
+  { label: "A&W Cream Soda", wrap: "aw-cream" },
+  { label: "A&W Root Beer", wrap: "aw-rootbeer" },
 ];
-const PHASE = [0, 45, 37, 150, 71, 15, 98, 170, 125]; // cell 2 turns broadside to camera around the reveal
+const PHASE = [0, 0, -12, 10, -16, 14, -6, 0, 16]; // every product starts logo-forward (frame 0 reads); small offsets so they never turn in lockstep
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -68,7 +54,7 @@ const S = 0.88;
 const c6 = cellXY(5, L);
 const RIG_X = c6.x + 198;
 const RIG_GROUND = baseY(5) + 2;
-const LIME_DX = -52;
+const LIME_DX = -56;
 // Pull chain: fixture at the cell top, knob resting above his right shoulder.
 const CHAIN_X = c6.x + 266;
 const CHAIN_TOP = c6.y + 6;
@@ -88,13 +74,13 @@ const LETGO: RigPose = { ...DEAD, rg: "open", rh: [64, 10] };
 const KEYS: [number, RigPose][] = [
   [0, REST],
   [7, LOOK2],
-  [11, LOOKUP],
-  [17, REACH],
-  [20, GRIP],
-  [29, LOWER],
-  [31, YANK],
-  [36, SHOCK],
-  [48, STARE],
+  [11 + SH, LOOKUP],
+  [17 + SH, REACH],
+  [20 + SH, GRIP],
+  [29 + SH, LOWER],
+  [31 + SH, YANK],
+  [36 + SH, SHOCK],
+  [48 + SH, STARE],
   [131, DEAD],
   [181, LETGO],
   [192, REST],
@@ -112,15 +98,15 @@ const slipkinPose = (f: number): RigPose => {
   const p = { ...poseAt(f, KEYS, 6) };
   if (f < 4 || f >= 190) p.feet = 16 + Math.sin((f / END) * Math.PI * 6) * 2.5; // idle shuffle, loops
   const b = (f + 7) % 49; // blink
-  if (b < 4 && !p.happy && (f < 30 || f > 60)) p.lid = Math.max(p.lid, [0.6, 1, 1, 0.5][b]);
+  if (b < 4 && !p.happy && (f < 30 + SH || f > 60 + SH)) p.lid = Math.max(p.lid, [0.6, 1, 1, 0.5][b]);
   return p;
 };
 
 // Knob: in the glove from contact (17) to release (180), then springs back with a small bounce.
 const knobAt = (f: number, p: RigPose): [number, number] => {
-  if (f >= 17 && f < 180) {
+  if (f >= 17 + SH && f < 180) {
     const [hx, hy] = rigHand(p, "r", RIG_X, RIG_GROUND, S);
-    const k = f < 20 ? (f - 17) / 3 : 1; // the knob settles into the fist
+    const k = f < 20 + SH ? (f - 17 - SH) / 3 : 1; // the knob settles into the fist
     return [CHAIN_X + (hx + 2 - CHAIN_X) * k, KNOB_REST + (hy - 6 - KNOB_REST) * k];
   }
   if (f >= 180 && f < 194) {
@@ -171,9 +157,9 @@ const Cord: React.FC<{ on: number; f: number }> = ({ on, f }) => {
       <path d={d} stroke="#15100C" strokeWidth={5} fill="none" strokeLinejoin="round" />
       <path d={d} stroke="#5B5048" strokeWidth={1.4} fill="none" strokeLinejoin="round" transform="translate(-1,-1)" />
       {/* the yank travels down the cord as a spark (29-33) so the pull visibly causes the light, sound off */}
-      {f >= 29 && f <= 34 && (
+      {f >= 29 + SH && f <= 34 + SH && (
         <path d={d} pathLength={100} stroke="#FFE27A" strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray="16 200"
-          strokeDashoffset={interpolate(f, [29, 33], [0, -88], clamp)} style={{ filter: "drop-shadow(0 0 6px #FFD34D)" }} />
+          strokeDashoffset={interpolate(f, [29 + SH, 33 + SH], [0, -88], clamp)} style={{ filter: "drop-shadow(0 0 6px #FFD34D)" }} />
       )}
       {/* switch box on the lamp panel: its pilot snaps on with the click */}
       <rect x={c2.x + CELL - 48} y={boxY - 14} width={28} height={28} rx={4} fill="#C9CED1" stroke="#2A2A2A" strokeWidth={2} />
@@ -249,31 +235,26 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   const p = slipkinPose(f);
   const on = light(f);
   const c2 = cellCenter(1, L);
-  const items: BottleItem[] = SODAS.map((s, i) => ({
-    x: cellCenter(i, L).x + (i === 5 ? LIME_DX : 0),
-    y: baseY(i) + 1,
-    liquid: s.liquid,
-    murk: s.murk,
-    cap: s.cap,
-    band: s.band,
-    scale: BSCALE[i],
-    tilt: L.jitter[i].r,
-    phase: PHASE[i],
-    inside: i === 1 ? `${S5}pickle.jpg` : undefined,
-    lit: i === 1 ? on : 0,
-  }));
+  const lester: BottleItem[] = [
+    { x: c2.x, y: baseY(1) + 1, liquid: "#9DB83A", murk: 1.0, cap: "#C9A227", band: "#4F7A23", labelImg: `${B}lesters-pickle-wrap.png`, scale: 1.04, phase: PHASE[1], inside: `${S5}pickle.jpg`, lit: on },
+  ];
+  const cans: CanItem[] = SODAS.flatMap((s, i) =>
+    i === 1 ? [] : [{ x: cellCenter(i, L).x + (i === 5 ? LIME_DX : 0), y: baseY(i) + 1, wrap: `${B}${s.wrap}-wrap.png`, phase: PHASE[i] }],
+  );
   return (
     <AbsoluteFill style={{ height: L.boardBottom }}>
       <BoardBackground height={L.boardBottom} />
-      <Masthead rule={["YOUR SODA IS THE DIGIT", "THE LIKES END IN"]} />
+      <Masthead rule="LIKES: LAST DIGIT = YOUR SODA" />
       {SODAS.map((s, i) => (
-        <CellFrame key={i} i={i} layout={L} label={s.label} bg="transparent" digit={i === 0 ? z.digit : undefined} squash={i === 0 ? z.squash : 0}>
+        <CellFrame key={i} i={i} layout={L} label={s.label} bg="transparent" digit={i === 0 ? z.digit : undefined} squash={i === 0 ? z.squash : 0}
+          outline={i === 7 ? interpolate(f, [0, 4, CUT - 2, CUT], [0.9, 0.9, 0.9, 0], clamp) : i === 1 ? interpolate(f, [CUT, CUT + 3, 176, 186], [0, 0.9, 0.9, 0], clamp) : 0}>
           <Niche row={Math.floor(i / 3)} />
           {i === 1 && <LampPanel on={on} />}
         </CellFrame>
       ))}
       <Cord on={on} f={f} />
-      <BottleBoard items={items} height={L.boardBottom} period={END} backlight={{ x: c2.x, y: baseY(1) - 80, on }} />
+      <CanBoard items={cans} height={L.boardBottom} period={END} />
+      <BottleBoard items={lester} height={L.boardBottom} period={END} backlight={{ x: c2.x, y: baseY(1) - 80, on }} />
       {/* soft bloom over the lit bottle, under the labels */}
       {on > 0 && (
         <div
@@ -298,30 +279,6 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-const Caption: React.FC<{ text: string }> = ({ text }) => (
-  <div
-    style={{
-      position: "absolute",
-      top: CAP_TOP,
-      left: 0,
-      width: W,
-      height: CAP_H,
-      background: "rgba(23,18,15,0.86)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontFamily: HEAD,
-      fontSize: 60,
-      color: "white",
-      WebkitTextStroke: "6px #17120F",
-      paintOrder: "stroke fill",
-      zIndex: 10,
-    }}
-  >
-    {text}
-  </div>
-);
-
 // "Synth Pop" by The_Mountain (Pixabay Content License, no attribution needed), ducked under the clips' dialogue.
 const musicVol = (f: number) => interpolate(f, [0, 38, 42, 108, 112, 124, 128, 186, 194], [0.07, 0.07, 0.05, 0.05, 0.1, 0.1, 0.05, 0.05, 0.07], clamp);
 
@@ -338,10 +295,9 @@ export const SodaPickleLight: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={1496} left={44} />
-      <div style={{ position: "absolute", top: L.boardBottom, width: W, height: CAP_TOP - L.boardBottom, background: C.ink, zIndex: 9 }} />
-      <Caption text={f < CUT ? "ME WITH 8:" : "PEOPLE WHO GOT 2:"} />
+      <SeamCaption text={f < CUT ? "8 GANG RIGHT NOW:" : "MY FRIEND WITH 2:"} y={L.boardBottom} />
       <Audio src={staticFile(`${S5}music.wav`)} volume={musicVol} />
-      <Sequence from={17}>
+      <Sequence from={17 + SH}>
         <Audio src={staticFile(`${S5}sfx_grab.wav`)} volume={0.25} />
       </Sequence>
       <Sequence from={CLICK}>
