@@ -16,6 +16,12 @@ The goal is fewer wasted reads and fewer tokens per task.
 | Remember a lesson across sessions | Claude memory files (`MEMORY.md`) | ruflo memory (keep one source of truth) |
 | Small, single-file change | Plain tools, no orchestration | ruflo (setup costs more than it saves) |
 
+## Render engines and installing tools (owner, 2026-12-03)
+
+- You are not limited to Remotion. Use HyperFrames (or Remotion and HyperFrames together, or threejs_world, Blender and so on) when it gives a better result.
+- The owner has already chosen: use whatever engine you recommend. Still describe both engines at the proposal and log the choice as a `render_runtime_selection` decision, but you don't need to wait for the owner to pick one.
+- You may install tools and packages you need (npm, pip, CLIs). Install into the project (`.venv`, `remotion-composer/node_modules`), not system-wide, and mention each install in your reply.
+
 ## graphify (code map)
 
 - The graph lives in `graphify-out/` (gitignored). `graphify-out/GRAPH_REPORT.md` lists the main hubs and clusters; skim it once when you start a new area.

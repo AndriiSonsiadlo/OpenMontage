@@ -115,6 +115,34 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - ChatGPT does not reliably know the "Rick's clips" channel and said so; general lessons used instead (show the problem in the first seconds, hold the payoff).
 - Agreed plan: 16 shots, 58.5 s, a unique transition at each cut; four search places (olive grove, stream, thorn bushes, gorge) plus a fenced fold, a ledge, a night trail home and a courtyard with neighbours; silence before the bleat; Luke 15:5-6 (KJV). Full table: out/m6-short.md.
 
+## M6 Short shot plan, round 2 (2026-12-03, 1 request, text only)
+- Owner rejected draft 2: lamb walked backward, places empty, wants forest/desert/lake, weather, wolves, more shots.
+- ChatGPT: AGREE WITH CHANGES. Storm hook with wolf eyes kept; wanted only 3 dense places (valley, wood, canyon), 23 shots, wolves never touch the lamb and flee from lantern and staff, silence before the bleat, swell on the lift. Full reply: out/m6-short-v2.md.
+- Not adopted as-is: carousel and split-screen transitions (channel rule); merging away the owner's desert and lake. Both versions go to the owner as concepts A (8 places) and B (3 places).
+
+## M6 Short script (2026-12-04, 1 request, text only)
+- Owner approved the 15 s motion sample (v4); it goes into the film uncut.
+- ChatGPT: AGREE WITH CHANGES. Keep the storm hook and the full sample; "That morning" instead of "Earlier that day"; "Ninety-eight" over the lamb in the forest so the count starts before the barn; the search walk gets about 9 s with one big shape per place (pines, dune, lake) and the storm breaks the moon's reflection; two spooked goats as the "other animals" instead of an owl and bats; end on Luke 15:6, not 15:7. Full reply: out/m6-script.md.
+- Adopted all of it. Script: 10 sections, 59.5 s, 59 words.
+
+## M6 Short script, round 2 (2026-12-04, 1 request, text only)
+- Owner approved the script with: a little more narration; goats OK, add other animals.
+- ChatGPT: AGREE WITH CHANGES. Cut my search lines to fit 8.8 s; dropped "knew every one by name" (that is John 10:3, not Luke 15); replaced "not the only one listening" with "There was his lamb." (relief, not a scare). Extra animals: a camel on the dune crest and a heron lifting off the lake, one second each. 100 words. Full reply: out/m6-script2.md. Adopted as written.
+
+## m6-dark-forest (2026-12-04)
+- Agreed: fear peaks on the wolf's spring, in profile, with open ground between it and the lamb; relief when the shepherd stands in the gap; silence just before the peak; one owl in the forest; wolf drawing (hackles, pinned ears, low brow, lifted lip).
+- Not followed: "cut the goats". The owner approved the goats earlier and asked for more animals, so they now bolt past him in the canyon.
+
+## 2026-12-05 m6-publish (Lost Sheep packaging)
+- Asked: clickbait title, emojis, description, 20 hashtags + 3 in title.
+- ChatGPT: "Why Leave 99 Sheep for One Lost Lamb? #TheLostSheep #BibleStory #Luke15"; emojis optional, skip; new description with comment question; 20 hashtags.
+- Agreed: adopted as-is, emoji-free (owner rule). Saved in deliverables/youtube_metadata.md.
+
+## 2026-12-05 m6-v2 (Lost Sheep V2 remake plan)
+- Asked: challenge my 50 s V2 plan built from the owner notes.
+- ChatGPT: agree with changes; open on the count at the gate ("Ninety-nine... One short."), cut dunes/canyon, four search beats (look, hear, movement, recognition), close-ups throughout, one new line in the shepherd voice, zero new narrator lines, verse over moving celebration. 52 s.
+- Open: ChatGPT drops the storm hook and the butterfly meadow; owner to choose (owner earlier kept the hook).
+
 ## LuckyPick r1 (2026-12-06): new channel strategy
 - Request: research/_consult/luckypick-r1-request.md; answer: out/luckypick-r1.md ($0.31).
 - Agreed: no ms jitter or random layout to "pass verification"; content-led length (5.0 / 6.5 s); fixed board; cell 5 = Lucky's workshop; no fake social-post header; no brand packshots or AI wrapper copies; own sound bed with trend tracks added in the app; 1 Short per day for the first 30.
@@ -146,3 +174,9 @@ The owner looked at the review page and said "for me it looks good", and asked C
 - r8 ($0.07): ready; the only blocker is the reaction clips' rights, a risk the owner accepted. Its "hold 0/1 static" suggestion was declined because the owner asked for the flip.
 - r9 ($0.07, v4: original meme audio, Kevin MacLeod music, Slipkin poses, no "#"): ready. Its "hold 0/1 static" suggestion was declined again because the owner asked for the flip. The rights note covers a risk the owner already accepted.
 - r10 ($0.07, v5: Slipkin as a photoreal puppet rig, Dwight extended, SpinMaze-style copy): ready. The static-0/1 blocker was declined a third time on the owner's request. Used its title option 1 and its description, restyled into SpinMaze's structure.
+
+## LuckyPick workflow (2026-12-07)
+- Request: research/_consult/luckypick-workflow-request.md; answer: out/luckypick-workflow.md ($0.05).
+- Question: keep `animation`, switch to `studio-animation`, or a dedicated pipeline. ChatGPT: AGREE WITH CHANGES on a dedicated `luckypick-short` (four thin directors around the kit, not a fork of animation); a generic `template-short` only once a second channel shares the same contracts.
+- Stages agreed: brief, assets, compose, publish; only "go public" needs the owner; a private upload is not release approval. Novelty check against the previous Short (every variable) and the last three plus the closest older match (substance), with a "returning viewers get a different experience because ___" sentence. Performance reviews are a channel routine, not a stage.
+- Claude's changes: the brief stage is named `idea` so the existing `brief` artifact schema and checkpoint code apply; the rights log lives in `asset_manifest` (`license`, `original_url`) and is copied into upload.md instead of a new rights.csv.
