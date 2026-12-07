@@ -17,7 +17,7 @@ export type SpinItem = {
   dims?: [number, number, number]; // box width, height, depth in px at scale 1 (default: the 210x62x66 bar)
   back?: string; // back-face texture (default: side); real packages have a different back
   pitch?: number; // camera tilt in radians (default 0.42; boxes standing upright read better near 0.15)
-  hold?: number; // 0 = even turn; up to 0.8 = slow while the front faces the camera, quick through the back
+  hold?: number; // 0 = even turn; 0.5-1 = rest front-on, then one smooth full turn mid-period (stagger phases within the rest)
 };
 
 // Textures load before the canvas mounts: @remotion/three only redraws on frame
@@ -55,7 +55,10 @@ const Bar: React.FC<{ it: SpinItem; frame: number; period: number; height: numbe
     return [end, end, top, top, side, back];
   }, [it.side, it.end, it.top, it.back]);
   const t = ((((frame + (it.phase ?? 0)) % period) + period) % period) / period;
-  const angle = (t - ((it.hold ?? 0) * Math.sin(t * Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
+  // hold > 0: rest front-on (a slight sway) for the first and last hold*0.4 of the period, one smooth full turn between.
+  const a = (it.hold ?? 0) * 0.4;
+  const u = Math.min(1, Math.max(0, (t - a) / (1 - 2 * a)));
+  const angle = a > 0 ? (u * u * (3 - 2 * u)) * Math.PI * 2 + 0.12 * Math.sin(t * Math.PI * 4) : t * Math.PI * 2;
   const s = it.scale ?? 1;
   return (
     <group position={[it.x - 540, height / 2 - it.y, 0]} rotation={[0, 0, (-(it.tilt ?? 0) * Math.PI) / 180]} scale={[s, s, s]}>
