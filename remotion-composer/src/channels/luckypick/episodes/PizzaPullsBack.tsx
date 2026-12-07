@@ -1,48 +1,31 @@
 // LuckyPick Short 4: "The pizza pulled back" (plan: research/_consult/out/lp4-plan.md).
-// Frame 0: Slipkin stands hatless in cell 3; his chef's hat sits in the cheese of the 7 Four Cheese slice.
-// He telescopes a pizza server across the board (10-28), hooks the brim (28), reels the hat home on a
+// Rules v2 (owner 2026-12-07): the whole gag stays inside cell 7, nothing crosses other slices or labels.
+// Frame 0: Slipkin stands hatless on the right of cell 7; his chef's hat sits in the cheese of the Four Cheese
+// slice on the left of the same cell. He telescopes a pizza server (10-28), hooks the brim (28), reels the hat home on a
 // cheese strand (32-58), nearly gets it on his head (58-64), loses the tug-of-war (64-100): the blade slips
 // out from under the brim at 100, the intact strand snaps the hat back onto the slice (lands 110, on the
 // gulls' "Mine!"), he falls on his bottom, gets up and aims again, so frame 149 leads into frame 0.
-// Meme: "ME WITH 7:" + Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio.
+// Meme: "EVERYONE WITH 7:" + Finding Nemo gulls ("Mine?" on the rope, then the sail), original audio.
 // No "#" in on-screen text (owner, 2026-12-06).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { C, CELL, CaptionBar, CellFrame, COLS, Layout, Masthead, MemeWatermark, W, cellCenter, cellXY } from "../kit/Board";
+import { CELL, CellFrame, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { FlatSpin } from "../kit/FlatSpinItems";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 
 export const PIZZA_FRAMES = 150; // 5.0 s, one full turn of every slice
 const END = PIZZA_FRAMES;
 
-// Short 4's authored layout (ChatGPT lp4-plan, section E, adapted to the kit's fixed cell width).
-const L: Layout = {
-  boardBottom: 1088,
-  cols: [COLS[0] - 14, COLS[1] - 6, COLS[2] + 2],
-  rows: [378, 664, 950],
-  cellH: 268,
-  jitter: [
-    { dx: 3, dy: -2, s: 1.02, r: 0 },
-    { dx: -4, dy: 2, s: 0.98, r: 0 },
-    { dx: 0, dy: 3, s: 1.0, r: 0 },
-    { dx: 5, dy: -2, s: 1.03, r: 0 },
-    { dx: -2, dy: 1, s: 1.0, r: 0 },
-    { dx: 4, dy: -3, s: 1.01, r: 0 },
-    { dx: -3, dy: 0, s: 1.04, r: 0 },
-    { dx: 2, dy: -2, s: 0.99, r: 0 },
-    { dx: -5, dy: 3, s: 0.99, r: 0 },
-  ],
-};
-const CAP_TOP = 1100;
-const CAP_H = 80;
-const REACT_TOP = CAP_TOP + CAP_H; // meme clip is 1080x740
+// Rules v2: symmetric grid, a 20 px gutter for this Short.
+const L = gridLayout({ gutter: 20, cellH: 272 });
+const REACT_TOP = L.boardBottom;
 
 const I = "luckypick/pizza/";
 // Cutout sizes and alpha centroids measured from the generated sheet.
 const SLICES = [
   { src: "margherita", label: "Margherita", aspect: 323 / 315, cx: 0.493, cy: 0.637, start: -28, ax: 6, ay: -3 },
   { src: "pepperoni", label: "Pepperoni", aspect: 323 / 312, cx: 0.499, cy: 0.64, start: 126, ax: -8, ay: 4 },
-  { src: "bbq", label: "BBQ Chicken", aspect: 325 / 319, cx: 0.5, cy: 0.637, start: -72, ax: -66, ay: 6 },
+  { src: "bbq", label: "BBQ Chicken", aspect: 325 / 319, cx: 0.5, cy: 0.637, start: -72, ax: 0, ay: 0 },
   { src: "mushroom", label: "Mushroom Garlic", aspect: 338 / 319, cx: 0.497, cy: 0.617, start: 54, ax: 10, ay: -5 },
   { src: "hawaiian", label: "Hawaiian", aspect: 337 / 316, cx: 0.496, cy: 0.619, start: -144, ax: -3, ay: 2 },
   { src: "pesto", label: "Pesto Chicken", aspect: 337 / 321, cx: 0.499, cy: 0.619, start: 92, ax: 8, ay: -6 },
@@ -50,8 +33,9 @@ const SLICES = [
   { src: "hothoney", label: "Hot Honey", aspect: 317 / 318, cx: 0.499, cy: 0.631, start: 38, ax: 5, ay: -4 },
   { src: "veg", label: "Roasted Veg", aspect: 319 / 324, cx: 0.499, cy: 0.629, start: -54, ax: 4, ay: 4 },
 ];
-const SLICE_W = 190;
-const SLICE_DY = -14; // pivots sit a little above the cell centre, clear of the label
+const SLICE_W = 164; // the turning tip stays above the label
+const SLICE_DY = -26; // pivots sit above the cell centre, clear of the label
+const K7 = 0.78; // the 7 slice is smaller, sharing its cell with Slipkin
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.inOut(Easing.cubic);
@@ -62,7 +46,7 @@ const mix = (a: P, b: P, t: number): P => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, 
 
 // Slice 7 (index 6) pivot; the tug drags it 18 px right and 16 px up, then it springs home.
 const c7 = cellCenter(6, L);
-const HOME7: P = { x: c7.x, y: c7.y + SLICE_DY };
+const HOME7: P = { x: c7.x - 38, y: c7.y + 4 }; // hat clears the 7 tab, slice clears the label
 const slide7 = (f: number): P => {
   let k = 0;
   if (f >= 64 && f < 100) k = ramp(f, 66, 84) + (f >= 84 ? 0.08 * Math.sin((f - 84) * 1.7) * ramp(f, 84, 96) : 0);
@@ -70,11 +54,11 @@ const slide7 = (f: number): P => {
   return { x: HOME7.x + 18 * k, y: HOME7.y - 16 * k };
 };
 
-// Slipkin in cell 3 (index 2), right side of the cell.
-const S = 0.82;
-const c3 = cellXY(2, L);
-const RIG_X = c3.x + CELL - 62;
-const RIG_GROUND = c3.y + L.cellH - 56;
+// Slipkin in cell 7 (index 6), right side of the same cell.
+const S = 0.7;
+const c3 = cellXY(6, L);
+const RIG_X = c3.x + CELL - 58;
+const RIG_GROUND = c3.y + L.cellH - 58;
 const bodyY = (p: RigPose) => RIG_GROUND - (34 + p.hop + 62 * p.squash) * S;
 const handPage = (p: RigPose, h: [number, number]): P => ({ x: RIG_X + h[0] * S, y: bodyY(p) + h[1] * S });
 
@@ -117,8 +101,8 @@ const slipkinPose = (f: number): RigPose => {
 
 // Server: base between the gloves, tip from the plan. Hat bottom sits on the blade while carried.
 const HOOK: P = { x: HOME7.x + 26, y: HOME7.y + 4 };
-const HOLD: P = { x: RIG_X - 26, y: RIG_GROUND - 172 };
-const AIM_LEN = 70;
+const HOLD: P = { x: RIG_X - 30, y: RIG_GROUND - 136 }; // the hat stays inside cell 7 at the top of the tug
+const AIM_LEN = 56;
 const BLADE = 84;
 const serverBase = (p: RigPose) => mix(handPage(p, p.lh), handPage(p, p.rh), 0.5);
 const serverTip = (f: number, p: RigPose): P => {
@@ -157,7 +141,7 @@ const serverTip = (f: number, p: RigPose): P => {
   return mix(toward(AIM_LEN, { x: base.x - 60, y: base.y + 10 }), aimTip, ramp(f, 128, 142));
 };
 
-const HAT_W = 94;
+const HAT_W = 78;
 const HAT_H = HAT_W * (702 / 672);
 // Hat bottom-centre on the page, its rotation and squash; onSlice = parented to the 7 pivot.
 const hatState = (f: number, p: RigPose) => {
@@ -276,7 +260,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ height: L.boardBottom, overflow: "hidden" }}>
       <Img src={staticFile(`${I}counter.jpg`)} style={{ position: "absolute", left: 0, top: -120, width: W, height: 1620, filter: "brightness(0.82) saturate(1.1) sepia(0.12)" }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,26,14,0.55) 0, rgba(42,26,14,0.15) 240px, rgba(42,26,14,0) 400px)" }} />
-      <Masthead rule={["READ THE LIKES.", "LAST DIGIT = YOUR SLICE"]} />
+      <Masthead rule="READ THE LIKES. LAST DIGIT = YOUR SLICE" />
       {SLICES.map((s, i) => (
         <CellFrame
           key={i}
@@ -292,7 +276,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
       {SLICES.map((s, i) => {
         const c = cellCenter(i, L);
         const piv = i === 6 ? slide7(f) : { x: c.x + s.ax, y: c.y + SLICE_DY + s.ay };
-        const k = i === 2 ? 0.8 : L.jitter[i].s;
+        const k = i === 6 ? K7 : 1;
         return (
           <FlatSpin
             key={s.src}
@@ -356,8 +340,7 @@ export const PizzaPullsBack: React.FC = () => {
       <Shutter k={shutterAt(f)} />
       <Board f={f} />
       <MemeWatermark top={1496} left={48} />
-      <div style={{ position: "absolute", top: L.boardBottom, width: W, height: CAP_TOP - L.boardBottom, background: C.ink, zIndex: 9 }} />
-      <CaptionBar text="ME WITH 7:" top={CAP_TOP} height={CAP_H} size={58} />
+      <SeamCaption text="EVERYONE WITH 7:" y={L.boardBottom} />
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />
       <Sequence from={10}>
         <Audio src={staticFile(`${I}sfx_telescope.wav`)} volume={0.55} />
