@@ -1,14 +1,13 @@
-// LuckyPick Short 12: "Jell-O Jackpot" (plan: research/_consult/out/luckypick-jello-plan.md).
-// Mode B: Slipkin owns cell 9 (Cherry leaves the board) with a fortune slip in his mouth. Eight real Jell-O boxes.
-// He yanks a pull ring (6-14) and the boxes spin like slot reels, stopping in a ripple (12-46), while his slip
-// flickers LUCKY / UNLUCKY and lands on LUCKY. He bows (48-58); the ring gives one late click (61) and the slip
-// flips to UNLUCKY on the Grail Knight's "poorly" (62). Gold outline on 9 for 15 frames. He holds the stare,
-// checks nobody saw (112-124), turns the slip back to LUCKY by hand (126-132) and resets, so 149 leads into 0.
-// Meme: Indiana Jones and the Last Crusade (1989), the Grail Knight "He chose poorly." on every frame, no seam
-// caption (the slip and the verdict make the link), one subtitle line.
+// LuckyPick Short 12: "Jell-O Jackpot" (plans: research/_consult/out/luckypick-jello-plan.md and luckypick-textlines.md).
+// Nine real Jell-O boxes. Slipkin visits cell 9 (Cherry) as the player: he yanks a slot pull ring (20-28), all nine
+// boxes spin like reels and stop front-on (24-50), and two bonus Cherry boxes pop out behind 9's box with a gold x3
+// (50-74). His slip shows AGAIN! and he pulls a second time (75-94); only 9 spins. Click (95, on the Grail Knight's
+// "poorly"): the bonus boxes retract, one Cherry remains, gold outline on 9 for 15 frames. He tucks AGAIN! away
+// (125-135) and resets, so 149 leads into 0. Every digit keeps its own box; 9 only loses a bonus it never had.
+// Digit line "9: SHOULD'VE CASHED OUT" at the seam; caption "He chose poorly." below the Knight's chin.
 import React from "react";
 import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { BoardBackground, CellFrame, HEAD, Masthead, MemeWatermark, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
+import { BoardBackground, CellFrame, HEAD, Masthead, MemeWatermark, SeamCaption, W, cellCenter, cellXY, gridLayout } from "../kit/Board";
 import { BASE_POSE, RigPose, SlipkinRig, poseAt } from "../kit/SlipkinRig";
 import { SpinBoard, SpinItem } from "../kit/SpinItems";
 
@@ -29,103 +28,86 @@ const BOXES = [
   { box: "berryblue", label: "Berry Blue" },
   { box: "raspberry", label: "Raspberry" },
   { box: "lemon", label: "Lemon" },
+  { box: "cherry", label: "Cherry" },
 ];
 
 // ---- timing ----
-const YANK = 6; // hands on the ring
-const SPIN0 = 12; // reels start
-const STOP = (i: number) => 26 + i * 3; // ripple stop, last reel at 47
-const LANDED = 46; // slip settles on LUCKY
-const CLICK = 61; // the late ratchet click
-const FLIP = 62; // UNLUCKY, on "poorly"
-const PEEK = 112;
-const FIXED = 130; // slip turned back to LUCKY
+const YANK1 = 20;
+const SPIN1 = 24;
+const STOP1 = (i: number) => 34 + i * 2; // ripple stop, 9 last at 50
+const BONUS = 50; // two bonus Cherry boxes pop out
+const AGAIN = 75; // slip shows AGAIN!
+const YANK2 = 78;
+const SPIN2 = 82;
+const STOP2 = 94;
+const CLICK = 95; // on "poorly": the bonus retracts
+const TUCK = 128; // AGAIN! goes back in his mouth
 
-// Reel angle: two and a half quick turns, easing into front-on at the stop, a small overshoot settle.
-const reelAngle = (i: number, f: number) => {
-  const stop = STOP(i);
-  if (f < SPIN0 || f > stop + 8) return 0;
-  if (f <= stop) {
-    const t = (f - SPIN0) / (stop - SPIN0);
-    return (1 - Math.pow(1 - t, 2.2)) * Math.PI * 4; // ends exactly front-on (4 pi)
-  }
-  return Math.sin(((f - stop) / 8) * Math.PI * 2) * 0.12 * (1 - (f - stop) / 8);
+// Audio line (src 128.1 s) starts at LINE; "He" f37, "chose" f79, "poorly" f95. The Knight picture (src 129.0 s)
+// holds its first frame until LINE + 27, then plays at 1x in lip sync.
+const LINE = 33;
+const KNIGHT_IN = LINE + 27;
+
+// Reel angle: quick turns easing into front-on at the stop, a small overshoot settle.
+const spin = (f: number, a: number, b: number, turns: number) => {
+  if (f < a || f > b + 8) return 0;
+  if (f <= b) return (1 - Math.pow(1 - (f - a) / (b - a), 2.2)) * Math.PI * 2 * turns;
+  return Math.sin(((f - b) / 8) * Math.PI * 2) * 0.12 * (1 - (f - b) / 8);
 };
+const reelAngle = (i: number, f: number) => (i === 8 && f >= SPIN2 - 2 ? spin(f, SPIN2, STOP2, 2) : spin(f, SPIN1, STOP1(i), 2));
 
-// ---- Slipkin in cell 9 ----
-const S = 1.0;
+// ---- cell 9 staging: box on the left, ring in the middle, Slipkin on the right ----
 const c9 = cellXY(8, L);
-const RIG_X = c9.x + 118;
-const RIG_GROUND = c9.y + L.cellH - 58;
+const BOX9 = { x: c9.x + 84, y: c9.y + 104, s: 0.7 };
+const S = 0.72;
+const RIG_X = c9.x + 236;
+const RIG_GROUND = c9.y + L.cellH - 64;
 const bodyY = (p: RigPose) => RIG_GROUND - (34 + p.hop + 62 * p.squash) * S;
-const RING_X = c9.x + 252;
-const RING_Y0 = c9.y + 112; // ring centre at rest
-const ringY = (f: number) =>
-  RING_Y0 +
-  interpolate(f, [YANK, YANK + 4, YANK + 8, YANK + 12, YANK + 16, YANK + 20], [0, 44, 44, -8, 4, 0], clamp) +
-  (f >= CLICK && f < CLICK + 6 ? [0, -5, 3, -2, 1, 0][f - CLICK] : 0);
-const toRing = (p: RigPose, f: number, dx = 0): [number, number] => [(RING_X + dx - RIG_X) / S, (ringY(f) + 14 - bodyY(p)) / S];
+const RING_X = c9.x + 176;
+const RING_Y0 = c9.y + 96;
+const pull = (f: number, at: number) => interpolate(f, [at, at + 4, at + 8, at + 12, at + 16, at + 20], [0, 40, 40, -8, 4, 0], clamp);
+const ringY = (f: number) => RING_Y0 + pull(f, YANK1) + pull(f, YANK2) + (f >= CLICK && f < CLICK + 6 ? [0, -5, 3, -2, 1, 0][f - CLICK] : 0);
+const toRing = (p: RigPose, f: number): [number, number] => [(RING_X + 8 - RIG_X) / S, (ringY(f) + 12 - bodyY(p)) / S];
+const bonusScale = (f: number) =>
+  interpolate(f, [BONUS, BONUS + 4, BONUS + 7, BONUS + 9], [0, 1.12, 0.96, 1], clamp) * interpolate(f, [CLICK, CLICK + 6], [1, 0], clamp);
 
-const IDLE: RigPose = { ...BASE_POSE, lh: [-104, 6], rh: [84, 4], lg: "open", rg: "open", feet: 16, look: [0.8, -0.2], mouth: "smile" };
-const REACH: RigPose = { ...IDLE, tilt: 8, rg: "fist", look: [1, -0.1], brow: 0.4, mouth: "flat" };
-const WATCH: RigPose = { ...IDLE, look: [-1, -0.6], eyeScale: 1.12, brow: 0.6, mouth: "o" };
-const BEAM: RigPose = { ...IDLE, happy: true, mouth: "grin", lh: [-90, -40], rh: [80, -42], lgr: -30, rgr: 30, tilt: -2, look: [0, 0] };
-const BOW: RigPose = { ...BEAM, squash: 0.84, hop: -6, tilt: -10, lh: [-108, 4], rh: [86, 6], lgr: 0, rgr: 0, happy: true };
-const STARE: RigPose = { ...IDLE, happy: false, mouth: "grin", look: [0, 0.9], lid: 0.35, brow: -0.2, lh: [-104, 8], rh: [84, 8] };
-const PEEKL: RigPose = { ...STARE, look: [-1, 0], lid: 0.2, mouth: "flat", tilt: -4 };
-const PEEKR: RigPose = { ...STARE, look: [1, 0], lid: 0.2, mouth: "flat", tilt: 4 };
-const FIX: RigPose = { ...PEEKR, rh: [78, 30], rg: "point", rgr: -60, look: [-0.2, 0.9], mouth: "flat" };
+const IDLE: RigPose = { ...BASE_POSE, lh: [-74, 10], rh: [70, 8], lg: "open", rg: "open", feet: 14, look: [-0.8, -0.1], mouth: "smile" };
+const REACH: RigPose = { ...IDLE, tilt: -8, lg: "fist", look: [-1, 0], brow: 0.4, mouth: "flat" };
+const WATCH: RigPose = { ...IDLE, look: [-1, -0.4], eyeScale: 1.12, brow: 0.6, mouth: "o" };
+const JOY: RigPose = { ...IDLE, happy: true, mouth: "grin", lh: [-70, -50], rh: [70, -52], lgr: -30, rgr: 30, hop: 8, look: [0, 0] };
+const GREED: RigPose = { ...IDLE, look: [-1, 0.2], mouth: "grin", brow: 0.3, tilt: -4 };
+const SHOCK: RigPose = { ...IDLE, eyeScale: 1.3, mouth: "o", brow: 1, lh: [-72, -24], rh: [70, -24], look: [-1, 0.3] };
+const FLAT: RigPose = { ...IDLE, mouth: "flat", lid: 0.4, look: [0, 0.6], brow: -0.2 };
 const KEYS: [number, RigPose][] = [
   [0, IDLE],
-  [YANK, REACH],
-  [YANK + 14, WATCH],
-  [LANDED, BEAM],
-  [50, BOW],
-  [58, BOW],
-  [63, { ...STARE, squash: 0.96 }],
-  [PEEK, STARE],
-  [116, PEEKL],
-  [121, PEEKR],
-  [126, FIX],
-  [133, FIX],
+  [YANK1, REACH],
+  [YANK1 + 12, WATCH],
+  [BONUS + 2, JOY],
+  [66, JOY],
+  [AGAIN, GREED],
+  [YANK2, REACH],
+  [YANK2 + 12, WATCH],
+  [CLICK + 1, SHOCK],
+  [108, FLAT],
+  [TUCK - 3, { ...FLAT, rh: [20, 0], rg: "point", rgr: -60 }],
+  [TUCK + 4, FLAT],
   [140, IDLE],
 ];
 
-const slipAt = (f: number): { text: string; flip: number } => {
-  // flicker during the spin: the card turns edge-on and the word changes each time
-  if (f >= SPIN0 && f < LANDED) {
-    const k = Math.floor((f - SPIN0) / 4);
-    const ph = (f - SPIN0) % 4;
-    return { text: k % 2 ? "UNLUCKY" : "LUCKY", flip: ph === 3 ? 0.9 : ph === 0 && f > SPIN0 ? 0.5 : 0 };
-  }
-  if (f >= FLIP - 2 && f < FLIP + 2) return { text: f < FLIP ? "LUCKY" : "UNLUCKY", flip: [0.6, 1, 1, 0.5][f - FLIP + 2] };
-  if (f >= FLIP && f < FIXED) {
-    if (f >= FIXED - 3) return { text: "UNLUCKY", flip: [0.5, 0.85, 1][f - FIXED + 3] };
-    return { text: "UNLUCKY", flip: 0 };
-  }
-  if (f >= FIXED && f < FIXED + 3) return { text: "LUCKY", flip: [1, 0.7, 0.3][f - FIXED] };
-  return { text: "LUCKY", flip: 0 };
-};
-
-const SWAPS = [15, 52, 89, 126];
-const zeroOne = (f: number) => {
-  const n = SWAPS.filter((s) => f >= s).length;
-  const near = SWAPS.map((s) => Math.abs(f - s)).reduce((a, b) => Math.min(a, b), 99);
-  return { digit: n % 2 ? "0" : "1", squash: near <= 2 ? [1, 0.6, 0.15][near] : 0 };
-};
-
 const slipkinPose = (f: number): RigPose => {
   const p = { ...poseAt(f, KEYS, 5) };
-  if (f >= YANK && f < YANK + 14) {
-    p.rh = toRing(p, f, -6);
-    p.rg = "fist";
+  for (const y of [YANK1, YANK2])
+    if (f >= y && f < y + 14) {
+      p.lh = toRing(p, f);
+      p.lg = "fist";
+    }
+  if (f >= AGAIN && f < TUCK) {
+    p.slipText = "AGAIN!";
+    p.slipColor = "#B3261E";
+    p.slipFlip = f < AGAIN + 3 ? [1, 0.6, 0.2][f - AGAIN] : f >= TUCK - 3 ? [0.3, 0.7, 1][f - (TUCK - 3)] : 0;
   }
-  const s = slipAt(f);
-  p.slipText = s.text;
-  p.slipFlip = s.flip;
-  p.slipColor = s.text === "LUCKY" ? "#1E7A3C" : "#B3261E";
-  const b = (f + 17) % 43; // blink, never on the seam or the flip
-  if (b < 4 && f > 3 && f < 146 && Math.abs(f - FLIP) > 4 && !p.happy) p.lid = Math.max(p.lid, [0.6, 1, 1, 0.5][b]);
+  const b = (f + 17) % 43; // blink, never on the seam or the click
+  if (b < 4 && f > 3 && f < 146 && Math.abs(f - CLICK) > 4 && !p.happy) p.lid = Math.max(p.lid, [0.6, 1, 1, 0.5][b]);
   return p;
 };
 
@@ -134,41 +116,59 @@ const Ring: React.FC<{ f: number }> = ({ f }) => {
   const top = c9.y + 18;
   return (
     <svg width={W} height={L.boardBottom} style={{ position: "absolute", left: 0, top: 0, zIndex: 4, pointerEvents: "none" }}>
-      <rect x={RING_X - 16} y={top - 6} width={32} height={12} rx={4} fill="#8A6020" stroke="#4A3210" strokeWidth={2.5} />
-      <path d={`M ${RING_X} ${top} L ${RING_X} ${y - 18}`} stroke="#4A3210" strokeWidth={6} />
-      <path d={`M ${RING_X} ${top} L ${RING_X} ${y - 18}`} stroke="#C99634" strokeWidth={3} />
-      <circle cx={RING_X} cy={y} r={18} fill="none" stroke="#4A3210" strokeWidth={11} />
-      <circle cx={RING_X} cy={y} r={18} fill="none" stroke="#E2B24A" strokeWidth={6} />
-      <path d={`M ${RING_X - 12} ${y - 10} A 16 16 0 0 1 ${RING_X + 4} ${y - 17}`} stroke="#FFF0B8" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <rect x={RING_X - 14} y={top - 6} width={28} height={11} rx={4} fill="#8A6020" stroke="#4A3210" strokeWidth={2.5} />
+      <path d={`M ${RING_X} ${top} L ${RING_X} ${y - 15}`} stroke="#4A3210" strokeWidth={6} />
+      <path d={`M ${RING_X} ${top} L ${RING_X} ${y - 15}`} stroke="#C99634" strokeWidth={3} />
+      <circle cx={RING_X} cy={y} r={15} fill="none" stroke="#4A3210" strokeWidth={10} />
+      <circle cx={RING_X} cy={y} r={15} fill="none" stroke="#E2B24A" strokeWidth={5} />
     </svg>
+  );
+};
+
+// Gold "x3" over 9's box while the bonus is out.
+const Times3: React.FC<{ f: number }> = ({ f }) => {
+  const k = bonusScale(f);
+  if (k <= 0.02) return null;
+  return (
+    <div style={{ position: "absolute", left: c9.x + 82, top: c9.y + 10, width: 76, textAlign: "center", fontFamily: HEAD, fontSize: 46, color: "#FFC83D", WebkitTextStroke: "7px #4A3210", paintOrder: "stroke fill", transform: `scale(${k})`, zIndex: 4 }}>
+      {"×3"}
+    </div>
   );
 };
 
 const Board: React.FC<{ f: number }> = ({ f }) => {
   const p = slipkinPose(f);
   const z = zeroOne(f);
+  const k = bonusScale(f);
+  const box = (b: string, x: number, y: number, scale: number, angle: number, depth = 0): SpinItem => {
+    const side = `${JB}${b}-side.png`;
+    return { x, y, side: `${JB}${b}-front.jpg`, back: `${JB}${b}-front.jpg`, end: side, top: side, dims: [186, 124, 44], pitch: 0.15, angle, scale, z: depth };
+  };
   const boxes: SpinItem[] = BOXES.map((b, i) => {
+    if (i === 8) return box(b.box, BOX9.x, BOX9.y, BOX9.s, reelAngle(8, f));
     const c = cellCenter(i, L);
-    const side = `${JB}${b.box}-side.png`;
-    return { x: c.x, y: c.y - 22, side: `${JB}${b.box}-front.jpg`, back: `${JB}${b.box}-front.jpg`, end: side, top: side, dims: [186, 124, 44], pitch: 0.15, angle: reelAngle(i, f) };
+    return box(b.box, c.x, c.y - 22, 1, reelAngle(i, f));
   });
+  if (k > 0.02)
+    for (const dx of [-42, 46]) boxes.push(box("cherry", BOX9.x + dx, BOX9.y - 22 * k, BOX9.s * 0.82 * k, reelAngle(8, f), -80));
   return (
     <AbsoluteFill style={{ height: L.boardBottom }}>
       <BoardBackground height={L.boardBottom} />
       <Masthead rule="LIKE'S LAST DIGIT = YOUR JELL-O" />
-      {[...BOXES.map((b) => b.label), "Slipkin's Luck"].map((label, i) => (
+      {BOXES.map((b, i) => (
         <CellFrame
           key={i}
           i={i}
           layout={L}
-          label={label}
+          label={b.label}
           digit={i === 0 ? z.digit : undefined}
           squash={i === 0 ? z.squash : 0}
-          outline={i === 8 ? interpolate(f, [FLIP, FLIP + 2, FLIP + 13, FLIP + 16], [0, 0.9, 0.9, 0], clamp) : 0}
+          outline={i === 8 ? interpolate(f, [CLICK, CLICK + 2, CLICK + 13, CLICK + 16], [0, 0.9, 0.9, 0], clamp) : 0}
         />
       ))}
       <SpinBoard items={boxes} height={L.boardBottom} period={END} />
       <Ring f={f} />
+      <Times3 f={f} />
       <div style={{ position: "absolute", inset: 0, zIndex: 5 }}>
         <SlipkinRig p={p} x={RIG_X} ground={RIG_GROUND} scale={S} frame={f} />
       </div>
@@ -176,9 +176,15 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// Lip sync: line.wav starts at src 128.1 s, the Knight shot at 129.0 s; hold his first frame for 27 frames, then 1x.
-const KNIGHT_IN = 27;
-const musicVol = (f: number) => interpolate(f, [0, 3, 40, 56, 140, 149], [0.1, 0.5, 0.5, 0.18, 0.18, 0.1], clamp);
+// The 0/1 tab flips about once a second (owner decision: keep the flip).
+const SWAPS = [15, 52, 89, 126];
+const zeroOne = (f: number) => {
+  const n = SWAPS.filter((s) => f >= s).length;
+  const near = SWAPS.map((s) => Math.abs(f - s)).reduce((a, b) => Math.min(a, b), 99);
+  return { digit: n % 2 ? "0" : "1", squash: near <= 2 ? [1, 0.6, 0.15][near] : 0 };
+};
+
+const musicVol = (f: number) => interpolate(f, [0, 3, 30, 40, 140, 149], [0.1, 0.5, 0.5, 0.18, 0.18, 0.1], clamp);
 
 export const JelloJackpot: React.FC = () => {
   const f = useCurrentFrame();
@@ -195,22 +201,36 @@ export const JelloJackpot: React.FC = () => {
       </Sequence>
       <Board f={f} />
       <MemeWatermark top={REACT_TOP + 600} left={48} />
-      <div style={{ position: "absolute", top: REACT_TOP + 44, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 64, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
-        {f < 4 ? "" : f < FLIP ? "“He chose...”" : "“He chose poorly.”"}
-      </div>
-      <Audio src={staticFile(`${J}line.wav`)} volume={(t) => interpolate(t, [0, 2, 140, 149], [0, 1, 1, 0.2], clamp)} />
-      <Audio src={staticFile(`${J}music.wav`)} volume={musicVol} />
-      <Sequence from={YANK + 3}>
-        <Audio src={staticFile(`${J}sfx_ring.wav`)} volume={0.8} />
+      <SeamCaption text="9: SHOULD'VE CASHED OUT" y={L.boardBottom} />
+      {/* caption (transcription) below the Knight's chin, never on his face */}
+      {f >= LINE + 4 && f < 142 && (
+        <div style={{ position: "absolute", top: REACT_TOP + 300, width: W, textAlign: "center", fontFamily: HEAD, fontSize: 62, color: "#FFE08A", WebkitTextStroke: "8px #17120F", paintOrder: "stroke fill", zIndex: 10 }}>
+          {f < CLICK ? "“He chose...”" : "“He chose poorly.”"}
+        </div>
+      )}
+      <Sequence from={LINE}>
+        <Audio src={staticFile(`${J}line.wav`)} volume={(t) => interpolate(t, [0, 2, END - LINE - 6, END - LINE], [0, 1, 1, 0.3], clamp)} />
       </Sequence>
-      <Sequence from={SPIN0 + 4}>
+      <Audio src={staticFile(`${J}music.wav`)} volume={musicVol} />
+      {[YANK1, YANK2].map((y) => (
+        <Sequence key={y} from={y + 3}>
+          <Audio src={staticFile(`${J}sfx_ring.wav`)} volume={0.8} />
+        </Sequence>
+      ))}
+      <Sequence from={SPIN1 + 2}>
         <Audio src={staticFile(`${J}sfx_reels.wav`)} volume={0.7} />
+      </Sequence>
+      <Sequence from={SPIN2} durationInFrames={14}>
+        <Audio src={staticFile(`${J}sfx_reels.wav`)} volume={0.5} />
       </Sequence>
       <Sequence from={CLICK}>
         <Audio src={staticFile(`${J}sfx_click.wav`)} volume={1} />
       </Sequence>
-      <Sequence from={FIXED - 2}>
-        <Audio src={staticFile(`${J}sfx_paper.wav`)} volume={0.8} />
+      <Sequence from={AGAIN}>
+        <Audio src={staticFile(`${J}sfx_paper.wav`)} volume={0.6} />
+      </Sequence>
+      <Sequence from={TUCK - 2}>
+        <Audio src={staticFile(`${J}sfx_paper.wav`)} volume={0.5} />
       </Sequence>
     </AbsoluteFill>
   );
