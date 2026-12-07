@@ -187,8 +187,9 @@ export const CellFrame: React.FC<{
   squash?: number;
   dy?: number; // local recoil
   layout?: Layout;
+  labelBg?: string; // optional plate behind the label, for items that turn under it
   children?: React.ReactNode;
-}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
+}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, labelBg, children }) => {
   const { x, y } = cellXY(i, layout);
   return (
     <div
@@ -219,7 +220,7 @@ export const CellFrame: React.FC<{
           zIndex: 5,
         }}
       >
-        {label}
+        {labelBg ? <span style={{ background: labelBg, borderRadius: 16, padding: "0 14px" }}>{label}</span> : label}
       </div>
     </div>
   );
@@ -324,5 +325,30 @@ export const MakerMark: React.FC = () => (
   >
     <Img src={staticFile("luckypick/brand/avatar.png")} style={{ width: 54, height: 54, borderRadius: 27 }} />
     <span style={{ fontFamily: HEAD, fontSize: 30, ...outlined(30) }}>@LuckyPickMemes</span>
+  </div>
+);
+
+// Dark caption bar between the board and the reaction panel ("ME WITH 7:").
+export const CaptionBar: React.FC<{ text: string; top: number; height: number; size?: number }> = ({ text, top, height, size = 60 }) => (
+  <div
+    style={{
+      position: "absolute",
+      top,
+      left: 0,
+      width: W,
+      height,
+      background: "rgba(23,18,15,0.84)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: HEAD,
+      fontSize: size,
+      color: "white",
+      WebkitTextStroke: "6px #17120F",
+      paintOrder: "stroke fill",
+      zIndex: 10,
+    }}
+  >
+    {text}
   </div>
 );
