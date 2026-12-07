@@ -1,5 +1,5 @@
-// LuckyPick Short 2: "Pick three flavours = your triple cone" (plan: research/_consult/out/luckypick-short2.md).
-// 0-105 "PEOPLE WHO SKIPPED 8:" + Holt "Vindication!" (original audio). Slipkin stands in cell 7 beside Mango,
+// LuckyPick Short 2: "Last digit of the likes = your scoop" (owner switched from pick-three, 2026-12-06) (plan: research/_consult/out/luckypick-short2.md).
+// 0-105 "EVERYONE EXCEPT 8:" + Holt "Vindication!" (original audio). Slipkin stands in cell 7 beside Mango,
 // eyes 8 (64), unrolls his paper-slip tongue (90), grabs the Salted Caramel scoop (103), pulls it into his cheek
 // (106-119) on the hard cut to "ME WITH 8:" + Vizzini "Inconceivable!". He pushes the caramel curl back in, it
 // springs out; a hiccup pops the scoop back onto the 8 cone (180-188) and he settles into the frame 0 pose.
@@ -169,7 +169,7 @@ const Board: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ height: L.boardBottom }}>
       <BoardBackground height={L.boardBottom} />
-      <Masthead rule={["PICK THREE FLAVOURS", "BUILD YOUR TRIPLE CONE"]} />
+      <Masthead rule={["LAST DIGIT OF THE LIKES", "= YOUR SCOOP"]} />
       {FLAVOURS.map((fl, i) => (
         <CellFrame
           key={i}
@@ -231,7 +231,7 @@ export const ScoopThief: React.FC = () => {
       <Board f={f} />
       <MemeWatermark top={1508} left={36} />
       <div style={{ position: "absolute", top: L.boardBottom, width: W, height: CAP_TOP - L.boardBottom, background: C.ink, zIndex: 9 }} />
-      <Caption text={f < CUT ? "PEOPLE WHO SKIPPED 8:" : "ME WITH 8:"} />
+      <Caption text={f < CUT ? "EVERYONE EXCEPT 8:" : "ME WITH 8:"} />
       <Audio src={staticFile(`${I}music.wav`)} volume={musicVol} />
       <Sequence from={90}>
         <Audio src={staticFile(`${I}sfx_unroll.wav`)} volume={0.7} />
