@@ -187,8 +187,9 @@ export const CellFrame: React.FC<{
   squash?: number;
   dy?: number; // local recoil
   layout?: Layout;
+  labelDx?: number; // nudge the label sideways (room for Slipkin)
   children?: React.ReactNode;
-}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, children }) => {
+}> = ({ i, label, bg = C.cell, outline = 0, rim = 0, digit, squash = 0, dy = 0, layout = DEFAULT_LAYOUT, labelDx = 0, children }) => {
   const { x, y } = cellXY(i, layout);
   return (
     <div
@@ -210,6 +211,7 @@ export const CellFrame: React.FC<{
         style={{
           position: "absolute",
           bottom: 12,
+          left: labelDx,
           width: CELL,
           textAlign: "center",
           fontFamily: BODY,

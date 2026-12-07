@@ -31,6 +31,7 @@ export type RigPose = {
   slipAngle?: number; // deg, rotates the unrolled slip around the mouth (negative = up)
   cheek?: number; // 0..1 right cheek bulge (a stolen scoop)
   curl?: number; // 0..1 caramel curl poking out of the mouth
+  stick?: { src: string; angle: number; len: number; w: number; hand?: "l" | "r" }; // a held prop (putter, stirrer) hanging from between the hands (or one hand); angle deg, 0 = straight down, + = end swings right
 };
 
 const R = "luckypick/rig/";
@@ -311,6 +312,24 @@ export const SlipkinRig: React.FC<{ p: RigPose; x: number; ground: number; scale
           }}
         />
       )}
+      {p.stick && (() => {
+        const at = p.stick.hand === "l" ? S(lh) : p.stick.hand === "r" ? S(rh) : [(S(lh)[0] + S(rh)[0]) / 2, (S(lh)[1] + S(rh)[1]) / 2];
+        return (
+        <Img
+          src={staticFile(p.stick.src)}
+          style={{
+            position: "absolute",
+            left: at[0] - p.stick.w / 2,
+            top: at[1] - 10,
+            width: p.stick.w,
+            height: p.stick.len,
+            transformOrigin: `50% 10px`,
+            transform: `rotate(${-p.stick.angle}deg)`,
+            filter: "drop-shadow(1.5px 0 0 #6b4320) drop-shadow(-1.5px 0 0 #6b4320)",
+          }}
+        />
+        );
+      })()}
       <GloveImg at={S(lh)} kind={p.lg} rotate={p.lgr} mirror />
       <GloveImg at={S(rh)} kind={p.rg} rotate={p.rgr} mirror={false} />
     </div>
